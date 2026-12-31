@@ -35,7 +35,8 @@ def main():
         prompt = input("\n你：").strip()
         if prompt == "/exit":
             break
-        ids = [stoi.get(ch, 0) for ch in prompt[-cfg["block_size"]:] if ch in stoi]
+        formatted = "用户：" + prompt + "\\n方块工坊："
+        ids = [stoi.get(ch, 0) for ch in formatted[-cfg["block_size"]:] if ch in stoi]
         if not ids:
             ids = [0]
         x = torch.tensor([ids], dtype=torch.long)
