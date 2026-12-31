@@ -13,7 +13,9 @@ from train import TinyGPT
 torch.set_num_threads(2)
 app = FastAPI(title="Fangkuai Workshop AI", version="0.1.0")
 MODEL_REPO_ID = os.getenv("MODEL_REPO_ID", "")
-MODEL_PATH = Path(os.getenv("MODEL_PATH", "/data/fangkuai-tiny-v0.1.pt"))
+MODEL_FILE = os.getenv("MODEL_FILE", "fangkuai-tiny-v0.1.pt")
+MODEL_ID = os.getenv("MODEL_ID", "fangkuai-tiny-v0.1")
+MODEL_PATH = Path(os.getenv("MODEL_PATH", "/data/" + MODEL_FILE))
 MODEL_REVISION = os.getenv("MODEL_REVISION", "main")
 _model = None
 _vocab = None
@@ -36,7 +38,7 @@ def load_model():
     if not path.exists():
         if not MODEL_REPO_ID:
             raise RuntimeError("模型权重尚未发布。请设置 MODEL_REPO_ID 并运行训练发布工作流。")
-        path = Path(hf_hub_download(repo_id=MODEL_REPO_ID, filename="fangkuai-tiny-v0.1.pt", revision=MODEL_REVISION))
+        path = Path(hf_hub_download(repo_id=MODEL_REPO_ID, filename=MODEL_FILE, revision=MODEL_REVISION))
     ckpt = torch.load(path, map_location="cpu", weights_only=False)
     _cfg, _vocab = ckpt["config"], ckpt["vocab"]
     _stoi = {ch: i for i, ch in enumerate(_vocab)}
@@ -49,7 +51,7 @@ def load_model():
 def health():
     try:
         load_model()
-        return {"ok": True, "service": "fangkuai-own-model", "model": "fangkuai-tiny-v0.1", "loaded": True, "notice": "随机初始化训练的实验模型，回答能力有限。"}
+        return {"ok": True, "service": "fangkuai-own-model", "model": MODEL_ID, "loaded": True, "notice": "随机初始化训练的实验模型，回答能力有限。"}
     except Exception as exc:
         return {"ok": False, "service": "fangkuai-own-model", "loaded": False, "error": str(exc)}
 
@@ -83,4 +85,4 @@ def generate(body: ChatRequest, authorization: str | None = Header(default=None)
     reply = "".join(_vocab[i] for i in generated).strip()
     if not reply:
         reply = "模型这次没有生成有效文本。可以换一种说法再试。"
-    return {"action": "reply", "reply": reply, "model": "fangkuai-tiny-v0.1", "is_neural_generation": True, "notice": "这是方块工坊自有实验模型的原始生成结果，可能不连贯或错误；尚不具备可靠的模组自动生成能力。"}
+    return {"action": "reply", "reply": reply, "model": MODEL_ID, "is_neural_generation": True, "notice": "这是方块工坊自有实验模型的原始生成结果，可能不连贯或错误；尚不具备可靠的模组自动生成能力。"}
