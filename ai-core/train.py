@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Train Fangkuai Workshop's tiny decoder-only Transformer from random weights.
 
-This is an educational, CPU-friendly prototype. It does not download pretrained
-weights or call a model API. The first checkpoint is intentionally small.
+This is an educational CPU prototype. It does not download pretrained weights
+or call a model API. Examples are split before training so validation is held out.
 """
 import argparse
 import json
-import math
 import random
 from pathlib import Path
 
@@ -23,23 +22,26 @@ DEVICE = "cpu"
 def load_texts(path):
     rows = []
     with path.open("r", encoding="utf-8") as f:
-        for line in f:
+        for line_no, line in enumerate(f, 1):
             line = line.strip()
             if not line:
                 continue
-            item = json.loads(line)
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise SystemExit(f"JSONL 第 {line_no} 行格式错误：{exc}")
             text = str(item.get("text", "")).strip()
             if text:
                 rows.append(text)
-    if not rows:
-        raise SystemExit("训练数据为空，请检查 ai-core/data/train.jsonl")
+    if len(rows) < 5:
+        raise SystemExit("训练样例少于 5 条，无法可靠划分训练集和验证集。")
     return rows
 
 
 class TinyGPT(nn.Module):
-    def __init__(self, vocab_size, block_size=128, width=96, heads=4, layers=2):
+    def __init__(self, vocab_size, block_size=128, width=96, heads=4, layers=2, pad_id=None):
         super().__init__()
-        self.token = nn.Embedding(vocab_size, width)
+        self.token = nn.Embedding(vocab_size, width, padding_idx=pad_id)
         self.position = nn.Embedding(block_size, width)
         layer = nn.TransformerEncoderLayer(
             d_model=width, nhead=heads, dim_feedforward=width * 4,
@@ -50,14 +52,53 @@ class TinyGPT(nn.Module):
         self.output = nn.Linear(width, vocab_size, bias=False)
         self.output.weight = self.token.weight
         self.block_size = block_size
+        self.pad_id = pad_id
 
     def forward(self, ids):
-        batch, length = ids.shape
+        _, length = ids.shape
         pos = torch.arange(length, device=ids.device)
         x = self.token(ids) + self.position(pos)[None, :, :]
-        mask = torch.triu(torch.ones(length, length, device=ids.device, dtype=torch.bool), diagonal=1)
-        x = self.blocks(x, mask=mask)
+        causal_mask = torch.triu(
+            torch.ones(length, length, device=ids.device, dtype=torch.bool), diagonal=1
+        )
+        padding_mask = ids.eq(self.pad_id) if self.pad_id is not None else None
+        x = self.blocks(x, mask=causal_mask, src_key_padding_mask=padding_mask)
         return self.output(self.norm(x))
+
+
+def make_batch(rows, batch_size, block_size, pad_id, rng):
+    xs, ys = [], []
+    for _ in range(batch_size):
+        tokens = rng.choice(rows)
+        if len(tokens) > block_size + 1:
+            start = rng.randrange(0, len(tokens) - block_size)
+            tokens = tokens[start:start + block_size + 1]
+        else:
+            tokens = tokens[:block_size + 1]
+        x = tokens[:-1]
+        y = tokens[1:]
+        x = x + [pad_id] * (block_size - len(x))
+        y = y + [pad_id] * (block_size - len(y))
+        xs.append(x)
+        ys.append(y)
+    return torch.tensor(xs, dtype=torch.long), torch.tensor(ys, dtype=torch.long)
+
+
+@torch.no_grad()
+def evaluate(model, rows, args, pad_id, seed):
+    model.eval()
+    rng = random.Random(seed)
+    losses = []
+    for _ in range(args.validation_batches):
+        x, y = make_batch(rows, args.batch_size, args.block_size, pad_id, rng)
+        logits = model(x)
+        loss = F.cross_entropy(
+            logits.reshape(-1, logits.size(-1)), y.reshape(-1),
+            ignore_index=pad_id
+        )
+        losses.append(float(loss.item()))
+    model.train()
+    return sum(losses) / len(losses)
 
 
 def main():
@@ -65,50 +106,78 @@ def main():
     parser.add_argument("--steps", type=int, default=500)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--block-size", type=int, default=128)
+    parser.add_argument("--validation-batches", type=int, default=12)
     parser.add_argument("--seed", type=int, default=2027)
     args = parser.parse_args()
+    if args.steps < 1 or args.batch_size < 1 or args.block_size < 8:
+        raise SystemExit("steps、batch-size 必须为正数，block-size 至少为 8。")
+
     random.seed(args.seed)
     torch.manual_seed(args.seed)
-
     texts = load_texts(DATA)
-    corpus = "\n\n".join(texts)
-    chars = sorted(set(corpus))
+    indices = list(range(len(texts)))
+    random.Random(args.seed).shuffle(indices)
+    val_count = max(1, round(len(indices) * 0.1))
+    val_indices = set(indices[:val_count])
+    train_texts = [text for i, text in enumerate(texts) if i not in val_indices]
+    val_texts = [text for i, text in enumerate(texts) if i in val_indices]
+
+    chars = sorted(set("".join(texts)))
     stoi = {ch: i for i, ch in enumerate(chars)}
-    encoded = torch.tensor([stoi[ch] for ch in corpus], dtype=torch.long)
-    if len(chars) < 8 or len(encoded) < args.block_size + 2:
-        raise SystemExit("训练语料太少：至少需要 8 个不同字符和 block_size+2 个字符。")
+    pad_id = len(chars)
+    train_rows = [[stoi[ch] for ch in text] for text in train_texts]
+    val_rows = [[stoi[ch] for ch in text] for text in val_texts]
+    vocab_size = len(chars) + 1
 
-    def batch():
-        starts = torch.randint(0, len(encoded) - args.block_size - 1, (args.batch_size,))
-        x = torch.stack([encoded[s:s + args.block_size] for s in starts])
-        y = torch.stack([encoded[s + 1:s + args.block_size + 1] for s in starts])
-        return x, y
-
-    model = TinyGPT(len(chars), block_size=args.block_size).to(DEVICE)
+    model = TinyGPT(vocab_size, block_size=args.block_size, pad_id=pad_id).to(DEVICE)
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
+    rng = random.Random(args.seed + 1)
     model.train()
+    initial_val_loss = evaluate(model, val_rows, args, pad_id, args.seed + 2)
+
     for step in range(1, args.steps + 1):
-        x, y = batch()
+        x, y = make_batch(train_rows, args.batch_size, args.block_size, pad_id, rng)
         logits = model(x)
-        loss = F.cross_entropy(logits.reshape(-1, len(chars)), y.reshape(-1))
+        loss = F.cross_entropy(
+            logits.reshape(-1, vocab_size), y.reshape(-1), ignore_index=pad_id
+        )
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         optimizer.step()
         if step == 1 or step % 50 == 0 or step == args.steps:
-            print(f"step {step:5d}/{args.steps} | loss {loss.item():.4f}")
+            print(f"step {step:5d}/{args.steps} | train loss {loss.item():.4f}")
 
+    final_val_loss = evaluate(model, val_rows, args, pad_id, args.seed + 3)
     OUT.mkdir(parents=True, exist_ok=True)
+    training = {
+        "steps": args.steps,
+        "seed": args.seed,
+        "device": DEVICE,
+        "examples_total": len(texts),
+        "examples_train": len(train_texts),
+        "examples_validation": len(val_texts),
+        "vocab_size": vocab_size,
+        "block_size": args.block_size,
+        "initial_validation_loss": initial_val_loss,
+        "final_validation_loss": final_val_loss,
+    }
     checkpoint = {
         "model_state": model.state_dict(),
         "vocab": chars,
-        "config": {"vocab_size": len(chars), "block_size": args.block_size, "width": 96, "heads": 4, "layers": 2},
-        "training": {"steps": args.steps, "seed": args.seed, "device": DEVICE, "corpus_chars": len(encoded), "examples": len(texts)},
-        "notice": "Randomly initialized model; not pretrained. Prototype only."
+        "config": {
+            "vocab_size": vocab_size, "block_size": args.block_size,
+            "width": 96, "heads": 4, "layers": 2, "pad_id": pad_id
+        },
+        "training": training,
+        "notice": "Randomly initialized model; not pretrained. Character-level prototype only."
     }
     torch.save(checkpoint, OUT / "fangkuai-tiny-v0.1.pt")
-    (OUT / "training-report.json").write_text(json.dumps(checkpoint["training"] | {"vocab_size": len(chars), "final_loss": float(loss.item())}, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUT / "training-report.json").write_text(
+        json.dumps(training, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print("模型已保存到 ai-core/output/fangkuai-tiny-v0.1.pt")
+    print(f"验证集 loss：{initial_val_loss:.4f} -> {final_val_loss:.4f}")
 
 
 if __name__ == "__main__":
