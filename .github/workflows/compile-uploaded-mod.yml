@@ -1,0 +1,79 @@
+name: Compile uploaded Minecraft mod ZIP
+
+on:
+  push:
+    paths:
+      - 'incoming/*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Find and safely extract mod project
+        id: project
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, zipfile
+          from pathlib import Path, PurePosixPath
+
+          incoming = Path("incoming")
+          files = sorted(incoming.glob("*.zip"), key=lambda p: p.stat().st_mtime, reverse=True)
+          if not files:
+              raise SystemExit("没有找到 incoming/ 目录中的 ZIP 模组工程。")
+          archive = files[0]
+          destination = Path("build-input").resolve()
+          destination.mkdir(exist_ok=True)
+          with zipfile.ZipFile(archive) as z:
+              for info in z.infolist():
+                  name = info.filename.replace("\\", "/")
+                  path = PurePosixPath(name)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit("ZIP 包含不安全路径，已停止解压。")
+                  target = (destination / Path(*path.parts)).resolve()
+                  if destination not in target.parents and target != destination:
+                      raise SystemExit("ZIP 路径越界，已停止解压。")
+                  if info.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(info) as src, target.open("wb") as dst:
+                          dst.write(src.read())
+
+          projects = list(destination.rglob("build.gradle")) + list(destination.rglob("build.gradle.kts"))
+          if not projects:
+              raise SystemExit("ZIP 内没有找到 build.gradle，确认上传的是方块工坊生成的 Java 工程 ZIP。")
+          project = projects[0].parent
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"dir={project}\n")
+          print(f"准备编译：{project}")
+          PY
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Compile mod JAR
+        run: gradle -p "${{ steps.project.outputs.dir }}" build --no-daemon
+
+      - name: Upload compiled JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: fangkuai-java-mod-jar
+          path: ${{ steps.project.outputs.dir }}/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
