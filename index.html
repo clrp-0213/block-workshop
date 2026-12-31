@@ -124,7 +124,7 @@ function addTestMessage(text,type){var feed=$('aiTestFeed');var empty=feed.query
 function showWorkspace(which){var testing=which==='test';$('aiTestPanel').classList.toggle('hidden',!testing);document.querySelector('.center-panel:not(#aiTestPanel)').classList.toggle('hidden',testing);$('navChatTest').classList.toggle('current',testing);$('navMake').classList.toggle('current',!testing)}
 $('navChatTest').onclick=function(){showWorkspace('test')};$('navMake').onclick=function(){showWorkspace('make')};
 async function callFangkuaiModel(prompt,history){
-  var url=$('workerUrl').value.trim().replace(/\\/$/,'');
+  var url=$('workerUrl').value.trim().replace(/\/$/,'');
   if(!url)throw new Error('请先在右侧填写云端 Worker 地址和访问密码。');
   var response=await fetch(url+'/generate',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},apiHeaders()),body:JSON.stringify({prompt:prompt,history:history||[],settings:{platform:platform,javaVersion:$('javaVersion').value,loader:$('loader').value,bedrockVersion:$('bedrockVersion').value,bedrockType:$('bedrockType').value}})});
   var result=await response.json();if(!response.ok)throw new Error(result.error||'模型请求失败');
