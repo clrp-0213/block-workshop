@@ -47,13 +47,14 @@ function toBase64(bytes) {
 }
 
 
-async function generatePlan(request, env) {
-  if (!env.FANGKUAI_MODEL_URL) return json({ error: "方块工坊自己的模型推理服务还没有配置。请按 ai-core/DEPLOY.md 发布自有模型 Space，再设置 Worker Secret FANGKUAI_MODEL_URL。" }, 503);
+async function generatePlan(request, env, role) {
+  const modelUrl = role === "builder" ? env.BUILDER_MODEL_URL : env.CHAT_MODEL_URL;
+  if (!modelUrl) return json({ error: role === "builder" ? "模组制作 AI 服务尚未配置独立地址。" : "聊天 AI 服务尚未配置独立地址。" }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ error: "请求内容不是有效 JSON。" }, 400); }
   const prompt = String(body.prompt || "").trim();
   if (!prompt || prompt.length > 2000) return json({ error: "消息不能为空，且不能超过 2000 个字符。" }, 400);
-  const endpoint = env.FANGKUAI_MODEL_URL.replace(/\/$/, "") + "/generate";
+  const endpoint = modelUrl.replace(/\/$/, "") + "/generate";
   const headers = { "content-type": "application/json" };
   if (env.FANGKUAI_MODEL_KEY) headers.authorization = "Bearer " + env.FANGKUAI_MODEL_KEY;
   let upstream;
@@ -62,7 +63,7 @@ async function generatePlan(request, env) {
   let result;
   try { result = await upstream.json(); } catch { return json({ error: "自有模型服务返回了无法识别的内容。" }, 502); }
   if (!upstream.ok) return json({ error: "自有模型推理失败：" + String(result.detail || result.error || result.message || ("HTTP " + upstream.status)).slice(0, 600) }, upstream.status === 503 ? 503 : 502);
-  return json({ action: "reply", reply: String(result.reply || "模型没有生成有效回答。"), model: result.model || "fangkuai-tiny-v0.1", is_neural_generation: result.is_neural_generation === true, notice: result.notice || "方块工坊自有实验模型输出，可能不连贯或错误。" });
+  return json({ action: "reply", role, reply: String(result.reply || "模型没有生成有效回答。"), model: result.model || (role === "builder" ? "fangkuai-builder" : "fangkuai-chat"), is_neural_generation: result.is_neural_generation === true, notice: result.notice || "方块工坊自有实验模型输出，可能不连贯或错误。" });
 }
 
 async function createBuild(request, env) {
@@ -191,9 +192,11 @@ export default {
       }
       let response;
       if (url.pathname === "/health" && request.method === "GET") {
-        response = json({ ok: true, service: "block-workshop-build-api", own_model_configured: !!env.FANGKUAI_MODEL_URL });
-      } else if (url.pathname === "/generate" && request.method === "POST") {
-        response = await generatePlan(request, env);
+        response = json({ ok: true, service: "block-workshop-build-api", chat_model_configured: !!env.CHAT_MODEL_URL, builder_model_configured: !!env.BUILDER_MODEL_URL });
+      } else if ((url.pathname === "/chat/generate" || url.pathname === "/generate") && request.method === "POST") {
+        response = await generatePlan(request, env, "chat");
+      } else if (url.pathname === "/builder/generate" && request.method === "POST") {
+        response = await generatePlan(request, env, "builder");
       } else if (url.pathname === "/build" && request.method === "POST") {
         response = await createBuild(request, env);
       } else if (url.pathname.startsWith("/status/") && request.method === "GET") {
