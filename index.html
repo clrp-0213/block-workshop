@@ -375,7 +375,7 @@ $('compileMod').onclick=async function(){
   $('status').textContent='工程 ZIP 已下载。点击“上传工程到 GitHub”，选择这个 ZIP 并提交；GitHub 会自动编译。';
   $('buildState').textContent='构建状态：工程 ZIP 已下载，等待上传。';
   $('assetList').textContent=file+'（待上传）';
-  $('builderHint').textContent='下一步：点击“上传工程到 GitHub”，选择刚下载的 ZIP 并提交；完成后点击“查看编译结果”，在 Artifacts 下载 JAR。';
+  $('builderHint').textContent='下一步：点击“上传工程到 GitHub”，选择刚下载的 ZIP 并提交；完成后点击“查看编译结果”，在 Artifacts 下载 JAR。注意：当前仓库是公开的，上传的 ZIP 和源码也会公开。';
  }catch(e){$('builderHint').textContent=e.message;$('status').textContent=e.message}
 };
 $('githubUploadBtn').onclick=function(){window.open('https://github.com/clrp-0213/block-workshop/upload/main/incoming','_blank','noopener')};
