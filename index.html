@@ -191,7 +191,7 @@ $('ideaSend').onclick=async function(){
 var bwPendingIdea='';
 function bwMakePlan(text){
  var isBlock=/方块|矿石|机器|箱子|工作台|矿/.test(text);
- var names=[],re=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\\s*(?:一把|一件|一块|一个)?\\s*([\\u4e00-\\u9fa5A-Za-z0-9_]{1,16})/g,m;
+ var names=[],re=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\s*(?:一把|一件|一块|一个)?\s*([\u4e00-\u9fa5A-Za-z0-9_]{1,16})/g,m;
  while((m=re.exec(text))&&names.length<6){var n=m[1].replace(/[，。！？、；,.!?;].*$/,'');if(n&&!names.includes(n))names.push(n)}
  if(!names.length&&/剑|法杖|食物|药水|工具|弓|盾|镐|斧|铲/.test(text))names=['自定义物品'];
  if(!names.length&&isBlock)names=['自定义方块'];
@@ -202,7 +202,7 @@ function bwOfflineReply(raw){
  var text=raw.trim(),combined=(bwPendingIdea+' '+text).trim();
  if(/基岩版|bedrock|mcaddon|mcpack/i.test(text)||/基岩版|bedrock|mcaddon|mcpack/i.test(bwPendingIdea)){platform='bedrock'}
  else if(/Java版|Java 模组|Java mod|java版/i.test(text)||/Java版|Java 模组|Java mod|java版/i.test(bwPendingIdea)){platform='java'}
- var ver=combined.match(/1\\.\\d+(?:\\.\\d+)?/);if(ver){if(platform==='bedrock')$('bedrockVersion').value=ver[0];else $('javaVersion').value=ver[0]}
+ var ver=combined.match(/1\.\d+(?:\.\d+)?/);if(ver){if(platform==='bedrock')$('bedrockVersion').value=ver[0];else $('javaVersion').value=ver[0]}
  var loader=combined.match(/fabric|forge|neoforge|quilt/i);if(loader)$('loader').value=loader[0].toLowerCase();
  if(/只要行为包|仅行为包/.test(combined))$('bedrockType').value='behavior';else if(/只要资源包|仅资源包/.test(combined))$('bedrockType').value='resource';else $('bedrockType').value='both';
  if(!/基岩版|bedrock|mcaddon|mcpack|Java版|Java 模组|java版/i.test(combined)){
