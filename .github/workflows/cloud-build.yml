@@ -1,0 +1,68 @@
+name: Cloud Fabric Mod Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Build request ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mod-build-${{ inputs.build_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Compile Fabric mod
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out submitted project
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          mkdir -p incoming-source
+          unzip -q incoming/project.zip -d incoming-source
+          PROJECT_DIR="$(find incoming-source -name build.gradle -type f -printf '%h\n' | head -n 1)"
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "::error::ZIP 中没有找到 build.gradle"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Compile mod
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle --no-daemon clean build
+
+      - name: Collect JAR
+        if: success()
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp {} "$GITHUB_WORKSPACE/output/" \;
+          test -n "$(find "$GITHUB_WORKSPACE/output" -name '*.jar' -print -quit)"
+
+      - name: Upload compiled JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric-mod-jar
+          path: output/*.jar
+          if-no-files-found: error
+          retention-days: 7
