@@ -12,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -31,7 +32,10 @@ jobs:
           archive = files[0]
           destination = Path("build-input").resolve()
           destination.mkdir(exist_ok=True)
+          total = 0
           with zipfile.ZipFile(archive) as z:
+              if len(z.infolist()) > 5000:
+                  raise SystemExit("ZIP 文件数量过多，已停止解压。")
               for info in z.infolist():
                   name = info.filename.replace("\\", "/")
                   path = PurePosixPath(name)
@@ -43,6 +47,9 @@ jobs:
                   if info.is_dir():
                       target.mkdir(parents=True, exist_ok=True)
                   else:
+                      total += info.file_size
+                      if total > 300 * 1024 * 1024:
+                          raise SystemExit("ZIP 解压后超过 300 MB，已停止构建。")
                       target.parent.mkdir(parents=True, exist_ok=True)
                       with z.open(info) as src, target.open("wb") as dst:
                           dst.write(src.read())
@@ -74,6 +81,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fangkuai-java-mod-jar
-          path: ${{ steps.project.outputs.dir }}/build/libs/*.jar
+          path: |
+            ${{ steps.project.outputs.dir }}/build/libs/*.jar
+            !${{ steps.project.outputs.dir }}/build/libs/*-sources.jar
           if-no-files-found: error
           retention-days: 30
