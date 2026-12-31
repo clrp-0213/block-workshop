@@ -2,6 +2,7 @@
 """Minimal interactive inference for the trained Fangkuai Tiny model."""
 import argparse
 from pathlib import Path
+
 import torch
 from train import TinyGPT
 
@@ -21,7 +22,11 @@ def main():
     vocab = ckpt["vocab"]
     stoi = {ch: i for i, ch in enumerate(vocab)}
     itos = {i: ch for i, ch in enumerate(vocab)}
-    model = TinyGPT(cfg["vocab_size"], cfg["block_size"], cfg["width"], cfg["heads"], cfg["layers"])
+    pad_id = cfg.get("pad_id", cfg["vocab_size"] - 1)
+    model = TinyGPT(
+        cfg["vocab_size"], cfg["block_size"], cfg["width"],
+        cfg["heads"], cfg["layers"], pad_id=pad_id
+    )
     model.load_state_dict(ckpt["model_state"])
     model.eval()
     print("方块工坊 Tiny（从随机权重训练的实验模型）")
@@ -30,7 +35,7 @@ def main():
         prompt = input("\n你：").strip()
         if prompt == "/exit":
             break
-        ids = [stoi.get(ch, 0) for ch in prompt[-cfg["block_size"]:]]
+        ids = [stoi.get(ch, 0) for ch in prompt[-cfg["block_size"]:] if ch in stoi]
         if not ids:
             ids = [0]
         x = torch.tensor([ids], dtype=torch.long)
@@ -39,11 +44,12 @@ def main():
             for _ in range(args.max_new):
                 context = x[:, -cfg["block_size"]:]
                 logits = model(context)[:, -1, :]
+                logits[:, pad_id] = float("-inf")
                 probs = torch.softmax(logits / 0.9, dim=-1)
                 next_id = int(torch.multinomial(probs, 1).item())
                 generated.append(next_id)
                 x = torch.cat([x, torch.tensor([[next_id]])], dim=1)
-                if itos[next_id] == "\n":
+                if itos.get(next_id) == "\n":
                     break
         print("方块工坊 Tiny：" + "".join(itos[i] for i in generated))
 
