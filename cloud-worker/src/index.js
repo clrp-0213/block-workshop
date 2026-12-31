@@ -72,7 +72,7 @@ async function generatePlan(request, env) {
     "只有当平台、版本以及适用的加载器等基本配置明确后，才进入制作计划。若玩法细节不足，可继续问一个问题；若需求足够明确，就整理计划。",
     "如果玩家明确要求先按推荐配置做，可以推荐 Java 1.21.1 + Fabric；但必须说明这是推荐，不要假装玩家已经选择。",
     "当前可真正导出的配置有限：Java 1.21.1 + Fabric；基岩版基础 Add-On；LeviLamina C++ 工程骨架。其他Java版本/加载器尚未适配。不要谎称未适配配置可构建。",
-    "只在进入制作计划时更新物品/方块清单。保留玩家没有要求删除的现有内容。",
+    "制作计划中的 features 应列出玩家描述的核心玩法和功能，steps 给出简短制作步骤，note 说明当前生成器不能实现或尚未适配的部分。不要把纯设计描述说成已实现的代码。只在进入制作计划时更新物品/方块清单。保留玩家没有要求删除的现有内容。",
     "只输出 JSON，不要 Markdown，不要代码围栏。",
     '提问时格式：{"action":"ask","reply":"给玩家看的自然中文问题"}',
     '制作计划时格式：{"action":"plan","reply":"简短说明制作计划","summary":"简短说明","features":["玩法功能描述"],"steps":["制作步骤"],"note":"适配说明或限制","config":{"platform":"java或bedrock或cpp","javaVersion":"1.21.1","loader":"fabric","bedrockVersion":"1.21.120","bedrockType":"both","leviVersion":"26.51.*","cppTarget":"server"},"items":[{"name":"中文名称","id":"lower_snake_case","type":"item或block","stack":64}]}',
