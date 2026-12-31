@@ -52,9 +52,18 @@ async function generatePlan(request, env) {
   const body = await request.json();
   const prompt = String(body.prompt || "").trim();
   if (!prompt || prompt.length > 4000) return json({ error: "需求不能为空，且不能超过 4000 个字符。" }, 400);
+  const existingItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
+  const history = Array.isArray(body.history) ? body.history.slice(-8).map(turn => ({
+    role: turn.role === "assistant" ? "assistant" : "user",
+    text: String(turn.text || "").slice(0, 1200)
+  })) : [];
+  const context = "当前项目已有物品/方块：\n" + JSON.stringify(existingItems) +
+    "\n最近对话记录：\n" + history.map(turn => turn.role + "：" + turn.text).join("\n") +
+    "\n本轮新要求：\n" + prompt;
   const system = [
     "你是 Minecraft Java 1.21.1 Fabric 模组设计助手。",
-    "根据用户的中文需求，拆解成可实现的物品和方块列表。",
+    "你正在持续编辑一个已有模组项目，不是每次从零开始。",
+    "结合现有内容和最近对话，输出修改后的完整物品/方块清单；保留用户没有要求删除的现有内容，按用户要求新增、修改或删除。",
     "只输出 JSON，不要 Markdown，不要代码围栏。",
     'JSON 格式：{"summary":"中文简短说明","items":[{"name":"中文名称","id":"lower_snake_case","type":"item或block","stack":64}]}',
     "ID 必须以小写英文字母开头，只能包含小写英文、数字、下划线。",
@@ -69,7 +78,7 @@ async function generatePlan(request, env) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        contents: [{ role: "user", parts: [{ text: context }] }],
         generationConfig: { responseMimeType: "application/json", temperature: 0.25 }
       })
     });
