@@ -235,8 +235,16 @@ $('generateMod').onclick=function(){
 };
 $('compileMod').onclick=function(){
  if(platform!=='java'){$('builderHint').textContent='基岩版请使用“根据对话生成基础模组文件”导出 .mcaddon。';return}
- $('builderHint').textContent='已准备 Java 工程。生成 ZIP 后可用项目内的 GitHub Actions 工作流编译 JAR；当前云端编译服务尚未配置。';
- $('generateMod').click();
+ if(!entries.length){var all=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(x){return x.textContent}).join('；');entries=bwMakePlan((bwPendingIdea+' '+all).trim())||[]}
+ if(!entries.length){$('builderHint').textContent='先在左侧描述要制作的物品或方块。';return}
+ render();
+ if($('workerUrl').value.trim()){
+  $('builderHint').textContent='正在提交 Java 1.21.1 + Fabric 云端编译，成功后会自动下载 .jar。';
+  $('cloudBuild').click();
+ }else{
+  $('builderHint').textContent='尚未连接云端编译服务。我先为你生成完整 Fabric 工程 ZIP（包含 GitHub Actions 编译工作流）；这不是 .jar。云端编译地址配置好后，再点此按钮即可自动编译下载。';
+  $('export').click();
+ }
 };
 
 document.querySelectorAll('#platform button').forEach(function(b){b.onclick=function(){platform=b.dataset.p;document.querySelectorAll('#platform button').forEach(function(x){x.classList.toggle('active',x===b)});$('javaInfo').classList.toggle('hidden',platform!=='java');$('bedrockInfo').classList.toggle('hidden',platform!=='bedrock');$('javaOptions').classList.toggle('hidden',platform!=='java');$('bedrockOptions').classList.toggle('hidden',platform!=='bedrock');$('cppOptions').classList.toggle('hidden',platform!=='cpp');$('javaHelp').classList.toggle('hidden',platform!=='java');$('bedrockHelp').classList.toggle('hidden',platform!=='bedrock');$('cppHelp').classList.toggle('hidden',platform!=='cpp');syncOptions()}});['javaVersion','loader','bedrockVersion','bedrockType','leviVersion','cppTarget'].forEach(function(id){$(id).onchange=syncOptions});
