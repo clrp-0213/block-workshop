@@ -110,7 +110,7 @@ input,select{background:#0c131e;border-color:#34435a;color:#e6eaf2}
 <div style="display:none"><span id="pid">my_first_mod</span><span id="pitems">0</span><span id="pblocks">0</span><div id="javaHelp"></div><div id="bedrockHelp"></div><div id="cppHelp"></div></div>
 </aside></main><footer>方块工坊 · GitHub Pages 在线版</footer>
 <script>
-(function(){var $=function(x){return document.getElementById(x)},platform='java',kind='item',entries=[];function syncOptions(){var loader=$('loader').value,gv=$('javaVersion').value;$('javaInfo').textContent=platform==='java'?(loader==='fabric'&&gv==='1.21.1'?'Java 1.21.1 + Fabric：生成构建工程，附带 CI 编译 JAR 工作流。':'当前选择：Minecraft '+gv+' + '+loader+'，该组合尚未适配。'):'';$('pversion').textContent=platform==='java'?gv:platform==='bedrock'?$('bedrockVersion').value:$('leviVersion').value;$('pplatform').textContent=platform==='java'?'Java · '+$('loader').selectedOptions[0].text:platform==='bedrock'?'基岩版 · Add-On':'基岩版 · C++ / LeviLamina';$('cppInfo').classList.toggle('hidden',platform!=='cpp')}
+(function(){var $=function(x){return document.getElementById(x)},platform='java',kind='item',entries=[];function syncOptions(){var loader=$('loader').value,gv=$('javaVersion').value;if($('pversion'))$('pversion').textContent=platform==='java'?gv:platform==='bedrock'?$('bedrockVersion').value:$('leviVersion').value;if($('pplatform'))$('pplatform').textContent=platform==='java'?'Java · '+$('loader').selectedOptions[0].text:platform==='bedrock'?'基岩版 · Add-On':'基岩版 · C++ / LeviLamina';$('javaInfo').textContent=platform==='java'?(loader==='fabric'&&gv==='1.21.1'?'Java 1.21.1 + Fabric：生成构建工程，附带 CI 编译 JAR 工作流。':'当前选择：Minecraft '+gv+' + '+loader+'，该组合尚未适配。'):'';$('cppInfo').classList.toggle('hidden',platform!=='cpp')}
 function render(){var l=$('list');l.innerHTML='';if(!entries.length)l.innerHTML='<div class="empty">还没有添加内容</div>';entries.forEach(function(e,i){var d=document.createElement('div');d.className='entry';var t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=e.name;s.textContent=(e.type==='item'?'物品':'方块')+' · '+e.id;t.append(b,s);var x=document.createElement('button');x.textContent='删除';x.onclick=function(){entries.splice(i,1);render()};d.append(t,x);l.append(d)});$('pitems').textContent=entries.filter(function(e){return e.type==='item'}).length;$('pblocks').textContent=entries.filter(function(e){return e.type==='block'}).length;$('pid').textContent=$('id').value}
 $('id').oninput=render;
 try{$('workerUrl').value=localStorage.getItem('bw_worker_url')||'';$('workerKey').value=localStorage.getItem('bw_worker_key')||''}catch(e){} $('workerUrl').addEventListener('change',function(){try{localStorage.setItem('bw_worker_url',this.value.trim())}catch(e){}});$('workerKey').addEventListener('change',function(){try{localStorage.setItem('bw_worker_key',this.value)}catch(e){}});function apiHeaders(){return {'X-Workbench-Key':$('workerKey').value.trim()}}
@@ -144,7 +144,10 @@ $('aiTestSend').onclick=async function(){
 $('aiTestInput').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('aiTestSend').click()}});
 $('ideaSend').onclick=async function(){
  var idea=$('idea').value.trim();if(!idea){$('ideaHint').textContent='先写下你的模组想法。';return}
- addChat(idea,'user');$('idea').value='';
+ if(/基岩版|bedrock|mcaddon/i.test(idea))platform='bedrock';else if(/java版|java 模组|java mod/i.test(idea))platform='java';
+ var versionMatch=idea.match(/1\\.\\d+(?:\\.\\d+)?/);if(versionMatch){if(platform==='bedrock')$('bedrockVersion').value=versionMatch[0];else $('javaVersion').value=versionMatch[0]}
+ var loaderMatch=idea.match(/fabric|forge|neoforge|quilt/i);if(loaderMatch)$('loader').value=loaderMatch[0].toLowerCase();
+ syncOptions();addChat(idea,'user');$('idea').value='';
  var btn=$('ideaSend');btn.disabled=true;$('ideaHint').textContent='正在请求方块工坊自有神经网络…';
  try{
   var history=Array.from(document.querySelectorAll('#chatFeed .chat-msg')).slice(-10).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}});
