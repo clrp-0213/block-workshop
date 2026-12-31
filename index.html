@@ -186,6 +186,59 @@ $('ideaSend').onclick=async function(){
  }catch(e){addChat('方块工坊 AI 连接失败：'+e.message,'system');$('ideaHint').textContent=e.message}
  finally{btn.disabled=false}
 };
+
+/* 方块工坊本地制作助手：无需外部 AI API */
+var bwPendingIdea='';
+function bwMakePlan(text){
+ var isBlock=/方块|矿石|机器|箱子|工作台|矿/.test(text);
+ var names=[],re=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\\s*(?:一把|一件|一块|一个)?\\s*([\\u4e00-\\u9fa5A-Za-z0-9_]{1,16})/g,m;
+ while((m=re.exec(text))&&names.length<6){var n=m[1].replace(/[，。！？、；,.!?;].*$/,'');if(n&&!names.includes(n))names.push(n)}
+ if(!names.length&&/剑|法杖|食物|药水|工具|弓|盾|镐|斧|铲/.test(text))names=['自定义物品'];
+ if(!names.length&&isBlock)names=['自定义方块'];
+ if(!names.length)return null;
+ return names.map(function(name,i){var block=/方块|矿石|机器|箱子|工作台|石头|矿/.test(name)||(/方块|矿石|机器|箱子|工作台/.test(text)&&names.length===1);return {name:name,id:(block?'custom_block_':'custom_item_')+(i+1),type:block?'block':'item',stack:64}});
+}
+function bwOfflineReply(raw){
+ var text=raw.trim(),combined=(bwPendingIdea+' '+text).trim();
+ if(/基岩版|bedrock|mcaddon|mcpack/i.test(text)||/基岩版|bedrock|mcaddon|mcpack/i.test(bwPendingIdea)){platform='bedrock'}
+ else if(/Java版|Java 模组|Java mod|java版/i.test(text)||/Java版|Java 模组|Java mod|java版/i.test(bwPendingIdea)){platform='java'}
+ var ver=combined.match(/1\\.\\d+(?:\\.\\d+)?/);if(ver){if(platform==='bedrock')$('bedrockVersion').value=ver[0];else $('javaVersion').value=ver[0]}
+ var loader=combined.match(/fabric|forge|neoforge|quilt/i);if(loader)$('loader').value=loader[0].toLowerCase();
+ if(/只要行为包|仅行为包/.test(combined))$('bedrockType').value='behavior';else if(/只要资源包|仅资源包/.test(combined))$('bedrockType').value='resource';else $('bedrockType').value='both';
+ if(!/基岩版|bedrock|mcaddon|mcpack|Java版|Java 模组|java版/i.test(combined)){
+   bwPendingIdea=combined;return '我先确认一下：你要做哪一种？请回复“Java版”或“基岩版”。';
+ }
+ var found=bwMakePlan(combined);
+ if(!found){bwPendingIdea=combined;return '我已经知道平台了。接下来告诉我具体要做什么，例如“做一把火焰剑”或“做一个发光矿石方块”。'}
+ entries=found;render();bwPendingIdea='';
+ var plat=platform==='bedrock'?'基岩版 Add-On（.mcaddon）':'Java 版 '+$('javaVersion').value+' + '+$('loader').value;
+ renderAiPlan({features:['识别到 '+plat,'已整理 '+found.length+' 项内容'],steps:['确认需求与版本','生成对应模组工程','导出文件并在游戏中测试'],note:'当前为本地规则解析与模板生成，不是神经网络自由创作。复杂技能、生物 AI、动画和自定义贴图仍需专门开发。'},found);
+ $('planState').textContent='已整理制作计划';$('builderHint').textContent='已识别 '+found.length+' 项内容。点击“根据对话生成基础模组文件”导出。';
+ saveHistory();
+ return '已整理好！\n平台：'+plat+'\n内容：'+found.map(function(x){return (x.type==='block'?'方块':'物品')+'「'+x.name+'」'}).join('、')+'。\n\n现在可以点击“根据对话生成基础模组文件”。这会生成基础模板文件；特殊能力和贴图还需要进一步制作。';
+}
+$('ideaSend').onclick=function(){
+ var idea=$('idea').value.trim();if(!idea)return;
+ addChat(idea,'user');$('idea').value='';
+ var reply=bwOfflineReply(idea);addChat(reply,'system');$('ideaHint').textContent='本地制作助手已处理对话；不需要外部 AI 服务。';saveHistory();
+};
+$('aiTestSend').onclick=function(){
+ var prompt=$('aiTestInput').value.trim();if(!prompt)return;addTestMessage(prompt,'user');$('aiTestInput').value='';
+ addTestMessage(bwOfflineReply(prompt),'system');$('aiModelState').textContent='本地规则引擎';$('aiTestHint').textContent='由方块工坊本地规则与模板引擎处理，不调用外部模型。';
+};
+$('generateMod').onclick=function(){
+ try{
+  if(!entries.length){var all=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(x){return x.textContent}).join('；');entries=bwMakePlan((bwPendingIdea+' '+all).trim())||[]}
+  if(!entries.length)throw new Error('先告诉我具体要制作什么，例如“做一把火焰剑”。');
+  render();$('export').click();
+ }catch(e){$('builderHint').textContent=e.message}
+};
+$('compileMod').onclick=function(){
+ if(platform!=='java'){$('builderHint').textContent='基岩版请使用“根据对话生成基础模组文件”导出 .mcaddon。';return}
+ $('builderHint').textContent='已准备 Java 工程。生成 ZIP 后可用项目内的 GitHub Actions 工作流编译 JAR；当前云端编译服务尚未配置。';
+ $('generateMod').click();
+};
+
 document.querySelectorAll('#platform button').forEach(function(b){b.onclick=function(){platform=b.dataset.p;document.querySelectorAll('#platform button').forEach(function(x){x.classList.toggle('active',x===b)});$('javaInfo').classList.toggle('hidden',platform!=='java');$('bedrockInfo').classList.toggle('hidden',platform!=='bedrock');$('javaOptions').classList.toggle('hidden',platform!=='java');$('bedrockOptions').classList.toggle('hidden',platform!=='bedrock');$('cppOptions').classList.toggle('hidden',platform!=='cpp');$('javaHelp').classList.toggle('hidden',platform!=='java');$('bedrockHelp').classList.toggle('hidden',platform!=='bedrock');$('cppHelp').classList.toggle('hidden',platform!=='cpp');syncOptions()}});['javaVersion','loader','bedrockVersion','bedrockType','leviVersion','cppTarget'].forEach(function(id){$(id).onchange=syncOptions});
 document.querySelectorAll('#kind button').forEach(function(b){b.onclick=function(){kind=b.dataset.k;document.querySelectorAll('#kind button').forEach(function(x){x.classList.toggle('active',x===b)});$('stackbox').classList.toggle('hidden',kind!=='item')}});
 $('add').onclick=function(){var n=$('cname').value.trim(),id=$('cid').value.trim();if(!n||!/^[a-z][a-z0-9_]*$/.test(id)){$('status').textContent='请填写名称；ID 只能包含小写英文、数字和下划线。';return}if(entries.some(function(e){return e.id===id})){$('status').textContent='ID 已存在。';return}entries.push({name:n,id:id,type:kind,stack:+$('stack').value});$('cname').value='';$('cid').value='';render();$('status').textContent='添加成功。'};
