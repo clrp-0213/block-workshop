@@ -121,7 +121,7 @@ function saveHistory(){var name=$('name').value.trim()||'未命名项目';var re
 function renderHistory(list){var h=$('projectHistory');h.innerHTML='';list.forEach(function(p){var el=document.createElement('div');el.className='history-item';el.textContent=p.name;el.title='打开项目：'+p.name;el.addEventListener('click',function(){$('name').value=p.name;$('id').value=p.id;$('author').value=p.author;$('version').value=p.version;platform=p.platform||'java';entries=Array.isArray(p.items)?p.items.slice():[];function extractBasicEntries(){
  var userText=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(el){return el.textContent}).join('；');
  if(!userText)throw new Error('先在对话里描述你想制作的物品或方块。');
- var patterns=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\\s*(?:一把|一件|一块|一个)?\\s*([\\u4e00-\\u9fa5A-Za-z0-9_]{1,18})/g;
+ var patterns=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\s*(?:一把|一件|一块|一个)?\s*([\u4e00-\u9fa5A-Za-z0-9_]{1,18})/g;
  var matches=[],m;while((m=patterns.exec(userText))!==null&&matches.length<4){var n=m[1].replace(/[，。！？、；,.!?;].*$/,'').trim();if(n&&matches.indexOf(n)<0)matches.push(n)}
  if(!matches.length){
   if(/剑|法杖|食物|药水|物品|工具|弓|盾|镐|斧|铲/.test(userText))matches=['自定义物品'];
