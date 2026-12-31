@@ -4,10 +4,11 @@
 
 1. 在 Hugging Face 创建一个账号并生成具有 **Write** 权限的 Access Token。
 2. 在 GitHub 仓库 Settings → Secrets and variables → Actions 中添加 Secret：`HF_TOKEN`。
-3. 添加两个 Actions Variables：`HF_MODEL_REPO`（例如 `你的账号/fangkuai-tiny-model`）和 `HF_SPACE_REPO`（例如 `你的账号/fangkuai-ai`）。这两个仓库由训练工作流自动创建，Space 使用 Docker SDK。
-4. 重新运行 **Train Fangkuai Tiny (CPU)**。训练成功后会把方块工坊自己的 `.pt` 权重上传到 Model 仓库，并把 FastAPI 推理服务上传到 Space。
-5. Space 首次构建完成后，地址为 `https://你的账号-fangkuai-ai.hf.space`（以 Space 页面实际地址为准）。
-6. 在 Cloudflare Worker 设置 Secret：`FANGKUAI_MODEL_URL`，值为 Space 地址；然后重新部署 Worker。
+3. 添加 GitHub Actions Secret：`FANGKUAI_MODEL_KEY`（自己生成一串长随机密码）。
+4. 添加两个 Actions Variables：`HF_MODEL_REPO`（例如 `你的账号/fangkuai-tiny-model`）和 `HF_SPACE_REPO`（例如 `你的账号/fangkuai-ai`）。这两个仓库由训练工作流自动创建，Space 使用 Docker SDK。
+5. 重新运行 **Train Fangkuai Tiny (CPU)**。训练成功后会把方块工坊自己的 `.pt` 权重上传到 Model 仓库，并把 FastAPI 推理服务上传到 Space，同时自动配置模型仓库和 API_KEY。
+6. Space 首次构建完成后，地址为 `https://你的账号-fangkuai-ai.hf.space`（以 Space 页面实际地址为准）。
+7. 在 Cloudflare Worker 设置 Secret：`FANGKUAI_MODEL_URL`（Space 地址）和 `FANGKUAI_MODEL_KEY`（与 GitHub Secret 相同）；然后重新部署 Worker。
 
 ## 安全与费用
 
