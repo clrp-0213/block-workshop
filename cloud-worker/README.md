@@ -11,7 +11,19 @@
 3. 运行 Train Fangkuai Tiny (CPU)。工作流会训练模型并可选发布 checkpoint 与 Docker Space。
 4. 将 Space 的实际 URL 设置为 Cloudflare Worker Secret：FANGKUAI_MODEL_URL。
 5. 发布脚本会自动将模型仓库 ID 和 API_KEY 写入 Space；Worker 与 Space 使用同一个 FANGKUAI_MODEL_KEY。
-6. 在 cloud-worker 目录运行 npm install、npx wrangler login、设置 GITHUB_TOKEN 和 WORKBENCH_ACCESS_KEY，然后 npm run deploy。
+6. 在 cloud-worker 目录运行以下命令（按提示粘贴对应值）：
+
+```bash
+npm install
+npx wrangler login
+npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put WORKBENCH_ACCESS_KEY
+npx wrangler secret put FANGKUAI_MODEL_URL
+npx wrangler secret put FANGKUAI_MODEL_KEY
+npm run deploy
+```
+
+GITHUB_TOKEN 使用仅授权当前仓库 Contents Read/Write、Actions Read/Write 的 Fine-grained token；FANGKUAI_MODEL_KEY 必须与 GitHub Actions Secret 和 Space 的 API_KEY 相同。
 
 Worker 的 /generate 只转发到配置的方块工坊自有模型，不调用 Workers AI 或第三方聊天模型。未配置时会明确返回未连接。
 
