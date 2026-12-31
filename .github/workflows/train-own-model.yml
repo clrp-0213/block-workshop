@@ -1,0 +1,46 @@
+name: Train Fangkuai Tiny (CPU)
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "训练步数（首次建议 300）"
+        required: true
+        default: "300"
+        type: choice
+        options:
+          - "100"
+          - "300"
+          - "500"
+          - "1000"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ai-core/requirements.txt
+      - name: Train from random initialization
+        run: |
+          python ai-core/train.py --steps "${{ inputs.steps }}"
+      - name: Upload model and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fangkuai-tiny-v0.1
+          path: |
+            ai-core/output/fangkuai-tiny-v0.1.pt
+            ai-core/output/training-report.json
+          if-no-files-found: error
+          retention-days: 30
