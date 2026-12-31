@@ -75,7 +75,7 @@ async function generatePlan(request, env) {
     "只在进入制作计划时更新物品/方块清单。保留玩家没有要求删除的现有内容。",
     "只输出 JSON，不要 Markdown，不要代码围栏。",
     '提问时格式：{"action":"ask","reply":"给玩家看的自然中文问题"}',
-    '制作计划时格式：{"action":"plan","reply":"简短说明制作计划","summary":"简短说明","items":[{"name":"中文名称","id":"lower_snake_case","type":"item或block","stack":64}]}',
+    '制作计划时格式：{"action":"plan","reply":"简短说明制作计划","summary":"简短说明","config":{"platform":"java或bedrock或cpp","javaVersion":"1.21.1","loader":"fabric","bedrockVersion":"1.21.120","bedrockType":"both","leviVersion":"26.51.*","cppTarget":"server"},"items":[{"name":"中文名称","id":"lower_snake_case","type":"item或block","stack":64}]}',
     "ID 必须以小写英文字母开头，只能包含小写英文、数字、下划线。type 只能是 item 或 block；stack 只能是 1、16、64。最多 20 项。",
     "不要声称已经生成、编译或测试了完整模组代码。当前这里只负责对话收集需求和基础物品/方块规划。"
   ].join("\n");
@@ -103,7 +103,17 @@ async function generatePlan(request, env) {
     type: item.type === "block" ? "block" : "item",
     stack: [1, 16, 64].includes(Number(item.stack)) ? Number(item.stack) : 64
   })).filter(item => item.name && /^[a-z][a-z0-9_]*$/.test(item.id));
-  return json({ action: "plan", reply: String(plan.reply || plan.summary || "制作计划已整理。").slice(0, 800), summary: String(plan.summary || "已完成模组内容规划。").slice(0, 500), items });
+  const cfg = plan.config && typeof plan.config === "object" ? plan.config : {};
+  const config = {
+    platform: ["java", "bedrock", "cpp"].includes(cfg.platform) ? cfg.platform : "java",
+    javaVersion: ["1.21.1", "1.21.4", "1.20.1", "1.19.2", "1.18.2", "1.16.5"].includes(cfg.javaVersion) ? cfg.javaVersion : "1.21.1",
+    loader: ["fabric", "forge", "neoforge", "quilt"].includes(cfg.loader) ? cfg.loader : "fabric",
+    bedrockVersion: ["1.21.80", "1.21.90", "1.21.100", "1.21.110", "1.21.120"].includes(cfg.bedrockVersion) ? cfg.bedrockVersion : "1.21.120",
+    bedrockType: ["both", "behavior", "resource"].includes(cfg.bedrockType) ? cfg.bedrockType : "both",
+    leviVersion: String(cfg.leviVersion || "26.51.*").slice(0, 32),
+    cppTarget: cfg.cppTarget === "client" ? "client" : "server"
+  };
+  return json({ action: "plan", config, reply: String(plan.reply || plan.summary || "制作计划已整理。").slice(0, 800), summary: String(plan.summary || "已完成模组内容规划。").slice(0, 500), items });
 }
 
 async function createBuild(request, env) {
