@@ -50,6 +50,7 @@ function toBase64(bytes) {
 async function generatePlan(request, env) {
   if (!env.GEMINI_API_KEY) return json({ error: "AI 尚未配置。请在 Worker 中设置 GEMINI_API_KEY。" }, 503);
   const body = await request.json();
+  const model = ["gemini-3.5-flash-lite", "gemini-3.8-flash"].includes(body.model) ? body.model : (env.GEMINI_MODEL || "gemini-3.5-flash-lite");
   const prompt = String(body.prompt || "").trim();
   if (!prompt || prompt.length > 4000) return json({ error: "需求不能为空，且不能超过 4000 个字符。" }, 400);
   const existingItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
@@ -70,9 +71,9 @@ async function generatePlan(request, env) {
     "type 只能是 item 或 block；stack 只能是 1、16、64。最多 20 项。",
     "只设计 Minecraft 物品和方块，不要输出生物、命令、复杂系统或不存在的 API。",
     "用户需求不明确时，给出合理的简单方案。"
-  ].join("\\n");
+  ].join("\n");
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" +
-    encodeURIComponent(env.GEMINI_MODEL || "gemini-3.8-flash") +
+    encodeURIComponent(model) +
     ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
       method: "POST",
       headers: { "content-type": "application/json" },
