@@ -33,7 +33,7 @@ def load_texts(path):
             if item.get("prompt") is not None and item.get("response") is not None:
                 prompt = str(item["prompt"]).strip()
                 response = str(item["response"]).strip()
-                text = f"用户：{prompt}\\n方块工坊：{response}\\n"
+                text = f"用户：{prompt}\n方块工坊：{response}\n"
             else:
                 text = str(item.get("text", "")).strip()
             if text:
