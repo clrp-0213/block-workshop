@@ -51,12 +51,13 @@ button.active,button.primary{background:#7055d9;border-color:#927eff}
 <div class="row" id="javaOptions"><div><label>Java 游戏版本</label><select id="javaVersion"><option value="1.21.1">1.21.1</option><option value="1.21.4">1.21.4（待适配）</option><option value="1.20.1">1.20.1（待适配）</option><option value="1.19.2">1.19.2（待适配）</option><option value="1.18.2">1.18.2（待适配）</option><option value="1.16.5">1.16.5（待适配）</option></select></div><div><label>模组加载器</label><select id="loader"><option value="fabric">Fabric</option><option value="forge">Forge（待接入）</option><option value="neoforge">NeoForge（待接入）</option><option value="quilt">Quilt（待接入）</option></select></div></div><div class="row hidden" id="cppOptions"><div><label>LeviLamina 版本范围</label><input id="leviVersion" value="26.51.*"></div><div><label>C++ 插件目标</label><select id="cppTarget"><option value="server">服务端插件（Windows x64）</option><option value="client">客户端插件（Windows x64）</option></select></div></div><div class="row hidden" id="bedrockOptions"><div><label>基岩版最低游戏版本</label><select id="bedrockVersion"><option value="1.21.80">1.21.80</option><option value="1.21.90">1.21.90</option><option value="1.21.100">1.21.100</option><option value="1.21.110">1.21.110</option><option value="1.21.120">1.21.120</option></select></div><div><label>附加包类型</label><select id="bedrockType"><option value="both">行为包 + 资源包（推荐）</option><option value="behavior">仅行为包</option><option value="resource">仅资源包</option></select></div></div><div id="javaInfo" class="note">当前已验证生成配置：Minecraft 1.21.1 + Fabric（JDK 21）。Forge、NeoForge、Quilt 和其他版本先开放选项，生成器适配完成后再启用导出，避免生成不能构建的工程。</div><div id="bedrockInfo" class="note hidden">基岩版 Add-On 使用行为包 / 资源包格式生成 .mcaddon，不是 C++ 插件。</div><div id="cppInfo" class="note hidden">C++ 模组使用非官方 LeviLamina 加载器，生成 xmake C++20 工程源码 ZIP；需要 Windows x64、Visual Studio 2022 C++ 工具链、LLVM/clang-cl 和 xmake，编译后得到 DLL 插件。此模式不是普通手机基岩版 Add-On。</div>
 <hr style="border:0;border-top:1px solid #35483a;margin:20px 0"><h2>② 添加内容</h2><div class="tabs" id="kind"><button class="active" data-k="item">物品</button><button data-k="block">方块</button></div>
 <div class="row"><div><label>显示名称</label><input id="cname" placeholder="例如：蓝宝石"></div><div><label>内容 ID</label><input id="cid" placeholder="例如：sapphire"></div></div><div id="stackbox"><label>最大堆叠数量</label><select id="stack"><option>64</option><option>16</option><option>1</option></select></div><div class="actions"><button class="primary" id="add">＋ 添加</button></div>
-<hr style="border:0;border-top:1px solid #35483a;margin:20px 0"><h2>③ 项目内容</h2><div id="list"><div class="empty">还没有添加内容</div></div><div class="actions"><button class="primary" id="export">生成并下载项目</button><button id="clear">清空</button></div><div id="status" class="muted" aria-live="polite"></div></section>
-<aside class="panel preview"><h2>项目预览</h2><div class="stat"><span>项目 ID</span><b id="pid">my_first_mod</b></div><div class="stat"><span>平台 / 加载器</span><b id="pplatform">Java · Fabric</b></div><div class="stat"><span>游戏版本</span><b id="pversion">1.21.1</b></div><div class="stat"><span>物品数量</span><b id="pitems">0</b></div><div class="stat"><span>方块数量</span><b id="pblocks">0</b></div><div id="javaHelp"><h2 style="margin-top:20px">Java 导出后</h2><ol><li>解压 ZIP，安装 JDK 21。</li><li>用 IntelliJ IDEA 打开 Gradle 工程。</li><li>运行 Gradle build 任务，把生成的 JAR 放入 mods 文件夹。</li></ol></div><div id="bedrockHelp" class="hidden"><h2 style="margin-top:20px">基岩版 Add-On</h2><ol><li>用 Minecraft 打开 .mcaddon 文件。</li><li>在世界设置中启用行为包和资源包。</li></ol></div><div id="cppHelp" class="hidden"><h2 style="margin-top:20px">C++ 插件编译</h2><ol><li>解压源码 ZIP，在 Windows 电脑安装 VS 2022 C++、LLVM 和 xmake。</li><li>运行 xmake repo -u。</li><li>运行 xmake f -y -p windows -a x64 -m release --target_type=server（或 client）。</li><li>运行 xmake，成品在 bin 目录。</li></ol></div><div class="asset-box"><h2>项目资产</h2><div class="empty" id="assetList">还没有生成文件</div><div class="build-state" id="buildState">构建状态：尚未开始。网页目前生成项目文件包，不会伪装成已编译的 JAR。</div></div><div class="note">当前为可用的基础工程生成器，后续可继续扩展贴图绘制、配方、实体编辑和更多加载器。</div></aside></main><footer>方块工坊 · GitHub Pages 在线版</footer>
+<hr style="border:0;border-top:1px solid #35483a;margin:20px 0"><h2>③ 项目内容</h2><div id="list"><div class="empty">还没有添加内容</div></div><div class="actions"><button class="primary" id="export">生成并下载项目 ZIP</button><button id="cloudBuild">云端编译并下载 JAR</button><button id="clear">清空</button></div><div id="status" class="muted" aria-live="polite"></div></section>
+<aside class="panel preview"><h2>项目预览</h2><div class="asset-box" style="margin-top:0;padding-top:0;border-top:0"><label for="workerUrl">云端编译 API 地址</label><input id="workerUrl" placeholder="部署 Worker 后粘贴地址"><small>只需设置一次；地址保存在当前浏览器。</small></div><div class="stat"><span>项目 ID</span><b id="pid">my_first_mod</b></div><div class="stat"><span>平台 / 加载器</span><b id="pplatform">Java · Fabric</b></div><div class="stat"><span>游戏版本</span><b id="pversion">1.21.1</b></div><div class="stat"><span>物品数量</span><b id="pitems">0</b></div><div class="stat"><span>方块数量</span><b id="pblocks">0</b></div><div id="javaHelp"><h2 style="margin-top:20px">Java 导出后</h2><ol><li>解压 ZIP，安装 JDK 21。</li><li>用 IntelliJ IDEA 打开 Gradle 工程。</li><li>运行 Gradle build 任务，把生成的 JAR 放入 mods 文件夹。</li></ol></div><div id="bedrockHelp" class="hidden"><h2 style="margin-top:20px">基岩版 Add-On</h2><ol><li>用 Minecraft 打开 .mcaddon 文件。</li><li>在世界设置中启用行为包和资源包。</li></ol></div><div id="cppHelp" class="hidden"><h2 style="margin-top:20px">C++ 插件编译</h2><ol><li>解压源码 ZIP，在 Windows 电脑安装 VS 2022 C++、LLVM 和 xmake。</li><li>运行 xmake repo -u。</li><li>运行 xmake f -y -p windows -a x64 -m release --target_type=server（或 client）。</li><li>运行 xmake，成品在 bin 目录。</li></ol></div><div class="asset-box"><h2>项目资产</h2><div class="empty" id="assetList">还没有生成文件</div><div class="build-state" id="buildState">构建状态：尚未开始。网页目前生成项目文件包，不会伪装成已编译的 JAR。</div></div><div class="note">当前为可用的基础工程生成器，后续可继续扩展贴图绘制、配方、实体编辑和更多加载器。</div></aside></main><footer>方块工坊 · GitHub Pages 在线版</footer>
 <script>
 (function(){var $=function(x){return document.getElementById(x)},platform='java',kind='item',entries=[];function syncOptions(){var loader=$('loader').value,gv=$('javaVersion').value;$('javaInfo').textContent=platform==='java'?(loader==='fabric'&&gv==='1.21.1'?'Java 1.21.1 + Fabric：生成构建工程，附带 CI 编译 JAR 工作流。':'当前选择：Minecraft '+gv+' + '+loader+'，该组合尚未适配。'):'';$('pversion').textContent=platform==='java'?gv:platform==='bedrock'?$('bedrockVersion').value:$('leviVersion').value;$('pplatform').textContent=platform==='java'?'Java · '+$('loader').selectedOptions[0].text:platform==='bedrock'?'基岩版 · Add-On':'基岩版 · C++ / LeviLamina';$('cppInfo').classList.toggle('hidden',platform!=='cpp')}
 function render(){var l=$('list');l.innerHTML='';if(!entries.length)l.innerHTML='<div class="empty">还没有添加内容</div>';entries.forEach(function(e,i){var d=document.createElement('div');d.className='entry';var t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=e.name;s.textContent=(e.type==='item'?'物品':'方块')+' · '+e.id;t.append(b,s);var x=document.createElement('button');x.textContent='删除';x.onclick=function(){entries.splice(i,1);render()};d.append(t,x);l.append(d)});$('pitems').textContent=entries.filter(function(e){return e.type==='item'}).length;$('pblocks').textContent=entries.filter(function(e){return e.type==='block'}).length;$('pid').textContent=$('id').value}
 $('id').oninput=render;
+try{$('workerUrl').value=localStorage.getItem('bw_worker_url')||''}catch(e){} $('workerUrl').addEventListener('change',function(){try{localStorage.setItem('bw_worker_url',this.value.trim())}catch(e){}});
 $('name').addEventListener('input',function(){$('sideProject').textContent=this.value||'未命名项目'});
 function addChat(text,type){var feed=$('chatFeed');var empty=feed.querySelector('.chat-empty');if(empty)empty.remove();var msg=document.createElement('div');msg.className='chat-msg '+type;msg.textContent=text;feed.appendChild(msg);feed.scrollTop=feed.scrollHeight}
 function saveHistory(){var h=$('projectHistory');var name=$('name').value.trim()||'未命名项目';var exists=Array.from(h.children).some(function(x){return x.textContent===name});if(!exists){var el=document.createElement('div');el.className='history-item';el.textContent=name;h.prepend(el)}}
@@ -65,6 +66,52 @@ document.querySelectorAll('#platform button').forEach(function(b){b.onclick=func
 document.querySelectorAll('#kind button').forEach(function(b){b.onclick=function(){kind=b.dataset.k;document.querySelectorAll('#kind button').forEach(function(x){x.classList.toggle('active',x===b)});$('stackbox').classList.toggle('hidden',kind!=='item')}});
 $('add').onclick=function(){var n=$('cname').value.trim(),id=$('cid').value.trim();if(!n||!/^[a-z][a-z0-9_]*$/.test(id)){$('status').textContent='请填写名称；ID 只能包含小写英文、数字和下划线。';return}if(entries.some(function(e){return e.id===id})){$('status').textContent='ID 已存在。';return}entries.push({name:n,id:id,type:kind,stack:+$('stack').value});$('cname').value='';$('cid').value='';render();$('status').textContent='添加成功。'};
 $('clear').onclick=function(){entries=[];render();$('status').textContent='已清空。'};
+$('cloudBuild').onclick=async function(){
+ var btn=$('cloudBuild'),url=$('workerUrl').value.trim().replace(/\/$/,'');
+ if(platform!=='java'||$('loader').value!=='fabric'||$('javaVersion').value!=='1.21.1'){$('status').textContent='云端 JAR 编译目前只支持 Java 版 1.21.1 + Fabric。';return}
+ if(!url){$('status').textContent='先填入云端编译 API 地址。部署步骤在 cloud-worker/README.md。';return}
+ var id=$('id').value.trim(),name=$('name').value.trim(),author=$('author').value.trim(),ver=$('version').value.trim();
+ if(!/^[a-z][a-z0-9_]*$/.test(id)||!entries.length||!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(ver)){$('status').textContent='请检查项目 ID、版本号，并至少添加一项物品或方块。';return}
+ if(!window.JSZip){$('status').textContent='ZIP 库加载失败，请刷新页面。';return}
+ btn.disabled=true;$('status').textContent='正在打包项目并提交云端…';$('buildState').textContent='构建状态：正在准备上传。';
+ try{
+   var z=new JSZip();javaPack(z,id,name,author,ver);
+   var archive=await z.generateAsync({type:'blob'});
+   var response=await fetch(url+'/build',{method:'POST',headers:{'Content-Type':'application/zip'},body:archive});
+   var queued=await response.json();
+   if(!response.ok)throw new Error(queued.error||'提交构建失败');
+   var buildId=queued.build_id;
+   $('status').textContent='已提交构建任务：'+buildId+'。正在等待 GitHub 编译…';
+   $('buildState').textContent='构建状态：排队中。构建编号：'+buildId;
+   var finished=false;
+   for(var attempt=0;attempt<90;attempt++){
+     await new Promise(function(resolve){setTimeout(resolve,4000)});
+     var sr=await fetch(url+'/status/'+buildId,{cache:'no-store'});
+     var state=await sr.json();
+     if(!sr.ok)throw new Error(state.error||'读取构建状态失败');
+     $('buildState').textContent='构建状态：'+(state.status||'queued')+'；'+(state.message||'')+(state.run_url?'\n构建日志：'+state.run_url:'');
+     $('status').textContent=state.message||'正在编译…';
+     if(state.status==='completed'){
+       if(state.conclusion!=='success')throw new Error('编译失败。打开 GitHub Actions 查看详细日志。'+(state.run_url?' '+state.run_url:''));
+       if(!state.artifact_ready)throw new Error('编译成功，但暂时没有找到 JAR 产物。');
+       var jarResponse=await fetch(url+'/download/'+state.artifact_id);
+       if(!jarResponse.ok){var err=await jarResponse.json();throw new Error(err.error||'下载 JAR 失败')}
+       var jarBlob=await jarResponse.blob();
+       var cd=jarResponse.headers.get('content-disposition')||'';
+       var match=cd.match(/filename="([^"]+)"/);
+       dl(jarBlob,match?match[1]:id+'-'+ver+'.jar');
+       $('status').textContent='编译成功！真正的 .jar 已开始下载。';
+       $('buildState').textContent='构建状态：成功。JAR 已下载。'+(state.run_url?'\n构建日志：'+state.run_url:'');
+       finished=true;saveHistory();$('assetList').textContent=id+'-'+ver+'.jar（已编译）';break;
+     }
+     if(state.status==='queued'||state.status==='in_progress')continue;
+     throw new Error('构建状态异常：'+state.status);
+   }
+   if(!finished){$('status').textContent='构建仍在进行。可以稍后在 GitHub Actions 查看状态。';}
+ }catch(e){$('status').textContent='云端编译未完成：'+e.message;$('buildState').textContent='构建状态：失败或连接中断。'+e.message}
+ finally{btn.disabled=false}
+};
+
 function uuid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
 function dl(blob,file){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=file;a.click();setTimeout(function(){URL.revokeObjectURL(u)},2000)}
 function javaPack(z,id,name,author,ver){var root=z.folder(id),pkg='com.example.'+id.replace(/^[0-9]/,'m_'),cls=id.split('_').map(function(s){return s.charAt(0).toUpperCase()+s.slice(1)}).join(''),assets='src/main/resources/assets/'+id+'/',code='package '+pkg+';\nimport net.fabricmc.api.ModInitializer;\nimport net.minecraft.registry.Registries;\nimport net.minecraft.registry.Registry;\nimport net.minecraft.util.Identifier;\nimport net.minecraft.item.Item;\n';if(entries.some(function(e){return e.type==='block'}))code+='import net.minecraft.block.Block;\nimport net.minecraft.block.AbstractBlock;\nimport net.minecraft.block.MapColor;\nimport net.minecraft.item.BlockItem;\n';code+='public class '+cls+' implements ModInitializer {\n public static final String MOD_ID="'+id+'";\n';
