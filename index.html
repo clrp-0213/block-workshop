@@ -380,4 +380,82 @@ $('compileMod').onclick=async function(){
 };
 $('githubUploadBtn').onclick=function(){window.open('https://github.com/clrp-0213/block-workshop/upload/main/incoming','_blank','noopener')};
 $('githubActionsBtn').onclick=function(){window.open('https://github.com/clrp-0213/block-workshop/actions/workflows/compile-uploaded-mod.yml','_blank','noopener')};
+
+/* 方块工坊记忆：仅保存在当前浏览器，不上传聊天内容 */
+(function(){
+ var KEY='bw_user_memory_v1',CHAT='bw_chat_memory_v1';
+ function read(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+ function write(items){try{localStorage.setItem(KEY,JSON.stringify(items.slice(-50)));return true}catch(e){return false}}
+ function remember(text){
+  var s=String(text||'').trim(),facts=read(),fact='';
+  var explicit=s.match(/^(?:请)?记住[：:，,\s]*(.{2,100})$/);
+  if(explicit)fact=explicit[1].trim();
+  else {
+   var m=s.match(/(?:我叫|我的名字是|以后叫我)([\u4e00-\u9fa5A-Za-z0-9_ -]{1,24})/);if(m)fact='用户称呼：'+m[1].trim();
+   if(!fact){m=s.match(/(?:我喜欢|我最喜欢|我平时喜欢)(.{2,50})/);if(m)fact='兴趣偏好：'+m[1].trim()}
+   if(!fact){m=s.match(/(?:我正在做|我在做|我的项目是)(.{2,60})/);if(m)fact='当前长期项目：'+m[1].trim()}
+  }
+  if(!fact)return '';
+  facts=facts.filter(function(x){return x!==fact});facts.push(fact);
+  return write(facts)?fact:'记忆保存失败：浏览器存储空间不足。';
+ }
+ function memoryText(){return read().map(function(x,i){return (i+1)+'. '+x}).join('\n')}
+ function saveChat(){
+  try{
+   var msgs=Array.from(document.querySelectorAll('#chatFeed .chat-msg')).slice(-100).map(function(el){return {text:el.textContent,type:el.classList.contains('user')?'user':'system'}});
+   localStorage.setItem(CHAT,JSON.stringify(msgs));
+  }catch(e){}
+ }
+ function restoreChat(){
+  try{
+   var msgs=JSON.parse(localStorage.getItem(CHAT)||'[]'),feed=document.getElementById('chatFeed');
+   if(!msgs.length||!feed)return;
+   feed.innerHTML='';
+   msgs.forEach(function(m){var d=document.createElement('div');d.className='chat-msg '+(m.type==='user'?'user':'system');d.textContent=m.text;feed.appendChild(d)});
+   feed.scrollTop=feed.scrollHeight;
+  }catch(e){}
+ }
+ var nav=document.querySelector('.workspace-nav');
+ if(nav){
+  var box=document.createElement('div');box.className='nav-project';box.style.marginTop='12px';
+  box.innerHTML='<div style="font-weight:700;margin-bottom:5px">🧠 我的记忆</div><div id="bwMemoryCount" style="font-size:12px;color:#9aa8bc;margin-bottom:8px"></div><button type="button" id="bwMemoryView" style="width:100%;margin-bottom:6px">查看记住的内容</button><button type="button" id="bwMemoryClear" style="width:100%">清空记忆</button><div id="bwMemoryDetails" style="display:none;white-space:pre-wrap;font-size:12px;color:#cbd5e1;margin-top:8px"></div><div style="font-size:11px;color:#8997aa;margin-top:8px">记忆和聊天保存在这台设备的浏览器中。</div>';
+  nav.appendChild(box);
+  function update(){var a=read();document.getElementById('bwMemoryCount').textContent='已保存 '+a.length+' 条记忆';}
+  document.getElementById('bwMemoryView').onclick=function(){var d=document.getElementById('bwMemoryDetails');d.style.display=d.style.display==='none'?'block':'none';d.textContent=memoryText()||'还没有记忆。你可以对 AI 说“记住：我喜欢……”。'};
+  document.getElementById('bwMemoryClear').onclick=function(){if(confirm('确定清空方块工坊保存的个人记忆吗？')){localStorage.removeItem(KEY);update();document.getElementById('bwMemoryDetails').textContent='记忆已清空。'}};
+  update();
+ }
+ restoreChat();
+ var oldAdd=window.addChat;
+ // 监听用户消息节点：在聊天发送后自动保存明确要求记住的内容
+ var feed=document.getElementById('chatFeed');
+ if(feed)new MutationObserver(function(){saveChat();}).observe(feed,{childList:true,subtree:true});
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t&&t.id==='ideaSend'){
+   setTimeout(function(){
+    var last=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).pop();
+    if(last){var got=remember(last.textContent);if(got){var hint=document.getElementById('ideaHint');if(hint)hint.textContent='已记住：'+got;updateMemoryBadge();}}
+    saveChat();
+   },80);
+  }
+  if(t&&t.id==='aiTestSend')setTimeout(saveChat,80);
+ });
+ function updateMemoryBadge(){var el=document.getElementById('bwMemoryCount');if(el)el.textContent='已保存 '+read().length+' 条记忆'}
+ window.bwGetUserMemory=function(){return memoryText()};
+ window.bwRememberUser=function(text){var result=remember(text);updateMemoryBadge();return result};
+ var origOffline=window.bwOfflineReply;
+ // 对“你记得我什么”提供真实的已保存记忆，不伪称记住未保存的信息
+ document.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='ideaSend'){
+   setTimeout(function(){
+    var users=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')),last=users[users.length-1];
+    if(last&&/你记得我什么|你记住了我什么|我之前让你记住/.test(last.textContent)){
+     var mem=memoryText(),answer=mem?'我目前保存了这些关于你的信息：\n'+mem:'我还没有保存你的个人记忆。你可以说“记住：我喜欢 Minecraft”。';
+     var feed=document.getElementById('chatFeed'),d=document.createElement('div');d.className='chat-msg system';d.textContent=answer;feed.appendChild(d);feed.scrollTop=feed.scrollHeight;saveChat();
+    }
+   },100);
+  }
+ });
+})();
 })();</script></body></html>
