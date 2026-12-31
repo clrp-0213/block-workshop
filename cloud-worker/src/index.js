@@ -48,11 +48,21 @@ function toBase64(bytes) {
 
 
 async function generatePlan(request, env) {
-  // Deliberately do not call Workers AI or any third-party model.
-  // The self-trained model is not deployed yet; return an honest status.
-  return json({
-    error: "方块工坊自有模型正在从零训练中。当前训练版还没有接入聊天接口，请先完成 GitHub Actions 训练并部署自有推理服务。"
-  }, 503);
+  if (!env.FANGKUAI_MODEL_URL) return json({ error: "方块工坊自己的模型推理服务还没有配置。请按 ai-core/DEPLOY.md 发布自有模型 Space，再设置 Worker Secret FANGKUAI_MODEL_URL。" }, 503);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "请求内容不是有效 JSON。" }, 400); }
+  const prompt = String(body.prompt || "").trim();
+  if (!prompt || prompt.length > 2000) return json({ error: "消息不能为空，且不能超过 2000 个字符。" }, 400);
+  const endpoint = env.FANGKUAI_MODEL_URL.replace(/\\/$/, "") + "/generate";
+  const headers = { "content-type": "application/json" };
+  if (env.FANGKUAI_MODEL_KEY) headers.authorization = "Bearer " + env.FANGKUAI_MODEL_KEY;
+  let upstream;
+  try { upstream = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify({ prompt, history: Array.isArray(body.history) ? body.history.slice(-8) : [], settings: body.settings || {}, max_new_tokens: 180 }), signal: AbortSignal.timeout(55000) }); }
+  catch (error) { return json({ error: "方块工坊自有模型服务暂时无法连接：" + (error.message || "网络错误") }, 502); }
+  let result;
+  try { result = await upstream.json(); } catch { return json({ error: "自有模型服务返回了无法识别的内容。" }, 502); }
+  if (!upstream.ok) return json({ error: "自有模型推理失败：" + String(result.detail || result.error || result.message || ("HTTP " + upstream.status)).slice(0, 600) }, upstream.status === 503 ? 503 : 502);
+  return json({ action: "reply", reply: String(result.reply || "模型没有生成有效回答。"), model: result.model || "fangkuai-tiny-v0.1", is_neural_generation: result.is_neural_generation === true, notice: result.notice || "方块工坊自有实验模型输出，可能不连贯或错误。" });
 }
 
 async function createBuild(request, env) {
@@ -181,7 +191,7 @@ export default {
       }
       let response;
       if (url.pathname === "/health" && request.method === "GET") {
-        response = json({ ok: true, service: "block-workshop-build-api" });
+        response = json({ ok: true, service: "block-workshop-build-api", own_model_configured: !!env.FANGKUAI_MODEL_URL });
       } else if (url.pathname === "/generate" && request.method === "POST") {
         response = await generatePlan(request, env);
       } else if (url.pathname === "/build" && request.method === "POST") {
