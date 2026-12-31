@@ -47,6 +47,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu -r ai-core/requirements.txt
+          pip install huggingface_hub
       - name: Train dedicated ${{ matrix.role }} model from random initialization
         env:
           TRAIN_STEPS: ${{ inputs.steps || '300' }}
@@ -61,3 +62,35 @@ jobs:
             ai-core/output/${{ matrix.role }}/training-report.json
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish this model to its own Hugging Face repositories (optional)
+        if: env.HF_TOKEN != '' && env.MODEL_REPO != '' && env.SPACE_REPO != ''
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          MODEL_REPO: ${{ matrix.role == 'chat' && vars.CHAT_HF_MODEL_REPO || vars.BUILDER_HF_MODEL_REPO }}
+          SPACE_REPO: ${{ matrix.role == 'chat' && vars.CHAT_HF_SPACE_REPO || vars.BUILDER_HF_SPACE_REPO }}
+          MODEL_FILE: ${{ matrix.model }}.pt
+          MODEL_ID: ${{ matrix.model }}
+          MODEL_KEY: ${{ secrets.FANGKUAI_MODEL_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          model_repo = os.environ["MODEL_REPO"]
+          space_repo = os.environ["SPACE_REPO"]
+          model_file = os.environ["MODEL_FILE"]
+          model_id = os.environ["MODEL_ID"]
+          role = os.environ["MODEL_ID"].replace("fangkuai-", "").replace("-v0.1", "")
+          local_file = f"ai-core/output/{role}/{model_file}"
+          api.create_repo(model_repo, repo_type="model", exist_ok=True, private=True)
+          api.upload_file(path_or_fileobj=local_file, path_in_repo=model_file, repo_id=model_repo, repo_type="model")
+          api.create_repo(space_repo, repo_type="space", space_sdk="docker", exist_ok=True, private=True)
+          api.upload_folder(folder_path="ai-core/space", repo_id=space_repo, repo_type="space")
+          api.add_space_variable(repo_id=space_repo, key="MODEL_REPO_ID", value=model_repo)
+          api.add_space_variable(repo_id=space_repo, key="MODEL_FILE", value=model_file)
+          api.add_space_variable(repo_id=space_repo, key="MODEL_ID", value=model_id)
+          if os.environ.get("MODEL_KEY"):
+              api.add_space_secret(repo_id=space_repo, key="API_KEY", value=os.environ["MODEL_KEY"])
+          print(f"Published {model_id} to {model_repo} and {space_repo}")
+          PY
