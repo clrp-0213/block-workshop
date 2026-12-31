@@ -1,48 +1,28 @@
 # 方块工坊云端服务
 
-方块工坊由 GitHub Pages 网站和 Cloudflare Worker 构建网关组成。AI 模型正在单独建设为方块工坊自有模型。
+网站由 GitHub Pages、Cloudflare Worker 构建网关和方块工坊自有模型推理服务组成。
 
-## 自有 AI 的当前状态
+## 发布自有模型
 
-- 已加入从随机初始化权重开始训练的 Tiny Transformer 原型，代码位于仓库 `ai-core/`。
-- 训练不下载 Qwen、Llama、Gemini 等预训练权重，也不调用这些模型的 API。
-- 可以通过 GitHub Actions 的 **Train Fangkuai Tiny (CPU)** 手动训练，并下载模型权重 Artifact。
-- 这是很小的实验模型，尚不能可靠聊天或生成模组；目前尚未部署自有推理服务。
-- Worker 已停止调用 Workers AI，避免把第三方模型冒充为方块工坊自有模型。
+完整步骤见 ai-core/DEPLOY.md。
+
+1. GitHub Actions 添加 Secret：HF_TOKEN（Hugging Face Write Token）。
+2. 添加 Actions Variables：HF_MODEL_REPO、HF_SPACE_REPO，格式均为 账号/仓库名。
+3. 运行 Train Fangkuai Tiny (CPU)。工作流会训练模型并可选发布 checkpoint 与 Docker Space。
+4. 将 Space 的实际 URL 设置为 Cloudflare Worker Secret：FANGKUAI_MODEL_URL。
+5. 可选设置 FANGKUAI_MODEL_KEY，并在 Space 的 Variables/Secrets 中设置相同的 API_KEY。
+6. 在 cloud-worker 目录运行 npm install、npx wrangler login、设置 GITHUB_TOKEN 和 WORKBENCH_ACCESS_KEY，然后 npm run deploy。
+
+Worker 的 /generate 只转发到配置的方块工坊自有模型，不调用 Workers AI 或第三方聊天模型。未配置时会明确返回未连接。
 
 ## GitHub 构建令牌
 
-在 GitHub 创建 Fine-grained personal access token，只授权仓库 `clrp-0213/block-workshop`：
-- **Contents：Read and write**
-- **Actions：Read and write**
+Fine-grained token 仅授权仓库 clrp-0213/block-workshop：Contents Read and write；Actions Read and write。不要把令牌写进网页或提交到仓库。
 
-不要把令牌放进网页代码，也不要提交到仓库。
+## 当前支持范围
 
-## 部署 Worker（Windows / macOS / Linux）
-
-先安装 Node.js 20 或更新版本，然后在终端进入仓库的 `cloud-worker` 文件夹：
-
-```bash
-npm install
-npx wrangler login
-npx wrangler secret put GITHUB_TOKEN
-npx wrangler secret put WORKBENCH_ACCESS_KEY
-npm run deploy
-```
-
-按提示分别粘贴 GitHub 令牌和你自己设置的一串工作台访问密码。两个值只存放在 Cloudflare Worker Secret 中。
-
-部署完成后，终端会显示 Worker 地址，例如：
-
-`https://block-workshop-build-api.<你的账号>.workers.dev`
-
-如果 Pages 域名发生变化，修改 `wrangler.toml` 的 `ALLOWED_ORIGIN` 后重新部署。
-
-## 当前限制
-
-- 模组构建网关仍可处理 GitHub Actions 构建任务。
-- AI 聊天接口暂时返回“自有模型训练中”，不会偷偷回退到第三方模型。
-- 自有模型推理 API、网站聊天接入、模型评测和更大规模的合法训练数据仍待完成。
-- 当前 Java 云端 JAR 构建目标仍为 Minecraft 1.21.1 + Fabric。
-- 基岩版 Add-On 和 LeviLamina C++ 尚未接入这条云端构建流水线。
-- GitHub Actions 免费分钟数受账号和仓库类型限制；额度用完后等待恢复，不会自动购买算力。
+- 网站聊天：连接方块工坊自己的实验神经网络；没有配置推理服务时会提示未连接。
+- Java：当前云端 JAR 流程仅支持 Minecraft 1.21.1 + Fabric。
+- 基岩版：网站可导出基础 BP/RP Add-On 模板为 .mcaddon；高级实体、动画和脚本功能需要进一步适配和测试。
+- LeviLamina C++：当前提供源码工程模板，尚未实现自动注册全部游戏对象。
+- 免费 Hugging Face CPU Space 可能休眠或冷启动；GitHub Actions 免费额度也有限，不能保证永久免费或始终在线。
