@@ -35,7 +35,7 @@ def main():
         prompt = input("\n你：").strip()
         if prompt == "/exit":
             break
-        formatted = "用户：" + prompt + "\\n方块工坊："
+        formatted = "用户：" + prompt + "\n方块工坊："
         ids = [stoi.get(ch, 0) for ch in formatted[-cfg["block_size"]:] if ch in stoi]
         if not ids:
             ids = [0]
