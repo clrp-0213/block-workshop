@@ -90,6 +90,7 @@ jobs:
           api.add_space_variable(repo_id=space_repo, key="MODEL_REPO_ID", value=model_repo)
           api.add_space_variable(repo_id=space_repo, key="MODEL_FILE", value=model_file)
           api.add_space_variable(repo_id=space_repo, key="MODEL_ID", value=model_id)
+          api.add_space_secret(repo_id=space_repo, key="HF_TOKEN", value=os.environ["HF_TOKEN"])
           if os.environ.get("MODEL_KEY"):
               api.add_space_secret(repo_id=space_repo, key="API_KEY", value=os.environ["MODEL_KEY"])
           print(f"Published {model_id} to {model_repo} and {space_repo}")
