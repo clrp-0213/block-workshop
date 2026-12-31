@@ -1,6 +1,11 @@
 name: Train Fangkuai Tiny (CPU)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "ai-core/**"
+      - ".github/workflows/train-own-model.yml"
   workflow_dispatch:
     inputs:
       steps:
@@ -33,8 +38,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r ai-core/requirements.txt
       - name: Train from random initialization
+        env:
+          TRAIN_STEPS: ${{ inputs.steps || '300' }}
         run: |
-          python ai-core/train.py --steps "${{ inputs.steps }}"
+          python ai-core/train.py --steps "$TRAIN_STEPS"
       - name: Upload model and report
         uses: actions/upload-artifact@v4
         with:
