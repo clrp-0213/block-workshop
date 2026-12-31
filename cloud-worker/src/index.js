@@ -86,7 +86,7 @@ async function generatePlan(request, env) {
     payload = await env.AI.run(env.AI_MODEL || "@cf/qwen/qwen3.8-27b", {
       messages: [
         { role: "system", content: system },
-        ...history,
+        ...history.slice(0, -1),
         { role: "user", content: context }
       ],
       max_tokens: 2200,
