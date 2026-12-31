@@ -1,35 +1,19 @@
 # 方块工坊 Tiny：自有模型实验
 
-这是方块工坊自己的第一个模型训练实验。模型使用 PyTorch 的 Transformer 结构，**权重从随机数初始化**，训练脚本不会下载 Qwen、Llama、Gemini 或其他预训练权重，也不会调用模型 API。
+方块工坊第一版自有神经网络已训练成功。它使用 PyTorch Transformer，权重从随机初始化开始，不下载 Qwen、Llama、Gemini 或其他预训练权重，也不调用第三方聊天模型 API。
 
-## 免费训练
+## 训练
 
-仓库的 GitHub Actions 中有手动工作流：**Train Fangkuai Tiny (CPU)**。
+GitHub Actions 工作流：Train Fangkuai Tiny (CPU)。运行结束后下载 Artifact fangkuai-tiny-v0.1，包含模型权重和训练报告。默认使用 GitHub 标准 CPU runner；免费额度受 GitHub 规则限制。
 
-1. 打开仓库 GitHub 页面。
-2. 进入 **Actions**。
-3. 选择 **Train Fangkuai Tiny (CPU)**。
-4. 点击 **Run workflow**，首次选择 300 steps。
-5. 运行结束后，在本次工作流页面底部的 Artifacts 下载 `fangkuai-tiny-v0.1`。
+## 云端推理部署
 
-它使用 GitHub 提供的标准 CPU runner，不需要你自己的电脑有显卡，也不需要绑定模型 API。GitHub Actions 的免费分钟数受账号和仓库类型限制；如果额度用完就等待额度恢复，不会自动购买算力。
-
-## 本地训练（可选）
-
-需要 Python 3.11 和 PyTorch CPU：
-
-```bash
-cd ai-core
-python -m pip install -r requirements.txt
-python train.py --steps 300
-python chat.py
-```
+按 DEPLOY.md 设置 Hugging Face Write Token、HF_MODEL_REPO 和 HF_SPACE_REPO 两个 Actions Variables。重新运行训练工作流后，它会自动发布方块工坊自己的模型权重和 Docker 推理服务。之后将 Space 地址设置为 Cloudflare Worker Secret FANGKUAI_MODEL_URL 并重新部署 Worker。
 
 ## 重要限制
 
-- 当前是极小型字符级语言模型，只有两层 Transformer，目的是验证“从零初始化、用项目语料训练并保存自有权重”的完整流程。新增案例能提供模组功能知识素材，但 114 条样例仍远不足以训练出能稳定生成完整模组的模型。
-- 当前训练语料有 139 条中文 Minecraft 开发样例：包括热门模组功能拆解、开发规则，以及 50 条结构化的玩家需求与 AI 回答，涵盖 Java Fabric 项目规划、机器、生物、维度、GUI、多人同步、基岩版 Add-On、C++ 服务端扩展、构建排错和版本迁移。新增 25 条专门针对基岩版的问答，覆盖 BP/RP、实体与动画、方块、物品、配方、战利品、生成规则、Script API、UI、资源包、语言、.mcpack/.mcaddon 打包，以及基岩版自定义维度能力边界。训练脚本会读取 prompt/response 字段并统一格式化为对话文本；旧 text 字段仍兼容。语料记录的是功能结构、实现思路和开发检查项，不是复制这些模组的源码、贴图或专有资源。它会出现乱码、重复、错误和不连贯内容，**暂时不能可靠地生成可用模组**。当前还没有把训练模型部署到网站聊天入口。
-- 这不是已经接入网站的 AI，也不是完整聊天助手。当前产物是模型权重和训练报告；网站接入、持续收集合法训练数据、评测和迭代是后续阶段。
-- GitHub Actions 产物保留 30 天。请下载并自行保存权重文件。
-- 只把有权使用的资料加入训练集；第三方文档、代码和数据集要检查许可证与条款。
-- 任何构建或代码执行功能都应在隔离环境中运行，不能让模型直接执行任意命令。
+- 当前模型只有两层 Transformer、96 维、字符级 tokenizer，训练语料 139 条；这是神经网络模型，但不是成熟通用聊天模型。
+- 它能从权重中采样生成文字，输出仍可能乱码、重复或错误；不能承诺稳定生成完整可用模组。
+- 网站会把聊天请求转发给这个自有推理服务，不会回退到第三方 AI。
+- Java、基岩版和 C++ 项目生成仍需各自独立模板、版本适配、编译和游戏内测试。
+- 训练语料记录开发知识和原创案例，不复制热门模组源码、贴图或专有资源。外部资料必须遵守许可证。
