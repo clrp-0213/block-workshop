@@ -28,3 +28,32 @@
 {"text":"代码生成后应检查文件路径、命名空间、注册 ID、依赖版本和 JSON 格式。\n"}
 {"text":"模型训练数据必须有合法来源。项目自写样例可以直接使用；外部文档和代码要遵守其许可证与使用条款。\n"}
 {"text":"我是方块工坊 Tiny，一个从随机初始化权重开始训练的实验模型。我不是 ChatGPT，也不应假装知道训练数据之外的事实。\n"}
+{"text":"案例：JEI（Just Enough Items）\nJEI 类模组的核心是物品与配方查询。设计类似功能时，需要物品搜索框、分类过滤、配方查看、用途查看、分页和配方类型注册。不要复制 JEI 的代码或界面资源；应根据用户需求独立实现较小的配方浏览器。","source":"https://www.curseforge.com/minecraft/search?class=mc-mods&page=1&pageSize=20&search=minecraft&sortBy=popularity"}
+{"text":"案例：Create\nCreate 的设计特点是可组合的机械自动化，例如动力来源、传动部件、机器方块、移动结构和加工配方。制作类似玩法时，先拆成动力系统、机器状态、输入输出槽、配方处理、方块实体 tick 和可视化动画。复杂机械需要服务端权威逻辑，并同步必要状态到客户端。","source":"https://minecrafthub.io/articles/best-minecraft-tech-mods"}
+{"text":"案例：Applied Energistics 2\n数字化仓储类模组通常包含网络节点、存储单元、终端搜索、物品插入与提取、能量消耗和自动合成任务。制作简化版本时先做单机本地存储，再做网络连接和自动合成；不要一开始就实现庞大的分布式系统。","source":"https://blog.curseforge.com/top-25-most-popular-minecraft-mods-on-curseforge/"}
+{"text":"案例：Farmer's Delight\n农业烹饪类模组可以拆成新作物、土壤、食材、厨具、加工配方、食物效果和进度奖励。制作新食物时要定义饱食度、饱和度、食用时间、效果、堆叠数和贴图模型；加工过程应使用配方系统而不是写死在客户端。","source":"https://minecrafthub.io/articles/best-minecraft-mods"}
+{"text":"案例：Sodium\nSodium 属于渲染性能优化类模组，不是普通内容模组。它涉及渲染管线和大量底层兼容性。初学项目不应模仿其底层替换，而应先做可测量的小优化，并用性能分析验证收益。","source":"https://craftcontrol.org/clients/most-popular-minecraft-mods/"}
+{"text":"案例：Lithium\nLithium 的方向是优化游戏逻辑，同时尽量保持原版游戏行为。性能优化模组应先定位热点，再验证优化前后的行为一致性；不能为了速度改变红石、实体或方块 tick 的规则。","source":"https://howtovideogame.com/minecraft-best-mods/"}
+{"text":"案例：Xaero's Minimap\n小地图模组通常需要玩家位置、朝向、地图纹理、缩放、图标标记、航点保存和客户端渲染。航点数据应有持久化格式，并考虑多人服务器的数据边界与隐私。","source":"https://minecrafthub.io/articles/best-minecraft-mods"}
+{"text":"案例：Jade\n方块信息提示类模组会根据玩家准星指向的方块或实体显示名称、状态和附加信息。实现时要区分客户端展示与服务端可见数据，避免客户端直接读取不存在或不应公开的服务器状态。","source":"https://www.curseforge.com/minecraft/search?class=mc-mods&page=1&pageSize=20&search=minecraft&sortBy=popularity"}
+{"text":"案例：Waystones\n传送石类玩法包含方块交互、目的地列表、解锁状态、传送费用、冷却时间和服务器校验。传送请求必须由服务器验证距离、维度、权限和资源消耗，不能只在客户端移动玩家。","source":"https://howtovideogame.com/minecraft-best-mods/"}
+{"text":"案例：Terralith\n大型生物群系扩展主要依赖数据驱动的世界生成配置，例如生物群系定义、地形参数、特征放置和噪声设置。制作类似内容时要针对目标 Minecraft 版本验证数据包 schema，并避免把某个版本的 JSON 直接用于其他版本。","source":"https://folly.io/articles/best-minecraft-mods"}
+{"text":"案例：Botania\n魔法与自然主题模组可以使用资源生成、魔法装置、物品转化、仪式和进度系统组织玩法。设计时应明确资源循环、配方条件、冷却和多人同步，避免只堆叠无关联的物品。","source":"https://minecraft.pl/en/wiki/mods"}
+{"text":"案例：GeckoLib\n复杂实体和方块动画通常需要模型、骨骼、动画片段、动画控制器和状态触发条件。生成动画模组时先确认目标加载器和 GeckoLib 版本，再分别创建模型资源与动画 JSON；不要把动画资源当作普通物品贴图。","source":"https://www.mcpacksmith.com/mods"}
+{"text":"案例：AppleSkin\n食物信息 HUD 可以显示饥饿值、饱和度或食物恢复预览。制作 HUD 时需要客户端渲染事件、图标布局、缩放适配和数据读取；显示预测值时要标明它是预测而不是服务器最终结果。","source":"https://modgrid.org/popular"}
+{"text":"案例：Iron Chests\n扩展储物箱类模组的核心是不同容量等级、容器方块实体、物品栏菜单、存取规则和方块实体数据保存。必须测试重启后物品不丢失、破坏方块时掉落正确，以及多人同时打开容器时状态一致。","source":"https://www.mcpacksmith.com/mods"}
+{"text":"案例：Simple Voice Chat\n语音聊天属于实时网络通信功能，涉及客户端麦克风、服务器转发、权限、距离衰减和隐私提示。不能仅凭普通物品注册教程生成语音功能；需要专门的网络与音频实现，并明确用户授权。","source":"https://minecrafthub.io/articles/best-minecraft-mods"}
+{"text":"案例：Litematica\n蓝图与建筑投影工具需要结构文件读取、方块状态映射、世界坐标变换、投影渲染和材料清单。生成类似功能时先实现只读投影，再增加材料统计；自动放置或修改世界必须由用户明确确认。","source":"https://minecrafthub.io/articles/best-minecraft-mods"}
+{"text":"用户：做一个像 Create 那样的自动化机器模组。\n方块工坊：可以借鉴机械自动化的玩法结构，但会独立编写实现。先确认 Minecraft 版本和加载器，再确定机器输入、输出、能源、加工时间、配方和动画。第一版建议做一台单方块机器，验证完整流程后再扩展传动网络。","source":"internal-original"}
+{"text":"用户：做一个像 JEI 的配方查询功能。\n方块工坊：可以制作独立的配方浏览界面。需要搜索物品、显示配方输入输出、显示物品用途，并兼容目标版本的配方类型。请先告诉我目标 Minecraft 版本和加载器。","source":"internal-original"}
+{"text":"用户：做一个像 AE2 的数字仓库。\n方块工坊：这是较大型系统。建议分阶段实现：第一阶段是单个终端连接一个存储方块；第二阶段加入多个存储单元和搜索；第三阶段再做网络、能量与自动合成。所有物品存取由服务器处理。","source":"internal-original"}
+{"text":"用户：做一个新生物模组。\n方块工坊：新生物通常需要实体类型注册、属性、AI 行为、生成规则、掉落表、模型、纹理和动画。请先确定生物外观、生命值、移动速度、攻击方式、生成群系和是否驯服。","source":"internal-original"}
+{"text":"用户：做一个新维度。\n方块工坊：新维度涉及维度类型、维度注册、世界生成、传送入口、环境效果和维度专属资源。不同 Minecraft 版本的维度数据结构可能变化，必须先锁定游戏版本并检查对应文档。","source":"internal-original"}
+{"text":"用户：做一个新矿石和工具套装。\n方块工坊：需要设计矿石生成、矿石方块、掉落物、熔炼配方、锭、工具材料属性、工具物品、模型贴图和战利品表。先确认矿石生成高度、稀有度、工具耐久、挖掘速度、攻击伤害和挖掘等级。","source":"internal-original"}
+{"text":"用户：做一个背包模组。\n方块工坊：背包系统需要物品栏数据结构、容量、打开界面、物品持久化、快捷键和多人同步。先实现一个可携带背包物品，验证保存和重进世界后数据仍存在，再加入升级与分类。","source":"internal-original"}
+{"text":"开发规则：模组功能拆解\n把玩家的一句话需求转换为功能模块：内容注册、游戏逻辑、数据资源、用户界面、配置、网络同步、存档和构建测试。每个模块都要列出文件路径与验证方法。","source":"https://docs.fabricmc.net/zh_cn/"}
+{"text":"开发规则：优先使用事件\n在 Fabric 中，若 Fabric API 已提供适用事件，优先使用事件回调；只有缺少合适事件时才考虑 Mixin。Mixin 应限制注入范围，并验证目标方法在指定 Minecraft 版本中确实存在。","source":"https://docs.fabricmc.net/"}
+{"text":"开发规则：服务端权威\n涉及物品存取、伤害、传送、机器处理、实体生成和玩家数据的逻辑应在服务端验证。客户端负责输入和展示，不能把客户端传来的数值直接当作可信结果。","source":"https://docs.fabricmc.net/"}
+{"text":"开发规则：资源文件完整性\n模组资源不仅是 Java 代码，还包括 fabric.mod.json、语言文件、物品模型、方块状态、配方、战利品表、贴图和声音。生成项目时应建立文件清单，并逐项检查资源路径和命名空间。","source":"https://docs.fabricmc.net/"}
+{"text":"开发规则：版本适配\n同一个模组功能在不同 Minecraft 版本、Fabric、Forge、NeoForge 和基岩版之间可能需要不同实现。先确认目标平台、游戏版本、加载器及其版本，再选择对应模板和 API；不能混用代码。","source":"https://docs.fabricmc.net/"}
+{"text":"开发规则：构建与测试\n生成模组后执行 Gradle 构建，检查编译错误、资源 JSON、依赖声明和最终 JAR 内容。构建成功不等于游戏内功能正确，还需要在目标版本启动测试并检查日志。","source":"https://docs.fabricmc.net/"}
