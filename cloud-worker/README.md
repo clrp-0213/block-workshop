@@ -33,7 +33,7 @@ npx wrangler secret put GEMINI_API_KEY
 npm run deploy
 ```
 
-按提示分别粘贴 GitHub 令牌和 Gemini API Key。两个密钥都只存放在 Cloudflare Worker Secret，不会放进网页。
+按提示分别粘贴 GitHub 令牌、Gemini API Key 和你自己设置的一串工作台访问密码。三个值都只存放在 Cloudflare Worker Secret；访问密码需要在网页右侧输入，网页只保存在你当前浏览器。不要把密码发给别人。
 
 部署完成后，终端会显示 Worker 地址，例如：
 
@@ -43,7 +43,7 @@ npm run deploy
 
 ## 4. 连接网页
 
-打开方块工坊，在右侧“云端编译 API 地址”输入 Worker 地址。之后：
+打开方块工坊，在右侧填写“云端服务地址”和“工作台访问密码”。之后：
 
 1. 在中间输入自然语言需求，AI 会拆解成基础物品/方块。
 2. 你可以继续手动修改物品和方块。
