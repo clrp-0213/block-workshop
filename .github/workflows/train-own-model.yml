@@ -41,7 +41,7 @@ jobs:
       - name: Install CPU PyTorch
         run: |
           python -m pip install --upgrade pip
-          pip install -r ai-core/requirements.txt
+          pip install --index-url https://download.pytorch.org/whl/cpu -r ai-core/requirements.txt
       - name: Train from random initialization
         env:
           TRAIN_STEPS: ${{ inputs.steps || '300' }}
