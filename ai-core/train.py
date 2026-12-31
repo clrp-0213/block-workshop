@@ -30,7 +30,12 @@ def load_texts(path):
                 item = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise SystemExit(f"JSONL 第 {line_no} 行格式错误：{exc}")
-            text = str(item.get("text", "")).strip()
+            if item.get("prompt") is not None and item.get("response") is not None:
+                prompt = str(item["prompt"]).strip()
+                response = str(item["response"]).strip()
+                text = f"用户：{prompt}\\n方块工坊：{response}\\n"
+            else:
+                text = str(item.get("text", "")).strip()
             if text:
                 rows.append(text)
     if len(rows) < 5:
