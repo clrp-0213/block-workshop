@@ -1,4 +1,4 @@
-name: Train Fangkuai Tiny (CPU)
+name: Train Fangkuai AI Models (CPU)
 
 on:
   push:
@@ -9,28 +9,33 @@ on:
   workflow_dispatch:
     inputs:
       steps:
-        description: "训练步数（首次建议 300）"
+        description: "训练步数（CPU 实验模型）"
         required: true
         default: "300"
         type: choice
-        options:
-          - "100"
-          - "300"
-          - "500"
-          - "1000"
+        options: ["100", "300", "500", "1000"]
 
 permissions:
   contents: read
 
-# Avoid wasting free runner minutes on overlapping pushes.
 concurrency:
-  group: train-own-model-${{ github.ref }}
+  group: train-fangkuai-models-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   train:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: chat
+            data: ai-core/data/train.jsonl
+            model: fangkuai-chat-v0.1
+          - role: builder
+            data: ai-core/data/builder.jsonl
+            model: fangkuai-builder-v0.1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,30 +47,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu -r ai-core/requirements.txt
-      - name: Train from random initialization
+      - name: Train dedicated ${{ matrix.role }} model from random initialization
         env:
           TRAIN_STEPS: ${{ inputs.steps || '300' }}
         run: |
-          python ai-core/train.py --steps "$TRAIN_STEPS"
-      - name: Upload model and report
+          python ai-core/train.py --steps "$TRAIN_STEPS" --data "${{ matrix.data }}" --output "ai-core/output/${{ matrix.role }}" --model-name "${{ matrix.model }}"
+      - name: Upload independent model weights and report
         uses: actions/upload-artifact@v4
         with:
-          name: fangkuai-tiny-v0.1
+          name: fangkuai-${{ matrix.role }}-model
           path: |
-            ai-core/output/fangkuai-tiny-v0.1.pt
-            ai-core/output/training-report.json
+            ai-core/output/${{ matrix.role }}/${{ matrix.model }}.pt
+            ai-core/output/${{ matrix.role }}/training-report.json
           if-no-files-found: error
           retention-days: 30
-      - name: Publish Fangkuai model and inference Space (optional)
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_MODEL_REPO: ${{ vars.HF_MODEL_REPO }}
-          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
-          FANGKUAI_MODEL_KEY: ${{ secrets.FANGKUAI_MODEL_KEY }}
-        run: |
-          if [ -z "$HF_TOKEN" ] || [ -z "$HF_MODEL_REPO" ] || [ -z "$HF_SPACE_REPO" ] || [ -z "$FANGKUAI_MODEL_KEY" ]; then
-            echo "Hugging Face publishing skipped: configure HF_TOKEN, FANGKUAI_MODEL_KEY, HF_MODEL_REPO and HF_SPACE_REPO to enable it."
-            exit 0
-          fi
-          pip install "huggingface_hub>=0.25,<2.0"
-          python ai-core/publish_hf.py
