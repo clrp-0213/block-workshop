@@ -56,7 +56,8 @@ async function generatePlan(request, env, role) {
   if (!prompt || prompt.length > 2000) return json({ error: "消息不能为空，且不能超过 2000 个字符。" }, 400);
   const endpoint = modelUrl.replace(/\/$/, "") + "/generate";
   const headers = { "content-type": "application/json" };
-  if (env.FANGKUAI_MODEL_KEY) headers.authorization = "Bearer " + env.FANGKUAI_MODEL_KEY;
+  const modelKey = role === "builder" ? (env.BUILDER_MODEL_KEY || env.FANGKUAI_MODEL_KEY) : (env.CHAT_MODEL_KEY || env.FANGKUAI_MODEL_KEY);
+  if (modelKey) headers.authorization = "Bearer " + modelKey;
   let upstream;
   try { upstream = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify({ prompt, history: Array.isArray(body.history) ? body.history.slice(-8) : [], settings: body.settings || {}, max_new_tokens: 180 }), signal: AbortSignal.timeout(55000) }); }
   catch (error) { return json({ error: "方块工坊自有模型服务暂时无法连接：" + (error.message || "网络错误") }, 502); }
