@@ -135,7 +135,7 @@ $('aiTestSend').onclick=async function(){
   var prompt=$('aiTestInput').value.trim();if(!prompt)return;addTestMessage(prompt,'user');$('aiTestInput').value='';
   var btn=$('aiTestSend');btn.disabled=true;$('aiTestHint').textContent='正在请求方块工坊自有模型…';$('aiModelState').textContent='正在推理';
   try{
-   var history=Array.from(document.querySelectorAll('#aiTestFeed .chat-msg')).slice(-10).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}});
+   var history=Array.from(document.querySelectorAll('#aiTestFeed .chat-msg')).slice(-11,-1).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}});
    var result=await callFangkuaiModel(prompt,history);addTestMessage(result.reply+'\\n\\n'+(result.notice||''),'system');
    $('aiModelState').textContent=result.model||'自有神经网络';$('aiTestHint').textContent='回答由方块工坊自有模型生成；实验版可能出错。';
   }catch(e){addTestMessage('连接失败：'+e.message,'system');$('aiModelState').textContent='未连接';$('aiTestHint').textContent=e.message}
@@ -150,7 +150,7 @@ $('ideaSend').onclick=async function(){
  syncOptions();addChat(idea,'user');$('idea').value='';
  var btn=$('ideaSend');btn.disabled=true;$('ideaHint').textContent='正在请求方块工坊自有神经网络…';
  try{
-  var history=Array.from(document.querySelectorAll('#chatFeed .chat-msg')).slice(-10).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}});
+  var history=Array.from(document.querySelectorAll('#chatFeed .chat-msg')).slice(-11,-1).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}});
   var result=await callFangkuaiModel(idea,history);
   addChat(result.reply+'\\n\\n'+(result.notice||''),'system');
   $('ideaHint').textContent='模型已回复。请继续描述或补充需求；当前版本尚不能保证自动生成完整模组。';
