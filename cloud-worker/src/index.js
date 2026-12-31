@@ -53,7 +53,7 @@ async function generatePlan(request, env) {
   try { body = await request.json(); } catch { return json({ error: "请求内容不是有效 JSON。" }, 400); }
   const prompt = String(body.prompt || "").trim();
   if (!prompt || prompt.length > 2000) return json({ error: "消息不能为空，且不能超过 2000 个字符。" }, 400);
-  const endpoint = env.FANGKUAI_MODEL_URL.replace(/\\/$/, "") + "/generate";
+  const endpoint = env.FANGKUAI_MODEL_URL.replace(/\/$/, "") + "/generate";
   const headers = { "content-type": "application/json" };
   if (env.FANGKUAI_MODEL_KEY) headers.authorization = "Bearer " + env.FANGKUAI_MODEL_KEY;
   let upstream;
