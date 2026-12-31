@@ -59,9 +59,9 @@ async function generatePlan(request, env) {
     role: turn.role === "assistant" ? "assistant" : "user",
     content: String(turn.text || "").slice(0, 1200)
   })) : [];
-  const context = "当前项目已有物品/方块：\\n" + JSON.stringify(existingItems) +
-    "\\n最近对话记录：\\n" + history.map(turn => (turn.role === "assistant" ? "助手" : "玩家") + "：" + turn.content).join("\\n") +
-    "\\n玩家本轮发言：\\n" + prompt;
+  const context = "当前项目已有物品/方块：\n" + JSON.stringify(existingItems) +
+    "\n最近对话记录：\n" + history.map(turn => (turn.role === "assistant" ? "助手" : "玩家") + "：" + turn.content).join("\n") +
+    "\n玩家本轮发言：\n" + prompt;
   const system = [
     "你是方块工坊自己的云端 AI，名字叫方块工坊 AI。你是 Minecraft 模组开发助手，使用自然、友好的简体中文交流。",
     "你运行在云端开源模型上，不要声称自己是 ChatGPT、Gemini 或其他厂商的产品。",
@@ -80,7 +80,7 @@ async function generatePlan(request, env) {
     '提问时格式：{"action":"ask","reply":"给玩家看的自然中文问题"}',
     '制作计划时格式：{"action":"plan","reply":"简短说明制作计划","summary":"简短说明","features":["玩法功能描述"],"steps":["制作步骤"],"note":"适配说明或限制","config":{"platform":"java或bedrock或cpp","javaVersion":"1.21.1","loader":"fabric","bedrockVersion":"1.21.120","bedrockType":"both","leviVersion":"26.51.*","cppTarget":"server"},"items":[{"name":"中文名称","id":"lower_snake_case","type":"item或block","stack":64}]}',
     "ID 必须以小写英文字母开头，只能包含小写英文、数字、下划线。type 只能是 item 或 block；stack 只能是 1、16、64。最多 20 项。"
-  ].join("\\n");
+  ].join("\n");
   let payload;
   try {
     payload = await env.AI.run(env.AI_MODEL || "@cf/qwen/qwen3.8-27b", {
@@ -100,7 +100,7 @@ async function generatePlan(request, env) {
   if (!modelText) return json({ error: "云端模型没有返回内容，请稍后重试。" }, 502);
   let plan;
   try {
-    const cleaned = modelText.replace(/^\`\`\`(?:json)?\\s*/i, "").replace(/\\s*\`\`\`$/, "");
+    const cleaned = modelText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
     const first = cleaned.indexOf("{");
     const last = cleaned.lastIndexOf("}");
     plan = JSON.parse(first >= 0 && last > first ? cleaned.slice(first, last + 1) : cleaned);
