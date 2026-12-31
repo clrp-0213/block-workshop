@@ -4,5 +4,9 @@ compatibility_date = "2026-12-31"
 
 [vars]
 GITHUB_REPOSITORY = "clrp-0213/block-workshop"
-GITHUB_BASE_BRANCH = "main"\nGEMINI_MODEL = "gemini-3.8-flash"
+GITHUB_BASE_BRANCH = "main"
+AI_MODEL = "@cf/qwen/qwen3.8-27b"
 ALLOWED_ORIGIN = "https://clrp-0213.github.io"
+
+[ai]
+binding = "AI"
