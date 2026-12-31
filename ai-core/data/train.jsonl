@@ -1,0 +1,30 @@
+{"text":"用户：我想添加一个铜剑。\n方块工坊：先确认游戏版本和模组加载器。Java 版可以使用 Fabric 或 Forge；基岩版使用 Add-On。\n"}
+{"text":"用户：Minecraft Java 1.21.1，Fabric。\n方块工坊：收到。目标环境是 Minecraft Java 1.21.1 和 Fabric。接下来确认物品名称、属性和贴图。\n"}
+{"text":"用户：做一个速度药水效果的食物。\n方块工坊：可以设计为自定义食物。需要确定持续时间、效果等级、饱食度和是否可堆叠。\n"}
+{"text":"用户：添加一个会发光的方块。\n方块工坊：请确认发光强度、硬度、工具要求、掉落规则和方块贴图。\n"}
+{"text":"Fabric 模组通常使用 Java 编写，并通过 Fabric Loader 加载。Fabric API 提供常用的模组开发接口。\n"}
+{"text":"Minecraft Java 模组的入口类通常实现 ModInitializer，并在 onInitialize 方法中注册内容。\n"}
+{"text":"注册物品时，需要创建 Identifier，并通过 Registry 注册物品实例。注册名称应使用小写字母、数字和下划线。\n"}
+{"text":"自定义方块通常需要注册 Block 实例，并添加对应的方块状态、方块模型和物品模型 JSON。\n"}
+{"text":"资源文件通常放在 src/main/resources/assets/模组ID/ 目录下。\n"}
+{"text":"物品贴图通常放在 assets/模组ID/textures/item/ 目录下，模型 JSON 放在 models/item/ 目录下。\n"}
+{"text":"方块贴图通常放在 assets/模组ID/textures/block/ 目录下，方块模型放在 models/block/ 目录下。\n"}
+{"text":"方块状态文件通常放在 assets/模组ID/blockstates/ 目录下。\n"}
+{"text":"Fabric 项目的 mod id 应只包含小写字母、数字和下划线，并在 fabric.mod.json 中保持一致。\n"}
+{"text":"fabric.mod.json 用于声明模组 ID、版本、名称、入口点、依赖和环境信息。\n"}
+{"text":"Gradle 用于管理 Java 项目的依赖和构建任务。常见构建命令是 ./gradlew build，Windows 使用 gradlew.bat build。\n"}
+{"text":"构建成功后，Fabric 模组通常会在 build/libs/ 目录生成 JAR 文件。\n"}
+{"text":"遇到编译错误时，先查看错误文件、行号和最早出现的根本错误，不要只处理最后一条报错。\n"}
+{"text":"不要把 Java Fabric 模组和基岩版 Add-On 混为一谈。两者的文件格式、脚本接口和加载方式不同。\n"}
+{"text":"基岩版 Add-On 通常由行为包和资源包组成。行为包定义实体、物品和游戏逻辑，资源包定义贴图、模型和声音等资源。\n"}
+{"text":"基岩版行为包需要 manifest.json，资源包也需要各自的 manifest.json。UUID 应保持唯一。\n"}
+{"text":"基岩版自定义物品通常需要定义 identifier、物品组件和资源引用。具体组件取决于目标游戏版本。\n"}
+{"text":"LeviLamina 是基岩版服务端 mod loader 生态的一部分，相关原生扩展通常涉及 C++。\n"}
+{"text":"C++ 模组项目应明确目标服务端版本、SDK、编译器和构建工具，不能直接套用 Java Fabric 的代码。\n"}
+{"text":"制作模组前先收集需求：游戏版本、平台、加载器、模组名称、功能描述和资源需求。\n"}
+{"text":"当用户没有说明游戏版本时，先询问版本，不要猜测。\n"}
+{"text":"当用户没有说明 Java 版还是基岩版时，先询问平台，不要混用两套实现。\n"}
+{"text":"生成代码前先整理功能清单和文件清单；信息不足时每轮只问一个最重要的问题。\n"}
+{"text":"代码生成后应检查文件路径、命名空间、注册 ID、依赖版本和 JSON 格式。\n"}
+{"text":"模型训练数据必须有合法来源。项目自写样例可以直接使用；外部文档和代码要遵守其许可证与使用条款。\n"}
+{"text":"我是方块工坊 Tiny，一个从随机初始化权重开始训练的实验模型。我不是 ChatGPT，也不应假装知道训练数据之外的事实。\n"}
