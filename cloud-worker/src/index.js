@@ -166,6 +166,27 @@ async function buildStatus(buildId, env) {
   });
 }
 
+async function buildLogs(buildId, env) {
+  if (!/^[a-f0-9]{16}$/.test(buildId)) return json({ error: "无效的构建编号。" }, 400);
+  const [owner, repoName] = env.GITHUB_REPOSITORY.split("/");
+  const runs = await gh(env, "/repos/" + owner + "/" + repoName + "/actions/runs?branch=" +
+    encodeURIComponent("workbench/build-" + buildId) + "&event=workflow_dispatch&per_page=1");
+  const run = runs.workflow_runs && runs.workflow_runs[0];
+  if (!run) return json({ build_id: buildId, logs: "等待 GitHub Actions 启动…" });
+  const response = await fetch(GH + "/repos/" + owner + "/" + repoName + "/actions/runs/" + run.id + "/logs", {
+    headers: { "authorization": "Bearer " + env.GITHUB_TOKEN, "accept": "application/vnd.github+json" },
+    redirect: "follow"
+  });
+  if (!response.ok) return json({ build_id: buildId, logs: "日志暂不可用：" + response.status });
+  const archive = await JSZip.loadAsync(await response.arrayBuffer());
+  const files = Object.keys(archive.files).filter(name => name.endsWith(".txt") && !archive.files[name].dir);
+  const chunks = [];
+  for (const name of files.slice(0, 12)) {
+    chunks.push("===== " + name + " =====\n" + (await archive.file(name).async("string")).slice(-18000));
+  }
+  return json({ build_id: buildId, logs: chunks.join("\n\n").slice(-70000), status: run.status, conclusion: run.conclusion });
+}
+
 async function downloadJar(artifactId, env) {
   if (!/^\d+$/.test(artifactId)) return json({ error: "无效的产物编号。" }, 400);
   const [owner, repoName] = env.GITHUB_REPOSITORY.split("/");
@@ -210,6 +231,8 @@ export default {
         response = await createBuild(request, env);
       } else if (url.pathname.startsWith("/status/") && request.method === "GET") {
         response = await buildStatus(url.pathname.split("/").pop(), env);
+      } else if (url.pathname.startsWith("/logs/") && request.method === "GET") {
+        response = await buildLogs(url.pathname.split("/").pop(), env);
       } else if (url.pathname.startsWith("/download/") && request.method === "GET") {
         response = await downloadJar(url.pathname.split("/").pop(), env);
       } else {
