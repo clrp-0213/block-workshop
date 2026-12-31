@@ -149,7 +149,7 @@ $('compileMod').onclick=async function(){
   if(!window.JSZip)throw new Error('ZIP 组件加载失败，请刷新页面。');
   var id=$('id').value.trim(),name=$('name').value.trim(),author=$('author').value.trim(),ver=$('version').value.trim();
   if($('loader').value!=='fabric'||$('javaVersion').value!=='1.21.1')throw new Error('免费云端编译目前适配 Java 1.21.1 + Fabric。');
-  if(!/^[a-z][a-z0-9_]*$/.test(id)||!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(ver))throw new Error('请检查项目 ID 和版本号。');
+  if(!/^[a-z][a-z0-9_]*$/.test(id)||!/^[0-9]+[.][0-9]+[.][0-9]+$/.test(ver))throw new Error('请检查项目 ID 和版本号。');
   var z=new JSZip();javaPack(z,id,name,author,ver);
   var blob=await z.generateAsync({type:'blob'}),file=id+'-fabric-build-project.zip';
   dl(blob,file);
