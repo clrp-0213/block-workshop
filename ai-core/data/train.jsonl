@@ -137,3 +137,74 @@
 {"prompt":"基岩版，给实体添加掉落和生成规则","response":"BP 分别创建 loot table 与 spawn_rules，实体定义需声明可用组件和群系/亮度/高度等条件；RP 负责外观。检查 identifier 对应、生成条件和掉落物是否存在，使用新世界实际验证。","text":"用户：基岩版，给实体添加掉落和生成规则\n方块工坊：BP 分别创建 loot table 与 spawn_rules，实体定义需声明可用组件和群系/亮度/高度等条件；RP 负责外观。检查 identifier 对应、生成条件和掉落物是否存在，使用新世界实际验证。\n","source":"internal-original"}
 {"prompt":"基岩版，制作需要联网同步的玩法","response":"明确哪些状态由服务器或脚本端控制，客户端只负责呈现。核对 Script API 网络能力和目标平台限制；对物品发放、伤害、传送和奖励做服务端校验，测试多人加入、离开与重连。","text":"用户：基岩版，制作需要联网同步的玩法\n方块工坊：明确哪些状态由服务器或脚本端控制，客户端只负责呈现。核对 Script API 网络能力和目标平台限制；对物品发放、伤害、传送和奖励做服务端校验，测试多人加入、离开与重连。\n","source":"internal-original"}
 {"prompt":"基岩版，添加语言文件","response":"在 RP texts 目录创建 languages.json 与对应语言文件，定义 item、block、entity 的 display_name key；BP/RP 定义引用的 key 必须完全一致。至少测试 en_US 和 zh_CN。","text":"用户：基岩版，添加语言文件\n方块工坊：在 RP texts 目录创建 languages.json 与对应语言文件，定义 item、block、entity 的 display_name key；BP/RP 定义引用的 key 必须完全一致。至少测试 en_US 和 zh_CN。\n","source":"internal-original"}
+{"prompt":"我想做一个新物品，但还没想好属性","response":"先确定物品用途：战斗、食物、材料、工具还是装饰。再确定攻击伤害、耐久、使用时长、堆叠上限、稀有度和合成方式。没有确定的数值先列为待确认，不要擅自编造。","source":"fangkuai-original-v3"}
+{"prompt":"做一个可以右键打开的储物箱物品","response":"先明确它是放置后成为箱子方块，还是手持物品打开便携界面。两种实现的数据保存和交互方式不同。多人模式下，物品存取必须由服务端验证。","source":"fangkuai-original-v3"}
+{"prompt":"给模组添加配置选项","response":"先列出配置项名称、类型、默认值、允许范围和说明。读取配置时校验范围；文件缺失或格式错误时使用安全默认值，并避免每次启动覆盖玩家配置。","source":"fangkuai-original-v3"}
+{"prompt":"模组启动崩溃怎么办","response":"先提供完整 latest.log 或 crash-report。按时间找到最早的异常及 Caused by，确认 Minecraft、Java、加载器和依赖版本。不要只看最后一行，也不要一次删除多个模组来猜原因。","source":"fangkuai-original-v3"}
+{"prompt":"游戏里物品显示紫黑方块","response":"检查物品模型 JSON 的 parent 与 texture 路径、命名空间、文件大小写和资源实际位置。确认语言文件只影响名称，不会修复贴图。重新加载资源后查看日志中的 missing texture。","source":"fangkuai-original-v3"}
+{"prompt":"模组物品名称显示为 item.xxx","response":"检查 assets/<modid>/lang/zh_cn.json 中的翻译键是否与注册 ID 完全一致，JSON 是否有效，以及资源路径是否正确。语言键错误通常不会影响物品注册本身。","source":"fangkuai-original-v3"}
+{"prompt":"模组加载时报依赖缺失","response":"检查 fabric.mod.json 或对应加载器元数据中的 depends 声明，核对依赖模组 ID 和版本范围。不要把开发环境依赖误认为玩家端已安装的依赖。","source":"fangkuai-original-v3"}
+{"prompt":"Fabric 和 Forge 能共用一个 JAR 吗","response":"通常不能直接共用。Fabric、Forge 和 NeoForge 的入口、注册 API、元数据与依赖机制不同。若要多加载器支持，应分别维护适配层和构建配置，并分别测试。","source":"fangkuai-original-v3"}
+{"prompt":"做一个按键打开的技能界面","response":"需要客户端按键绑定、屏幕界面、技能数据模型和必要的网络消息。按键只负责打开界面；解锁技能、扣除点数和保存进度必须由服务端校验。","source":"fangkuai-original-v3"}
+{"prompt":"做一个可以自动收割农田的机器","response":"先定义工作范围、作物成熟判断、收割规则、种子补种、物品输出、能量消耗和工作间隔。服务端检查区块、权限与方块状态；第一版限制在机器周围的小范围。","source":"fangkuai-original-v3"}
+{"prompt":"做一个可以自动钓鱼的机器","response":"先确定是否模拟玩家钓鱼，还是提供独立机器配方。明确水源检查、鱼类战利品、工作时间、能量、输出容器和服务器规则。不要通过客户端伪造玩家操作。","source":"fangkuai-original-v3"}
+{"prompt":"做一个可以复制物品的机器","response":"先明确这是单人测试玩法还是正常生存玩法。若是正常模组，应避免无成本复制；若是管理功能，必须加入权限检查、日志和明确的配置开关。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的村民职业","response":"需要职业身份、工作站点、交易表、补货规则、村民行为和语言资源。先确定职业主题与交易等级，再分别测试工作站认领、交易刷新和村民存档。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的矿物维度","response":"先拆分维度注册、维度类型、世界生成、群系、地形噪声、矿物分布、传送入口和维度资源。先做可进入的最小维度，再逐步添加复杂生成内容。","source":"fangkuai-original-v3"}
+{"prompt":"做一个天气控制模组","response":"先确定天气类型、持续时间、触发方式、配置项和多人服务器权限。天气状态由服务端控制，客户端只显示效果；避免客户端和服务端互相覆盖天气。","source":"fangkuai-original-v3"}
+{"prompt":"给武器加技能冷却","response":"为每个技能定义冷却时长、触发条件、资源消耗和失败反馈。冷却状态应由服务端保存并校验，客户端显示倒计时，不能仅靠客户端计时防止作弊。","source":"fangkuai-original-v3"}
+{"prompt":"做一个死亡不掉落的墓碑","response":"需要记录死亡位置、维度、物品清单、墓碑实体或方块、取回权限和超时规则。必须考虑区块卸载、服务器重启、重复死亡和多人取回冲突。","source":"fangkuai-original-v3"}
+{"prompt":"做一个传送指令","response":"先确定指令权限、目标玩家、坐标格式、维度和安全落点规则。服务端验证权限与坐标范围，并在传送前检查目标位置是否安全。","source":"fangkuai-original-v3"}
+{"prompt":"给模组加中英文切换","response":"分别建立 zh_cn.json 与 en_us.json，使用一致的翻译键。代码中引用翻译键而不是硬编码显示文字，并检查两种语言是否都覆盖新增内容。","source":"fangkuai-original-v3"}
+{"prompt":"做一个自定义盔甲套装","response":"需要盔甲材料属性、装备物品注册、耐久与防御数值、装备模型或纹理、套装效果和语言文件。套装效果应检查装备槽位，并测试穿脱、死亡和多人同步。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的盾牌","response":"先定义格挡条件、耐久消耗、冷却、特殊效果和动画。格挡判定与耐久修改应在服务器执行，客户端动画不能作为实际伤害判定依据。","source":"fangkuai-original-v3"}
+{"prompt":"做一个弓箭和特殊箭矢","response":"分别定义弓的蓄力与发射逻辑、箭实体、碰撞、伤害、状态效果、掉落和贴图。多人游戏中由服务端处理命中与伤害，客户端负责轨迹表现。","source":"fangkuai-original-v3"}
+{"prompt":"做一个可放置的机器方块","response":"通常需要方块注册、方块实体、菜单、物品栏、方块模型、状态、掉落表和数据保存。先实现放置、打开、保存与重启恢复，再加入加工逻辑。","source":"fangkuai-original-v3"}
+{"prompt":"机器方块被破坏后物品丢失了","response":"检查方块实体数据是否写入掉落物或破坏回调，确认物品栏序列化与反序列化配对。测试正常破坏、爆炸、活塞或其他移除路径，避免重复掉落。","source":"fangkuai-original-v3"}
+{"prompt":"机器在多人服务器上不同步","response":"检查状态修改是否发生在服务端、同步数据是否发送、客户端是否正确接收，以及区块加载后是否重新同步。不要把客户端本地字段当作服务器共享状态。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的合成配方","response":"明确配方类型、输入、输出、数量和条件。为目标版本使用正确的数据格式与目录，验证 JSON 语法，并在游戏内通过配方书或合成界面确认结果。","source":"fangkuai-original-v3"}
+{"prompt":"配方没有出现在游戏里","response":"检查配方文件目录、命名空间、配方类型、物品 ID、条件与 JSON 格式。查看启动日志和数据包重载日志；确认配方文件被打进最终 JAR。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的战利品箱","response":"需要战利品表、容器生成规则、战利品池、权重、数量范围和刷新策略。确认生成结构是否引用正确的战利品表，并在新生成区块中测试。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的生物群系","response":"先确定目标维度、温度、湿度、地形特征、植被、地表方块和生物生成规则。按目标版本的数据驱动格式实现，并在新世界检查分布。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的树木","response":"需要树木方块、树干与树叶状态、树苗或生成特征、放置规则、掉落和贴图。先制作可手动放置的树，再接入世界生成。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的钓鱼战利品","response":"先定义战利品类别、概率、维度或生物群系条件、鱼竿条件和物品数据。使用目标版本支持的战利品机制，测试概率总和与空结果情况。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的附魔效果","response":"先确认附魔目标、等级、兼容规则、触发事件和效果数值。明确效果是否需要服务端执行，并测试不同等级、冲突附魔和多人环境。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的药水效果","response":"需要状态效果定义、图标、颜色、持续时间、等级、触发逻辑和药水配方。确认效果在客户端和服务端的职责，并测试饮用、喷溅和滞留药水等使用方式。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的村庄结构","response":"先制作结构模板并确定生成群系、地形适配、旋转、间距和战利品。使用测试世界验证不会悬空、埋入地底或与其他结构严重重叠。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的维度传送门","response":"需要框架识别、激活物品、目标维度、坐标映射、冷却、实体乘客和安全落点。所有传送由服务端处理，并为目标维度不存在的情况提供失败提示。","source":"fangkuai-original-v3"}
+{"prompt":"给模组增加声音","response":"把声音文件放入正确资源目录，注册 sounds.json 并在适当事件中播放。检查音频格式、资源 ID、音量、距离和播放频率，避免声音重复触发。","source":"fangkuai-original-v3"}
+{"prompt":"给模组增加粒子效果","response":"定义粒子资源、贴图、颜色、生命周期和生成位置。客户端负责绘制，必要时由服务端发送触发消息；控制粒子数量以避免性能问题。","source":"fangkuai-original-v3"}
+{"prompt":"做一个自定义主菜单","response":"先明确是替换标题画面还是添加按钮。界面修改通常依赖客户端 API 或特定加载器兼容方案；检查分辨率缩放、键盘导航和其他 UI 模组冲突。","source":"fangkuai-original-v3"}
+{"prompt":"做一个服务器管理菜单","response":"管理操作必须由服务端验证权限。客户端菜单只提交请求，服务端检查操作者身份、目标和参数，并记录重要操作，不能信任客户端传来的管理员标记。","source":"fangkuai-original-v3"}
+{"prompt":"做一个玩家等级系统","response":"定义经验来源、升级曲线、等级上限、奖励、数据持久化和界面展示。经验与等级由服务端保存，测试死亡、重连、多人和版本升级后的数据兼容。","source":"fangkuai-original-v3"}
+{"prompt":"做一个成就系统","response":"定义成就 ID、前置条件、触发事件、奖励、提示和玩家存档。事件触发时检查条件，避免每 tick 扫描全部玩家；奖励领取应防止重复发放。","source":"fangkuai-original-v3"}
+{"prompt":"做一个任务追踪 HUD","response":"客户端显示当前任务和进度，服务端或可靠的游戏事件更新进度。为任务状态定义同步结构，并测试任务切换、重连和多人数据隔离。","source":"fangkuai-original-v3"}
+{"prompt":"做一个快捷物品栏","response":"先明确栏位数量、快捷键、物品选择规则和保存方式。客户端负责交互展示，物品移动与使用仍遵循游戏服务器的物品栏校验。","source":"fangkuai-original-v3"}
+{"prompt":"做一个自动整理背包功能","response":"明确整理排序规则、是否合并堆叠、是否跳过锁定栏位和是否支持容器。执行前保留物品数量一致性，测试满背包、不可堆叠物品和多人同步。","source":"fangkuai-original-v3"}
+{"prompt":"做一个地图标记功能","response":"定义标记名称、坐标、维度、图标、颜色、编辑和删除方式。默认个人标记只保存在本地或个人数据中；共享标记必须有权限与隐私设置。","source":"fangkuai-original-v3"}
+{"prompt":"做一个方块扫描器","response":"定义扫描范围、目标方块过滤、能量消耗、结果展示和冷却。服务端限制扫描范围与频率，避免一次扫描大量区块造成卡顿。","source":"fangkuai-original-v3"}
+{"prompt":"做一个矿物探测器","response":"明确探测半径、目标矿物列表、方向提示、能量和冷却。不要让客户端读取未加载或不应公开的区块数据；服务端应限制查询频率。","source":"fangkuai-original-v3"}
+{"prompt":"做一个新的游戏规则","response":"先确认规则是否全局、每个世界独立还是每个玩家独立。定义默认值、命令或配置入口、同步和存档方式，并测试旧世界迁移。","source":"fangkuai-original-v3"}
+{"prompt":"模组升级后旧存档打不开","response":"先保留原始存档副本，再检查崩溃日志、注册 ID 变化、数据组件或序列化格式变化。必要时编写数据迁移，不能直接删除未知数据来让存档启动。","source":"fangkuai-original-v3"}
+{"prompt":"怎样确认模组真的兼容目标版本","response":"核对 Minecraft、Java、加载器、API 和依赖版本；执行干净构建，在目标客户端和服务端启动；检查日志、资源加载、核心功能、存档重启和多人同步。","source":"fangkuai-original-v3"}
+{"prompt":"为什么编译成功但游戏里没有功能","response":"编译只说明代码通过构建，不代表入口类加载、注册事件触发或资源路径正确。检查 mod 元数据、入口点、日志、注册 ID 和运行时测试。","source":"fangkuai-original-v3"}
+{"prompt":"为什么模组只在开发环境能运行","response":"检查开发运行配置是否自动提供了依赖、资源或数据，而发布包缺少这些内容。检查最终 JAR 内文件清单、元数据和依赖声明，并在干净实例中测试。","source":"fangkuai-original-v3"}
+{"prompt":"怎样制作可发布的模组包","response":"先执行构建，检查最终 JAR 文件名、版本和内容；准备简明说明、依赖清单、支持版本、许可证和变更记录。不要把开发缓存、密钥或本地配置打进发布包。","source":"fangkuai-original-v3"}
+{"prompt":"模组需要许可证吗","response":"发布前明确代码、贴图、音效和模型各自的授权。第三方资产的许可可能不同于代码许可；保留来源与许可说明，不要默认热门模组资源可以复制。","source":"fangkuai-original-v3"}
+{"prompt":"能不能直接复制热门模组的代码和贴图","response":"不能默认这样做。应先阅读该项目许可证并遵守再分发条件；没有明确授权时，只学习公开玩法概念，独立编写代码并创作自己的资源。","source":"fangkuai-original-v3"}
+{"prompt":"基岩版 Add-On 为什么要两个包","response":"行为包负责实体、物品、方块和游戏逻辑；资源包负责贴图、模型、动画和语言等表现资源。两个包通过 manifest 和依赖关系关联，不能只生成其中一个就声称完整。","source":"fangkuai-original-v3"}
+{"prompt":"基岩版物品在游戏中没有贴图","response":"检查资源包的 textures 路径、 item_texture.json 或目标版本要求的 atlas 定义、物品定义中的贴图引用和 manifest。核对 identifier 与资源键是否完全一致。","source":"fangkuai-original-v3"}
+{"prompt":"基岩版实体生成了但看不见","response":"检查 client_entity 定义、geometry、material、texture、render controller 和动画引用。行为包实体存在不代表资源包渲染定义正确。","source":"fangkuai-original-v3"}
+{"prompt":"基岩版脚本报模块版本错误","response":"核对 manifest 中 script module、@minecraft/server 依赖版本与当前游戏支持范围。不要随意填写最新版；目标设备可能尚未支持该 API 版本。","source":"fangkuai-original-v3"}
+{"prompt":"基岩版 Add-On 导入失败","response":"分别检查行为包和资源包 manifest 的 JSON、UUID 唯一性、依赖 UUID、最低引擎版本和压缩包目录层级。先分别导入两个包，再测试 mcaddon 整包。","source":"fangkuai-original-v3"}
+{"prompt":"基岩版实验性功能无法使用","response":"确认目标游戏版本是否要求在世界设置中启用对应实验选项，并确认目标设备支持该功能。优先使用稳定 API；实验性功能要明确告知玩家。","source":"fangkuai-original-v3"}
+{"prompt":"Java 模组和基岩版 Add-On 能共用代码吗","response":"不能直接共用游戏 API。可以共享玩法设计、物品名称、数值表和资源概念，但 Java 实现与 Bedrock JSON、Script API 必须分别编写和测试。","source":"fangkuai-original-v3"}
+{"prompt":"玩家只说做个模组，应该先问什么","response":"先问 Java 版还是基岩版。确定平台后再问游戏版本；接着确认加载器或 Add-On 类型、核心功能和必要细节。每次只问最关键的一项，避免一次抛出长问卷。","source":"fangkuai-original-v3"}
+{"prompt":"需求太复杂时怎么开始","response":"先把需求拆成最小可运行版本，列出第一阶段必须功能、明确暂不做的部分、文件清单和测试标准。先构建并验证核心循环，再逐步增加高级功能。","source":"fangkuai-original-v3"}
+{"prompt":"玩家要求照着某个模组做","response":"先询问想借鉴的是玩法、功能还是界面体验。提炼通用机制并独立设计实现，不复制其源码、贴图、模型、音效或品牌标识，除非许可证明确允许。","source":"fangkuai-original-v3"}
+{"prompt":"模型不知道某个 API 怎么办","response":"明确说不确定，不要编造类名、方法或参数。先确认目标版本，再查对应官方文档或实际依赖源码；找不到可靠依据时向用户说明并请求日志或资料。","source":"fangkuai-original-v3"}
+{"prompt":"生成器应该如何避免输出不完整项目","response":"生成前确定平台和版本，建立文件清单；生成后检查每个必需文件、JSON 解析、资源引用、入口类与依赖；最后运行构建并报告未完成项。","source":"fangkuai-original-v3"}
+{"prompt":"如何处理玩家没有提供的参数","response":"把缺失信息标记为待确认，只询问最影响实现的参数。若可以使用安全默认值，应明确告诉玩家默认值，并允许修改，不能把猜测当作用户要求。","source":"fangkuai-original-v3"}
+{"prompt":"如何报告模组制作进度","response":"分别报告需求确认、文件生成、静态检查、编译和游戏内测试状态。不要把文件已生成说成编译成功，也不要把编译成功说成游戏内验证通过。","source":"fangkuai-original-v3"}
+{"prompt":"模型训练样本应该怎样写","response":"每条样本应有明确用户意图和准确、可执行的回答。避免重复空话、互相矛盾的版本信息和未经核实的 API；区分 Java、Bedrock 与 C++ 生态。","source":"fangkuai-original-v3"}
+{"prompt":"如何验证训练有没有改善","response":"保留独立验证集，比较训练前后验证损失，并用固定问题集检查平台识别、澄清问题、文件规划、版本意识和安全规则。损失下降不等于回答质量必然提升。","source":"fangkuai-original-v3"}
