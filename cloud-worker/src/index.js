@@ -12,7 +12,7 @@ function cors(request, env) {
   return {
     "access-control-allow-origin": ok ? (allowed === "*" ? "*" : origin) : "null",
     "access-control-allow-methods": "GET,POST,OPTIONS",
-    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-headers": "Content-Type, X-Workbench-Key",
     "access-control-max-age": "86400",
     "vary": "Origin"
   };
@@ -187,6 +187,11 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const url = new URL(request.url);
     try {
+      if (url.pathname !== "/health") {
+        if (!env.WORKBENCH_ACCESS_KEY || request.headers.get("X-Workbench-Key") !== env.WORKBENCH_ACCESS_KEY) {
+          return json({ error: "访问密码错误，或 Worker 尚未设置 WORKBENCH_ACCESS_KEY。" }, 401, headers);
+        }
+      }
       let response;
       if (url.pathname === "/health" && request.method === "GET") {
         response = json({ ok: true, service: "block-workshop-build-api" });
