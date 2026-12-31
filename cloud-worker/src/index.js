@@ -48,90 +48,13 @@ function toBase64(bytes) {
 
 
 async function generatePlan(request, env) {
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({ error: "方块工坊云端 AI 尚未绑定。请在 Cloudflare Worker 中启用 Workers AI，并重新部署。" }, 503);
-  }
-  const body = await request.json();
-  const prompt = String(body.prompt || "").trim();
-  if (!prompt || prompt.length > 4000) return json({ error: "需求不能为空，且不能超过 4000 个字符。" }, 400);
-  const existingItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
-  const history = Array.isArray(body.history) ? body.history.slice(-10).map(turn => ({
-    role: turn.role === "assistant" ? "assistant" : "user",
-    content: String(turn.text || "").slice(0, 1200)
-  })) : [];
-  const context = "当前项目已有物品/方块：\n" + JSON.stringify(existingItems) +
-    "\n最近对话记录：\n" + history.map(turn => (turn.role === "assistant" ? "助手" : "玩家") + "：" + turn.content).join("\n") +
-    "\n玩家本轮发言：\n" + prompt;
-  const system = [
-    "你是方块工坊自己的云端 AI，名字叫方块工坊 AI。你是 Minecraft 模组开发助手，使用自然、友好的简体中文交流。",
-    "你运行在云端开源模型上，不要声称自己是 ChatGPT、Gemini 或其他厂商的产品。",
-    "玩家先自由描述想法。不要要求玩家先填写表单，也不要一上来就把想法直接变成物品清单。",
-    "先判断目前缺少哪些会影响制作的关键信息。通常需要确认：Java版还是基岩版；游戏版本；如果是Java版，使用Fabric、Forge还是NeoForge等加载器。",
-    "如果玩家没有说平台，先用自然、简短的中文询问Java版还是基岩版。不要一次抛出一长串问题。",
-    "如果已经确定Java版但没确定版本，接着问Minecraft版本；如果是Java版但没确定加载器，再问加载器。基岩版不问Java模组加载器。",
-    "每轮最多问一个最重要的问题。玩家已经明确说过的信息不要重复询问。",
-    "玩家可以用自然语言回答，不要求固定格式。结合整个对话理解答案。",
-    "只有当平台、版本以及适用的加载器等基本配置明确后，才进入制作计划。若玩法细节不足，可继续问一个问题；若需求足够明确，就整理计划。",
-    "如果玩家明确要求先按推荐配置做，可以推荐 Java 1.21.1 + Fabric；但必须说明这是推荐，不要假装玩家已经选择。",
-    "当前可真正导出的配置有限：Java 1.21.1 + Fabric；基岩版基础 Add-On；LeviLamina C++ 工程骨架。其他Java版本/加载器尚未适配。不要谎称未适配配置可构建。",
-    "制作计划中的 features 应列出玩家描述的核心玩法和功能，steps 给出简短制作步骤，note 说明当前生成器不能实现或尚未适配的部分。不要把纯设计描述说成已实现的代码。只在进入制作计划时更新物品/方块清单。保留玩家没有要求删除的现有内容。",
-    "当前版本负责对话收集需求、设计计划和基础物品/方块规划；不要声称已经生成、编译或测试完整的任意玩法代码。",
-    "只输出 JSON，不要 Markdown，不要代码围栏。",
-    '提问时格式：{"action":"ask","reply":"给玩家看的自然中文问题"}',
-    '制作计划时格式：{"action":"plan","reply":"简短说明制作计划","summary":"简短说明","features":["玩法功能描述"],"steps":["制作步骤"],"note":"适配说明或限制","config":{"platform":"java或bedrock或cpp","javaVersion":"1.21.1","loader":"fabric","bedrockVersion":"1.21.120","bedrockType":"both","leviVersion":"26.51.*","cppTarget":"server"},"items":[{"name":"中文名称","id":"lower_snake_case","type":"item或block","stack":64}]}',
-    "ID 必须以小写英文字母开头，只能包含小写英文、数字、下划线。type 只能是 item 或 block；stack 只能是 1、16、64。最多 20 项。"
-  ].join("\n");
-  let payload;
-  try {
-    payload = await env.AI.run(env.AI_MODEL || "@cf/qwen/qwen3.8-27b", {
-      messages: [
-        { role: "system", content: system },
-        ...history.slice(0, -1),
-        { role: "user", content: context }
-      ],
-      max_tokens: 2200,
-      temperature: 0.35,
-      chat_template_kwargs: { enable_thinking: false }
-    });
-  } catch (error) {
-    return json({ error: "方块工坊 AI 调用失败：" + String(error.message || error).slice(0, 700) }, 502);
-  }
-  const modelText = String(payload?.response || payload?.choices?.[0]?.message?.content || payload?.result?.response || "").trim();
-  if (!modelText) return json({ error: "云端模型没有返回内容，请稍后重试。" }, 502);
-  let plan;
-  try {
-    const cleaned = modelText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-    const first = cleaned.indexOf("{");
-    const last = cleaned.lastIndexOf("}");
-    plan = JSON.parse(first >= 0 && last > first ? cleaned.slice(first, last + 1) : cleaned);
-  } catch {
-    return json({ error: "方块工坊 AI 返回格式无法解析，请换一种说法重试。" }, 502);
-  }
-  if (plan.action === "ask") return json({ action: "ask", reply: String(plan.reply || "我还需要确认一件事：你想使用哪个 Minecraft 版本？").slice(0, 800) });
-  if (plan.action !== "plan") return json({ action: "ask", reply: String(plan.reply || "我理解了。你希望这个功能在游戏里具体怎么表现？").slice(0, 800) });
-  const items = (Array.isArray(plan.items) ? plan.items : []).slice(0, 20).map(item => ({
-    name: String(item.name || "").slice(0, 48),
-    id: String(item.id || "").toLowerCase().slice(0, 40),
-    type: item.type === "block" ? "block" : "item",
-    stack: [1, 16, 64].includes(Number(item.stack)) ? Number(item.stack) : 64
-  })).filter(item => item.name && /^[a-z][a-z0-9_]*$/.test(item.id));
-  const cfg = plan.config && typeof plan.config === "object" ? plan.config : {};
-  const config = {
-    platform: ["java", "bedrock", "cpp"].includes(cfg.platform) ? cfg.platform : "java",
-    javaVersion: ["1.21.1", "1.21.4", "1.20.1", "1.19.2", "1.18.2", "1.16.5"].includes(cfg.javaVersion) ? cfg.javaVersion : "1.21.1",
-    loader: ["fabric", "forge", "neoforge", "quilt"].includes(cfg.loader) ? cfg.loader : "fabric",
-    bedrockVersion: ["1.21.80", "1.21.90", "1.21.100", "1.21.110", "1.21.120"].includes(cfg.bedrockVersion) ? cfg.bedrockVersion : "1.21.120",
-    bedrockType: ["both", "behavior", "resource"].includes(cfg.bedrockType) ? cfg.bedrockType : "both",
-    leviVersion: String(cfg.leviVersion || "26.51.*").slice(0, 32),
-    cppTarget: cfg.cppTarget === "client" ? "client" : "server"
-  };
-  const designPlan = {
-    features: (Array.isArray(plan.features) ? plan.features : []).slice(0, 12).map(x => String(x).slice(0, 180)),
-    steps: (Array.isArray(plan.steps) ? plan.steps : []).slice(0, 8).map(x => String(x).slice(0, 120)),
-    note: String(plan.note || "").slice(0, 400)
-  };
-  return json({ action: "plan", config, plan: designPlan, reply: String(plan.reply || plan.summary || "制作计划已整理。").slice(0, 800), summary: String(plan.summary || "已完成模组内容规划。").slice(0, 500), items });
+  // Deliberately do not call Workers AI or any third-party model.
+  // The self-trained model is not deployed yet; return an honest status.
+  return json({
+    error: "方块工坊自有模型正在从零训练中。当前训练版还没有接入聊天接口，请先完成 GitHub Actions 训练并部署自有推理服务。"
+  }, 503);
 }
+
 async function createBuild(request, env) {
   const contentType = request.headers.get("content-type") || "";
   if (!contentType.includes("application/zip")) return json({ error: "请上传 ZIP 格式的 Fabric 项目工程。" }, 415);
