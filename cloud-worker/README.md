@@ -6,11 +6,11 @@
 
 完整步骤见 ai-core/DEPLOY.md。
 
-1. GitHub Actions 添加 Secret：HF_TOKEN（Hugging Face Write Token）。
+1. GitHub Actions 添加 Secret：HF_TOKEN（Hugging Face Write Token）和 FANGKUAI_MODEL_KEY（自设的长随机密码）。
 2. 添加 Actions Variables：HF_MODEL_REPO、HF_SPACE_REPO，格式均为 账号/仓库名。
 3. 运行 Train Fangkuai Tiny (CPU)。工作流会训练模型并可选发布 checkpoint 与 Docker Space。
 4. 将 Space 的实际 URL 设置为 Cloudflare Worker Secret：FANGKUAI_MODEL_URL。
-5. 可选设置 FANGKUAI_MODEL_KEY，并在 Space 的 Variables/Secrets 中设置相同的 API_KEY。
+5. 发布脚本会自动将模型仓库 ID 和 API_KEY 写入 Space；Worker 与 Space 使用同一个 FANGKUAI_MODEL_KEY。
 6. 在 cloud-worker 目录运行 npm install、npx wrangler login、设置 GITHUB_TOKEN 和 WORKBENCH_ACCESS_KEY，然后 npm run deploy。
 
 Worker 的 /generate 只转发到配置的方块工坊自有模型，不调用 Workers AI 或第三方聊天模型。未配置时会明确返回未连接。
