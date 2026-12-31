@@ -86,7 +86,7 @@ input,select{background:#0c131e;border-color:#34435a;color:#e6eaf2}
 <section class="panel center-panel">
 <div class="chat-intro"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><h2>对话制作</h2><p>把你的想法告诉 AI，逐步完善模组。</p></div><span class="build-state" style="margin:0">● 工作区</span></div>
 <div class="chat-feed" id="chatFeed"><div class="chat-empty">还没有对话。先说说你想制作什么，我会询问 Java / 基岩版并整理基础制作计划。</div></div><section class="ai-plan" id="aiPlan"><div class="plan-head"><div><b>AI 制作计划</b><small id="planState">等待你描述想法</small></div><span class="plan-pill" id="planCount">0 项</span></div><div class="plan-body" id="planBody"><div class="plan-empty">需求确认后，AI 会在这里列出模组功能、内容和制作步骤。</div></div></section><div class="chat-prompt"><textarea id="idea" placeholder="说说你想做的模组……例如：我想做一个能发射火球的魔法法杖。"></textarea><button class="primary" id="ideaSend">发送想法</button></div>
-<div class="actions" id="projectActions"><button class="primary" id="generateMod">根据对话生成基础模组文件</button><button id="compileMod">编译 Java .jar</button></div><div class="prompt-hint" id="builderHint">工程生成器目前支持基础自定义物品和方块；特殊技能、生物、动画等复杂功能仍需专门实现。</div><div class="prompt-hint" id="ideaHint">当前使用本地规则解析与模板生成，不依赖外部 AI 服务。</div></div><details class="build-settings"><summary>项目资料与内容管理</summary><div class="settings-inner"><div class="note">平台、Minecraft 版本和模组加载器都由 AI 在对话中询问并自动设置，不需要在这里选择。</div>
+<div class="actions" id="projectActions"><button class="primary" id="generateMod">根据对话生成基础模组文件</button><button id="compileMod">生成并准备编译 Java .jar</button><button id="githubUploadBtn">上传工程到 GitHub</button><button id="githubActionsBtn">查看编译结果</button></div><div class="prompt-hint" id="builderHint">工程生成器目前支持基础自定义物品和方块；特殊技能、生物、动画等复杂功能仍需专门实现。</div><div class="prompt-hint" id="ideaHint">当前使用本地规则解析与模板生成，不依赖外部 AI 服务。</div></div><details class="build-settings"><summary>项目资料与内容管理</summary><div class="settings-inner"><div class="note">平台、Minecraft 版本和模组加载器都由 AI 在对话中询问并自动设置，不需要在这里选择。</div>
 <div class="row"><div><label>项目名称</label><input id="name" value="我的第一个模组"></div><div><label>项目 ID（小写英文、数字、下划线）</label><input id="id" value="my_first_mod"></div></div><div class="row"><div><label>作者</label><input id="author" value="Minecraft玩家"></div><div><label>版本号</label><input id="version" value="1.0.0"></div></div>
 <div style="display:none"><div class="tabs" id="platform"></div><select id="javaVersion"><option value="1.21.1" selected>1.21.1</option><option value="1.21.4">1.21.4</option><option value="1.20.1">1.20.1</option><option value="1.19.2">1.19.2</option><option value="1.18.2">1.18.2</option><option value="1.16.5">1.16.5</option></select><select id="loader"><option value="fabric" selected>Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option></select><input id="leviVersion" value="26.51.*"><select id="cppTarget"><option value="server">server</option><option value="client">client</option></select><select id="bedrockVersion"><option value="1.21.80">1.21.80</option><option value="1.21.90">1.21.90</option><option value="1.21.100">1.21.100</option><option value="1.21.110">1.21.110</option><option value="1.21.120">1.21.120</option></select><select id="bedrockType"><option value="both">both</option><option value="behavior">behavior</option><option value="resource">resource</option></select><div id="javaInfo"></div><div id="bedrockInfo"></div><div id="cppInfo"></div><div id="javaOptions"></div><div id="cppOptions"></div><div id="bedrockOptions"></div></div>
 <hr style="border:0;border-top:1px solid #35483a;margin:20px 0"><h2>② 添加内容</h2><div class="tabs" id="kind"><button class="active" data-k="item">物品</button><button data-k="block">方块</button></div>
@@ -141,10 +141,26 @@ $('generateMod').onclick=function(){
  try{if(!entries.length)extractBasicEntries();$('export').click();$('builderHint').textContent='已按基础模板生成。物品/方块的特殊能力和自定义贴图仍需进一步开发。'}
  catch(e){$('builderHint').textContent=e.message}
 };
-$('compileMod').onclick=function(){
- try{if(platform!=='java')throw new Error('当前 .jar 编译只适用于 Java 版；基岩版请使用“生成基础模组文件”导出 mcaddon/mcpack。');if(!entries.length)extractBasicEntries();$('cloudBuild').click()}
- catch(e){$('builderHint').textContent=e.message}
+$('compileMod').onclick=async function(){
+ try{
+  if(platform!=='java')throw new Error('当前 .jar 编译只适用于 Java 版；基岩版请使用“生成基础模组文件”导出 mcaddon/mcpack。');
+  if(!entries.length)extractBasicEntries();
+  if($('workerUrl').value.trim()){$('cloudBuild').click();return}
+  if(!window.JSZip)throw new Error('ZIP 组件加载失败，请刷新页面。');
+  var id=$('id').value.trim(),name=$('name').value.trim(),author=$('author').value.trim(),ver=$('version').value.trim();
+  if($('loader').value!=='fabric'||$('javaVersion').value!=='1.21.1')throw new Error('免费云端编译目前适配 Java 1.21.1 + Fabric。');
+  if(!/^[a-z][a-z0-9_]*$/.test(id)||!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(ver))throw new Error('请检查项目 ID 和版本号。');
+  var z=new JSZip();javaPack(z,id,name,author,ver);
+  var blob=await z.generateAsync({type:'blob'}),file=id+'-fabric-build-project.zip';
+  dl(blob,file);
+  $('status').textContent='工程 ZIP 已下载。下一步点击“上传工程到 GitHub”，选择刚下载的 ZIP 并提交。提交后 GitHub 会自动编译。';
+  $('buildState').textContent='构建状态：工程 ZIP 已下载，等待上传到 GitHub。';
+  $('assetList').textContent=file+'（待上传编译）';
+  $('builderHint').textContent='已下载工程 ZIP。点击旁边“上传工程到 GitHub”，选择下载文件并提交；然后点击“查看编译结果”。';
+ }catch(e){$('builderHint').textContent=e.message;$('status').textContent=e.message}
 };
+$('githubUploadBtn').onclick=function(){window.open('https://github.com/clrp-0213/block-workshop/upload/main/incoming','_blank','noopener')};
+$('githubActionsBtn').onclick=function(){window.open('https://github.com/clrp-0213/block-workshop/actions/workflows/compile-uploaded-mod.yml','_blank','noopener')};
 document.querySelectorAll('#platform button').forEach(function(b){b.classList.toggle('active',b.dataset.p===platform)});syncOptions();render();$('sideProject').textContent=p.name;addChat('已打开本地项目：'+p.name,'system');if(Array.isArray(p.chat)){ $('chatFeed').innerHTML='';p.chat.forEach(function(m){addChat(m.text,m.type==='user'?'user':'system')})} $('planBody').innerHTML='<div class="plan-empty">重新向 AI 描述需求后，这里会显示该项目的制作计划。</div>'; $('planState').textContent='已打开历史项目'});h.appendChild(el)})}
 try{var savedProjects=JSON.parse(localStorage.getItem('bw_projects')||'[]');renderHistory(savedProjects)}catch(e){}
 function addTestMessage(text,type){var feed=$('aiTestFeed');var empty=feed.querySelector('.chat-empty');if(empty)empty.remove();var msg=document.createElement('div');msg.className='chat-msg '+type;msg.textContent=text;feed.appendChild(msg);feed.scrollTop=feed.scrollHeight}
