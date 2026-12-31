@@ -190,7 +190,9 @@ export default {
       let response;
       if (url.pathname === "/health" && request.method === "GET") {
         response = json({ ok: true, service: "block-workshop-build-api" });
-      } else if (url.pathname === "/generate" && request.method === "POST") {\n        response = await generatePlan(request, env);\n      } else if (url.pathname === "/build" && request.method === "POST") {
+      } else if (url.pathname === "/generate" && request.method === "POST") {
+        response = await generatePlan(request, env);
+      } else if (url.pathname === "/build" && request.method === "POST") {
         response = await createBuild(request, env);
       } else if (url.pathname.startsWith("/status/") && request.method === "GET") {
         response = await buildStatus(url.pathname.split("/").pop(), env);
