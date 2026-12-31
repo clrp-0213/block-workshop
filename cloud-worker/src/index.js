@@ -54,33 +54,39 @@ async function generatePlan(request, env) {
   const prompt = String(body.prompt || "").trim();
   if (!prompt || prompt.length > 4000) return json({ error: "需求不能为空，且不能超过 4000 个字符。" }, 400);
   const existingItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
-  const history = Array.isArray(body.history) ? body.history.slice(-8).map(turn => ({
+  const history = Array.isArray(body.history) ? body.history.slice(-10).map(turn => ({
     role: turn.role === "assistant" ? "assistant" : "user",
     text: String(turn.text || "").slice(0, 1200)
   })) : [];
   const context = "当前项目已有物品/方块：\n" + JSON.stringify(existingItems) +
     "\n最近对话记录：\n" + history.map(turn => turn.role + "：" + turn.text).join("\n") +
-    "\n本轮新要求：\n" + prompt;
+    "\n玩家本轮发言：\n" + prompt;
   const system = [
-    "你是 Minecraft Java 1.21.1 Fabric 模组设计助手。",
-    "你正在持续编辑一个已有模组项目，不是每次从零开始。",
-    "结合现有内容和最近对话，输出修改后的完整物品/方块清单；保留用户没有要求删除的现有内容，按用户要求新增、修改或删除。",
+    "你是方块工坊里的 Minecraft 模组制作助手。你要像真人助手一样和玩家连续对话，逐步把模组做出来。",
+    "玩家先自由描述想法。不要要求玩家先填写表单，也不要一上来就把想法直接变成物品清单。",
+    "先判断目前缺少哪些会影响制作的关键信息。通常需要确认：Java版还是基岩版；游戏版本；如果是Java版，使用Fabric、Forge还是NeoForge等加载器。",
+    "如果玩家没有说平台，先用自然、简短的中文询问Java版还是基岩版。不要一次抛出一长串问题。",
+    "如果已经确定Java版但没确定版本，接着问Minecraft版本；如果是Java版但没确定加载器，再问加载器。基岩版不问Java模组加载器。",
+    "每轮最多问一个最重要的问题。玩家已经明确说过的信息不要重复询问。",
+    "玩家可以用自然语言回答，不要求固定格式。结合整个对话理解答案。",
+    "只有当平台、版本以及适用的加载器等基本配置明确后，才进入制作计划。若玩法细节不足，可继续问一个问题；若需求足够明确，就整理计划。",
+    "如果玩家明确要求先按推荐配置做，可以推荐 Java 1.21.1 + Fabric；但必须说明这是推荐，不要假装玩家已经选择。",
+    "当前可真正导出的配置有限：Java 1.21.1 + Fabric；基岩版基础 Add-On；LeviLamina C++ 工程骨架。其他Java版本/加载器尚未适配。不要谎称未适配配置可构建。",
+    "只在进入制作计划时更新物品/方块清单。保留玩家没有要求删除的现有内容。",
     "只输出 JSON，不要 Markdown，不要代码围栏。",
-    'JSON 格式：{"summary":"中文简短说明","items":[{"name":"中文名称","id":"lower_snake_case","type":"item或block","stack":64}]}',
-    "ID 必须以小写英文字母开头，只能包含小写英文、数字、下划线。",
-    "type 只能是 item 或 block；stack 只能是 1、16、64。最多 20 项。",
-    "只设计 Minecraft 物品和方块，不要输出生物、命令、复杂系统或不存在的 API。",
-    "用户需求不明确时，给出合理的简单方案。"
+    '提问时格式：{"action":"ask","reply":"给玩家看的自然中文问题"}',
+    '制作计划时格式：{"action":"plan","reply":"简短说明制作计划","summary":"简短说明","items":[{"name":"中文名称","id":"lower_snake_case","type":"item或block","stack":64}]}',
+    "ID 必须以小写英文字母开头，只能包含小写英文、数字、下划线。type 只能是 item 或 block；stack 只能是 1、16、64。最多 20 项。",
+    "不要声称已经生成、编译或测试了完整模组代码。当前这里只负责对话收集需求和基础物品/方块规划。"
   ].join("\n");
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" +
-    encodeURIComponent(model) +
-    ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
+    encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts: [{ text: context }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.25 }
+        generationConfig: { responseMimeType: "application/json", temperature: 0.35 }
       })
     });
   const raw = await response.text();
@@ -90,13 +96,14 @@ async function generatePlan(request, env) {
   const textPart = payload.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
   let plan;
   try { plan = JSON.parse(textPart); } catch { return json({ error: "AI 没有返回有效 JSON，请重试。" }, 502); }
+  if (plan.action === "ask") return json({ action: "ask", reply: String(plan.reply || "我还需要确认一件事：你想使用哪个 Minecraft 版本？").slice(0, 800) });
   const items = (Array.isArray(plan.items) ? plan.items : []).slice(0, 20).map(item => ({
     name: String(item.name || "").slice(0, 48),
     id: String(item.id || "").toLowerCase().slice(0, 40),
     type: item.type === "block" ? "block" : "item",
     stack: [1, 16, 64].includes(Number(item.stack)) ? Number(item.stack) : 64
   })).filter(item => item.name && /^[a-z][a-z0-9_]*$/.test(item.id));
-  return json({ summary: String(plan.summary || "已完成模组内容规划。").slice(0, 500), items });
+  return json({ action: "plan", reply: String(plan.reply || plan.summary || "制作计划已整理。").slice(0, 800), summary: String(plan.summary || "已完成模组内容规划。").slice(0, 500), items });
 }
 
 async function createBuild(request, env) {
