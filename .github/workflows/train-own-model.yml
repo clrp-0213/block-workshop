@@ -57,11 +57,14 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish Fangkuai model and inference Space (optional)
-        if: ${{ secrets.HF_TOKEN != '' && vars.HF_MODEL_REPO != '' && vars.HF_SPACE_REPO != '' }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_MODEL_REPO: ${{ vars.HF_MODEL_REPO }}
           HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
         run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_MODEL_REPO" ] || [ -z "$HF_SPACE_REPO" ]; then
+            echo "Hugging Face publishing skipped: configure HF_TOKEN, HF_MODEL_REPO and HF_SPACE_REPO to enable it."
+            exit 0
+          fi
           pip install "huggingface_hub>=0.25,<2.0"
           python ai-core/publish_hf.py
