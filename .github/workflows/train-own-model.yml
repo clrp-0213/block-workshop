@@ -61,9 +61,10 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_MODEL_REPO: ${{ vars.HF_MODEL_REPO }}
           HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
+          FANGKUAI_MODEL_KEY: ${{ secrets.FANGKUAI_MODEL_KEY }}
         run: |
-          if [ -z "$HF_TOKEN" ] || [ -z "$HF_MODEL_REPO" ] || [ -z "$HF_SPACE_REPO" ]; then
-            echo "Hugging Face publishing skipped: configure HF_TOKEN, HF_MODEL_REPO and HF_SPACE_REPO to enable it."
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_MODEL_REPO" ] || [ -z "$HF_SPACE_REPO" ] || [ -z "$FANGKUAI_MODEL_KEY" ]; then
+            echo "Hugging Face publishing skipped: configure HF_TOKEN, FANGKUAI_MODEL_KEY, HF_MODEL_REPO and HF_SPACE_REPO to enable it."
             exit 0
           fi
           pip install "huggingface_hub>=0.25,<2.0"
