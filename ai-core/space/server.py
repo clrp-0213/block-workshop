@@ -5,7 +5,7 @@ from pathlib import Path
 from threading import Lock
 
 import torch
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header
 from pydantic import BaseModel, Field
 from huggingface_hub import hf_hub_download
 from train import TinyGPT
@@ -54,7 +54,10 @@ def health():
         return {"ok": False, "service": "fangkuai-own-model", "loaded": False, "error": str(exc)}
 
 @app.post("/generate")
-def generate(body: ChatRequest):
+def generate(body: ChatRequest, authorization: str | None = Header(default=None)):
+    expected = os.getenv('API_KEY', '')
+    if expected and authorization != 'Bearer ' + expected:
+        raise HTTPException(status_code=401, detail='模型服务访问密钥错误。')
     try:
         load_model()
     except Exception as exc:
