@@ -113,13 +113,16 @@ def main():
     parser.add_argument("--block-size", type=int, default=128)
     parser.add_argument("--validation-batches", type=int, default=12)
     parser.add_argument("--seed", type=int, default=2027)
+    parser.add_argument("--data", type=Path, default=DATA)
+    parser.add_argument("--output", type=Path, default=OUT)
+    parser.add_argument("--model-name", default="fangkuai-tiny-v0.1")
     args = parser.parse_args()
     if args.steps < 1 or args.batch_size < 1 or args.block_size < 8:
         raise SystemExit("steps、batch-size 必须为正数，block-size 至少为 8。")
 
     random.seed(args.seed)
     torch.manual_seed(args.seed)
-    texts = load_texts(DATA)
+    texts = load_texts(args.data)
     indices = list(range(len(texts)))
     random.Random(args.seed).shuffle(indices)
     val_count = max(1, round(len(indices) * 0.1))
@@ -154,7 +157,7 @@ def main():
             print(f"step {step:5d}/{args.steps} | train loss {loss.item():.4f}")
 
     final_val_loss = evaluate(model, val_rows, args, pad_id, args.seed + 3)
-    OUT.mkdir(parents=True, exist_ok=True)
+    args.output.mkdir(parents=True, exist_ok=True)
     training = {
         "steps": args.steps,
         "seed": args.seed,
@@ -177,11 +180,11 @@ def main():
         "training": training,
         "notice": "Randomly initialized model; not pretrained. Character-level prototype only."
     }
-    torch.save(checkpoint, OUT / "fangkuai-tiny-v0.1.pt")
-    (OUT / "training-report.json").write_text(
+    torch.save(checkpoint, args.output / (args.model_name + ".pt"))
+    (args.output / "training-report.json").write_text(
         json.dumps(training, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print("模型已保存到 ai-core/output/fangkuai-tiny-v0.1.pt")
+    print("模型已保存到 " + str(args.output / (args.model_name + ".pt")))
     print(f"验证集 loss：{initial_val_loss:.4f} -> {final_val_loss:.4f}")
 
 
