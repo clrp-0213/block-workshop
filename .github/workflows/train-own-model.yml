@@ -22,6 +22,11 @@ on:
 permissions:
   contents: read
 
+# Avoid wasting free runner minutes on overlapping pushes.
+concurrency:
+  group: train-own-model-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   train:
     runs-on: ubuntu-latest
