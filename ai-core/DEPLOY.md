@@ -16,9 +16,23 @@
 
 下载后，每个 artifact 里的模型权重和 `training-report.json` 分开保存。当前训练任务只生成并保存两个模型文件，不会自动发布到 Hugging Face。
 
-## 分别部署两个推理服务
+## 自动发布两个推理服务（可选）
 
-需要两个独立的 Hugging Face Model 仓库和两个独立的 Docker Space。两个 Space 都使用 `ai-core/space` 中的 FastAPI 服务代码，但分别配置不同的模型文件和模型仓库：
+在 GitHub 仓库 Settings → Secrets and variables → Actions 中配置：
+
+**Secrets**
+- `HF_TOKEN`：具有创建仓库、上传文件和管理 Space 变量/密钥权限的 Hugging Face Token。
+- `FANGKUAI_MODEL_KEY`：网站 Worker 与两个推理服务之间的访问密码（也可以稍后分别配置不同密钥）。
+
+**Variables**
+- `CHAT_HF_MODEL_REPO`：聊天模型仓库，例如 `你的账号/fangkuai-chat-model`。
+- `BUILDER_HF_MODEL_REPO`：制作模型仓库，例如 `你的账号/fangkuai-builder-model`。
+- `CHAT_HF_SPACE_REPO`：聊天推理 Space，例如 `你的账号/fangkuai-chat-api`。
+- `BUILDER_HF_SPACE_REPO`：制作推理 Space，例如 `你的账号/fangkuai-builder-api`。
+
+配置齐全后，训练工作流会在各自模型训练成功后，分别创建私有 Model 仓库和 Docker Space，上传对应权重和服务代码，并设置 Space 所需变量与密钥。若未配置这些值，训练仍会完成并保留两个独立 Artifact，但不会发布服务。
+
+两个 Space 都使用 `ai-core/space` 中的 FastAPI 服务代码，但分别加载不同权重：
 
 | Space | MODEL_ID | MODEL_FILE | MODEL_REPO_ID |
 |---|---|---|---|
@@ -33,7 +47,8 @@
 
 - `CHAT_MODEL_URL`：聊天 Space 的地址。
 - `BUILDER_MODEL_URL`：制作 Space 的地址。
-- `FANGKUAI_MODEL_KEY`：Space 的 API_KEY；若两个 Space 使用不同密钥，当前 Worker 代理需进一步拆分密钥配置。
+- `CHAT_MODEL_KEY`：可选，聊天 Space 的 API_KEY；未设置时回退到 `FANGKUAI_MODEL_KEY`。
+- `BUILDER_MODEL_KEY`：可选，制作 Space 的 API_KEY；未设置时回退到 `FANGKUAI_MODEL_KEY`。
 - `WORKBENCH_ACCESS_KEY`：网站调用 Worker 的访问密码。
 - 原有编译功能需要的 GitHub 仓库和令牌配置仍按 Worker 原说明设置。
 
