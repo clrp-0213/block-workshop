@@ -1,39 +1,62 @@
 # 方块工坊云端编译 API
 
-这是独立部署在 Cloudflare Workers 的轻量 API。真正的 Gradle 编译在 GitHub Actions runner 中执行，Worker 负责安全地提交构建请求、查询状态和把构建产物中的 JAR 解包返回。
+这是方块工坊的云端服务：Worker 接收网页请求、提交 GitHub Actions 构建任务、查询状态，并从构建产物中提取真正的 JAR 返回给网页。
 
-## 1. GitHub 权限
+## 1. 创建 GitHub 访问令牌
 
-创建一个 fine-grained personal access token，只授权仓库 `clrp-0213/block-workshop`：
-- Contents: Read and write
-- Actions: Read and write
+在 GitHub 创建 Fine-grained personal access token，只授权仓库 `clrp-0213/block-workshop`：
 
-不要把这个 token 放进网页代码或提交到 GitHub。
+- **Contents：Read and write**
+- **Actions：Read and write**
 
-## 2. 配置 AI（自然语言需求解析）\n\n在 Google AI Studio 创建 Gemini API Key：\n\nhttps://aistudio.google.com/apikey\n\n在 Worker 目录执行：\n\n```bash\nnpx wrangler secret put GEMINI_API_KEY\n```\n\n当前默认模型为 Gemini 3.8 Flash，可通过 GEMINI_MODEL 环境变量修改。免费额度是否可用取决于 Google 对你的项目/账号的资格和实时限额；不要启用付费账单，除非你明确愿意付费。AI 会把自然语言需求拆解为基础物品/方块清单；复杂玩法代码生成仍在后续开发。\n\n## 3. 部署 Worker
+不要把这个令牌放进网页代码，也不要提交到仓库。
 
-在电脑上安装 Node.js 20+，进入 `cloud-worker`：
+## 2. 配置 AI 模型
+
+在 Google AI Studio 创建 Gemini API Key：
+
+https://aistudio.google.com/apikey
+
+当前默认模型是 `gemini-3.8-flash`。AI 会把自然语言需求拆解为基础物品/方块清单，填入制作器。复杂玩法的任意 Java 代码生成、自动修复和多轮代码代理仍需继续开发。
+
+Gemini API 需要 API Key；免费额度和可用资格由 Google 按账号/项目决定，不保证所有账号都能使用。**不要为了这个项目启用付费账单，除非你明确愿意承担费用。** 免费层级的具体使用和数据处理条件以 Google AI Studio 页面为准。
+
+## 3. 部署 Worker（Windows / macOS / Linux）
+
+先安装 Node.js 20 或更新版本，然后在终端进入仓库的 `cloud-worker` 文件夹：
 
 ```bash
 npm install
 npx wrangler login
 npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put GEMINI_API_KEY
 npm run deploy
 ```
 
-按提示粘贴 GitHub token。部署完成后会得到 Worker 地址，例如 `https://block-workshop-build-api.<你的账号>.workers.dev`。
+按提示分别粘贴 GitHub 令牌和 Gemini API Key。两个密钥都只存放在 Cloudflare Worker Secret，不会放进网页。
 
-如果 Pages 使用了不同域名，请修改 wrangler.toml 中的 ALLOWED_ORIGIN 后重新部署。
+部署完成后，终端会显示 Worker 地址，例如：
 
-## 4. 网页连接
+`https://block-workshop-build-api.<你的账号>.workers.dev`
 
-在方块工坊的“云端编译 API 地址”中填入 Worker 地址。网页会把当前生成的 Fabric 项目 ZIP 发送到 Worker。Worker 创建一次性 Git 分支并触发 cloud-build.yml。GitHub Actions 编译完成后，网页轮询状态，并通过 Worker 下载真正的 JAR。
+如果 Pages 域名发生变化，修改 `wrangler.toml` 的 `ALLOWED_ORIGIN` 后重新部署。
 
-## 限制与安全
+## 4. 连接网页
 
-- 第一阶段只接通 Minecraft 1.21.1 + Fabric。
-- 单次上传限制 8 MB；构建在 GitHub Actions 上运行。
-- GitHub token 仅保存在 Worker Secret。
+打开方块工坊，在右侧“云端编译 API 地址”输入 Worker 地址。之后：
+
+1. 在中间输入自然语言需求，AI 会拆解成基础物品/方块。
+2. 你可以继续手动修改物品和方块。
+3. 点击“云端编译并下载 JAR”。
+4. 网页提交项目到 GitHub Actions，等待真实 Gradle 编译。
+5. 编译成功后，Worker 从 Actions 产物中提取 JAR 并触发下载。
+
+## 当前范围和限制
+
+- 当前云端构建只支持 Minecraft 1.21.1 + Fabric。
+- 单次项目 ZIP 上传上限为 8 MB。
 - GitHub Actions 构建产物保留 7 天。
-- 这是构建服务，不是自然语言 AI 代码生成器；AI 自动改代码需要另接模型服务和密钥。不要在前端放模型 API Key。
-- 本项目仓库需启用 GitHub Actions，并允许 workflow_dispatch。
+- 基岩版 Add-On 和 LeviLamina C++ 仍使用原有工程生成流程，尚未接入这条云端构建流水线。
+- AI 当前生成的是物品/方块设计清单，不是任意复杂玩法代码；后续还要扩展完整代码生成和构建失败后的自动修复。
+- 仓库需要启用 GitHub Actions，并允许 `workflow_dispatch`。
+- 个人使用时请勿把 Worker 地址公开传播；如要开放给其他人，需要补充登录、限流和防滥用措施。
