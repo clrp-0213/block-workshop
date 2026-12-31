@@ -145,7 +145,7 @@ $('aiTestInput').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.s
 $('ideaSend').onclick=async function(){
  var idea=$('idea').value.trim();if(!idea){$('ideaHint').textContent='先写下你的模组想法。';return}
  if(/基岩版|bedrock|mcaddon/i.test(idea))platform='bedrock';else if(/java版|java 模组|java mod/i.test(idea))platform='java';
- var versionMatch=idea.match(/1\\.\\d+(?:\\.\\d+)?/);if(versionMatch){if(platform==='bedrock')$('bedrockVersion').value=versionMatch[0];else $('javaVersion').value=versionMatch[0]}
+ var versionMatch=idea.match(/1\.\d+(?:\.\d+)?/);if(versionMatch){if(platform==='bedrock')$('bedrockVersion').value=versionMatch[0];else $('javaVersion').value=versionMatch[0]}
  var loaderMatch=idea.match(/fabric|forge|neoforge|quilt/i);if(loaderMatch)$('loader').value=loaderMatch[0].toLowerCase();
  syncOptions();addChat(idea,'user');$('idea').value='';
  var btn=$('ideaSend');btn.disabled=true;$('ideaHint').textContent='正在请求方块工坊自有神经网络…';
