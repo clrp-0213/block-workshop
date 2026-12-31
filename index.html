@@ -71,14 +71,14 @@ input,select{background:#0c131e;border-color:#34435a;color:#e6eaf2}
 <main>
 <aside class="panel workspace-nav">
 <div style="font-weight:700;font-size:14px">工作台</div>
-<div class="nav-title">项目</div><div class="nav-link current" id="navCurrent">＋ 新建模组 / 当前项目</div><div class="nav-title">最近项目</div><div class="project-history" id="projectHistory"><div class="history-item">我的第一个模组</div></div><div class="nav-title">制作工具</div><div class="nav-link current" id="navMake">✦ 对话制作</div><div class="nav-link" id="navChatTest">☷ 聊天 <small>AI 测试</small></div>
+<div class="nav-title">项目</div><div class="nav-link current" id="navCurrent">＋ 新建模组 / 当前项目</div><div class="nav-title">最近项目</div><div class="project-history" id="projectHistory"><div class="history-item">我的第一个模组</div></div><div class="nav-title">我的 AI</div><div class="nav-link" id="navChatTest" style="border:1px solid #6557bd;background:linear-gradient(100deg,#282348,#182234);color:#e4ddff;font-weight:700">🤖 方块工坊 AI <small style="color:#b8aaff">打开聊天</small></div><div class="nav-title">制作工具</div><div class="nav-link current" id="navMake">✦ 对话制作</div>
 <div class="nav-link">▧ 贴图工坊 <small>规划中</small></div><div class="nav-link">◇ 3D 建模 <small>规划中</small></div>
 <div class="nav-link">✧ 特效 <small>规划中</small></div>
 <div class="nav-project"><div style="color:#9aa8bc;font-size:11px">当前项目</div><b id="sideProject">我的第一个模组</b><div style="color:#8997aa;font-size:11px;margin-top:4px">本地工作区</div></div>
 <div class="note">先告诉 AI 你想做什么。版本、Java/基岩版和加载器等信息由 AI 在对话中逐步询问。</div></aside>
 <section class="panel center-panel hidden" id="aiTestPanel">
-<div class="chat-intro"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><h2>聊天 · 自有 AI 测试</h2><p>方块工坊自有聊天原型 · 独立测试，不修改模组项目</p></div><span class="build-state" id="aiModelState" style="margin:0">模型未连接</span></div></div>
-<div class="note" style="margin:0 0 12px">测试模式只连接方块工坊自有模型接口，不会调用 Qwen、Gemini 或其他第三方模型。模型推理服务尚未部署时，会明确显示连接状态，不会伪造 AI 回复。</div>
+<div class="chat-intro"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><h2>聊天 · 自有 AI 测试</h2><p>方块工坊 AI · 独立聊天窗口</p></div><span class="build-state" id="aiModelState" style="margin:0">规则原型运行中</span></div></div>
+<div class="note" style="margin:0 0 12px">可以直接聊天。当前由网站内置规则逻辑运行，不调用第三方 AI；自有训练模型还在开发中。</div>
 <div class="chat-feed" id="aiTestFeed"><div class="chat-empty">你好！我是方块工坊。现在可以直接和我聊天。</div></div>
 <div class="chat-prompt"><textarea id="aiTestInput" placeholder="和方块工坊 AI 聊点什么……"></textarea><button class="primary" id="aiTestSend">发送</button></div>
 <div class="prompt-hint" id="aiTestHint">规则原型已就绪；训练模型仍在开发中。</div>
