@@ -46,6 +46,49 @@ function toBase64(bytes) {
   return btoa(binary);
 }
 
+
+async function generatePlan(request, env) {
+  if (!env.GEMINI_API_KEY) return json({ error: "AI 尚未配置。请在 Worker 中设置 GEMINI_API_KEY。" }, 503);
+  const body = await request.json();
+  const prompt = String(body.prompt || "").trim();
+  if (!prompt || prompt.length > 4000) return json({ error: "需求不能为空，且不能超过 4000 个字符。" }, 400);
+  const system = [
+    "你是 Minecraft Java 1.21.1 Fabric 模组设计助手。",
+    "根据用户的中文需求，拆解成可实现的物品和方块列表。",
+    "只输出 JSON，不要 Markdown，不要代码围栏。",
+    'JSON 格式：{"summary":"中文简短说明","items":[{"name":"中文名称","id":"lower_snake_case","type":"item或block","stack":64}]}',
+    "ID 必须以小写英文字母开头，只能包含小写英文、数字、下划线。",
+    "type 只能是 item 或 block；stack 只能是 1、16、64。最多 20 项。",
+    "只设计 Minecraft 物品和方块，不要输出生物、命令、复杂系统或不存在的 API。",
+    "用户需求不明确时，给出合理的简单方案。"
+  ].join("\\n");
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" +
+    encodeURIComponent(env.GEMINI_MODEL || "gemini-3.8-flash") +
+    ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.25 }
+      })
+    });
+  const raw = await response.text();
+  if (!response.ok) return json({ error: "AI 接口返回 " + response.status + "：" + raw.slice(0, 900) }, 502);
+  let payload;
+  try { payload = JSON.parse(raw); } catch { return json({ error: "AI 返回格式无法解析。" }, 502); }
+  const textPart = payload.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+  let plan;
+  try { plan = JSON.parse(textPart); } catch { return json({ error: "AI 没有返回有效 JSON，请重试。" }, 502); }
+  const items = (Array.isArray(plan.items) ? plan.items : []).slice(0, 20).map(item => ({
+    name: String(item.name || "").slice(0, 48),
+    id: String(item.id || "").toLowerCase().slice(0, 40),
+    type: item.type === "block" ? "block" : "item",
+    stack: [1, 16, 64].includes(Number(item.stack)) ? Number(item.stack) : 64
+  })).filter(item => item.name && /^[a-z][a-z0-9_]*$/.test(item.id));
+  return json({ summary: String(plan.summary || "已完成模组内容规划。").slice(0, 500), items });
+}
+
 async function createBuild(request, env) {
   const contentType = request.headers.get("content-type") || "";
   if (!contentType.includes("application/zip")) return json({ error: "请上传 ZIP 格式的 Fabric 项目工程。" }, 415);
@@ -147,7 +190,7 @@ export default {
       let response;
       if (url.pathname === "/health" && request.method === "GET") {
         response = json({ ok: true, service: "block-workshop-build-api" });
-      } else if (url.pathname === "/build" && request.method === "POST") {
+      } else if (url.pathname === "/generate" && request.method === "POST") {\n        response = await generatePlan(request, env);\n      } else if (url.pathname === "/build" && request.method === "POST") {
         response = await createBuild(request, env);
       } else if (url.pathname.startsWith("/status/") && request.method === "GET") {
         response = await buildStatus(url.pathname.split("/").pop(), env);
