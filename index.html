@@ -452,7 +452,7 @@ $('githubActionsBtn').onclick=function(){window.open('https://github.com/clrp-02
     var users=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')),last=users[users.length-1];
     if(last&&/你记得我什么|你记住了我什么|我之前让你记住/.test(last.textContent)){
      var mem=memoryText(),answer=mem?'我目前保存了这些关于你的信息：\n'+mem:'我还没有保存你的个人记忆。你可以说“记住：我喜欢 Minecraft”。';
-     var feed=document.getElementById('chatFeed'),d=document.createElement('div');d.className='chat-msg system';d.textContent=answer;feed.appendChild(d);feed.scrollTop=feed.scrollHeight;saveChat();
+     var feed=document.getElementById('chatFeed'),prior=feed.querySelector('.chat-msg.system:last-of-type');if(prior)prior.remove();var d=document.createElement('div');d.className='chat-msg system';d.textContent=answer;feed.appendChild(d);feed.scrollTop=feed.scrollHeight;saveChat();
     }
    },100);
   }
