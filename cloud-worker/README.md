@@ -17,7 +17,7 @@
 
 https://aistudio.google.com/apikey
 
-当前默认模型是 `gemini-3.8-flash`。AI 会把自然语言需求拆解为基础物品/方块清单，填入制作器。复杂玩法的任意 Java 代码生成、自动修复和多轮代码代理仍需继续开发。
+网页可选 `gemini-3.5-flash-lite`（默认，轻量）或 `gemini-3.8-flash`。AI 会结合最近对话和已有项目清单，持续更新基础物品/方块。注意：模型 API 是否有免费额度取决于 Google 账号和项目；模型调用可能产生费用。复杂玩法的任意 Java 代码生成、自动修复和多轮代码代理仍需继续开发。
 
 Gemini API 需要 API Key；免费额度和可用资格由 Google 按账号/项目决定，不保证所有账号都能使用。**不要为了这个项目启用付费账单，除非你明确愿意承担费用。** 免费层级的具体使用和数据处理条件以 Google AI Studio 页面为准。
 
@@ -49,7 +49,7 @@ npm run deploy
 1. 在中间输入自然语言需求，AI 会拆解成基础物品/方块。
 2. 你可以继续手动修改物品和方块。
 3. 点击“云端编译并下载 JAR”。
-4. 网页提交项目到 GitHub Actions，等待真实 Gradle 编译。
+4. 网页提交项目到 GitHub Actions，等待真实 Gradle 编译；构建日志显示在右侧面板。
 5. 编译成功后，Worker 从 Actions 产物中提取 JAR 并触发下载。
 
 ## 当前范围和限制
