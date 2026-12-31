@@ -30,6 +30,7 @@ npm install
 npx wrangler login
 npx wrangler secret put GITHUB_TOKEN
 npx wrangler secret put GEMINI_API_KEY
+npx wrangler secret put WORKBENCH_ACCESS_KEY
 npm run deploy
 ```
 
