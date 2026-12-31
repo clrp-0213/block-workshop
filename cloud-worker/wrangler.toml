@@ -1,0 +1,8 @@
+name = "block-workshop-build-api"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+
+[vars]
+GITHUB_REPOSITORY = "clrp-0213/block-workshop"
+GITHUB_BASE_BRANCH = "main"
+ALLOWED_ORIGIN = "https://clrp-0213.github.io"
