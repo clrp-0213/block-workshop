@@ -77,11 +77,11 @@ input,select{background:#0c131e;border-color:#34435a;color:#e6eaf2}
 <div class="nav-project"><div style="color:#9aa8bc;font-size:11px">当前项目</div><b id="sideProject">我的第一个模组</b><div style="color:#8997aa;font-size:11px;margin-top:4px">本地工作区</div></div>
 <div class="note">先告诉 AI 你想做什么。版本、Java/基岩版和加载器等信息由 AI 在对话中逐步询问。</div></aside>
 <section class="panel center-panel hidden" id="aiTestPanel">
-<div class="chat-intro"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><h2>聊天 · 自有 AI 测试</h2><p>这里用于单独测试方块工坊从零训练的模型，不会修改模组项目。</p></div><span class="build-state" id="aiModelState" style="margin:0">模型未连接</span></div></div>
+<div class="chat-intro"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><h2>聊天 · 自有 AI 测试</h2><p>方块工坊自有聊天原型 · 独立测试，不修改模组项目</p></div><span class="build-state" id="aiModelState" style="margin:0">模型未连接</span></div></div>
 <div class="note" style="margin:0 0 12px">测试模式只连接方块工坊自有模型接口，不会调用 Qwen、Gemini 或其他第三方模型。模型推理服务尚未部署时，会明确显示连接状态，不会伪造 AI 回复。</div>
-<div class="chat-feed" id="aiTestFeed"><div class="chat-empty">发送一条消息，测试方块工坊 AI。</div></div>
+<div class="chat-feed" id="aiTestFeed"><div class="chat-empty">你好！我是方块工坊。现在可以直接和我聊天。</div></div>
 <div class="chat-prompt"><textarea id="aiTestInput" placeholder="和方块工坊 AI 聊点什么……"></textarea><button class="primary" id="aiTestSend">发送</button></div>
-<div class="prompt-hint" id="aiTestHint">等待连接自有模型推理服务。</div>
+<div class="prompt-hint" id="aiTestHint">规则原型已就绪；训练模型仍在开发中。</div>
 </section>
 <section class="panel center-panel">
 <div class="chat-intro"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><h2>对话制作</h2><p>把你的想法告诉 AI，逐步完善模组。</p></div><span class="build-state" style="margin:0">● 工作区</span></div>
@@ -123,7 +123,33 @@ try{var savedProjects=JSON.parse(localStorage.getItem('bw_projects')||'[]');rend
 function addTestMessage(text,type){var feed=$('aiTestFeed');var empty=feed.querySelector('.chat-empty');if(empty)empty.remove();var msg=document.createElement('div');msg.className='chat-msg '+type;msg.textContent=text;feed.appendChild(msg);feed.scrollTop=feed.scrollHeight}
 function showWorkspace(which){var testing=which==='test';$('aiTestPanel').classList.toggle('hidden',!testing);document.querySelector('.center-panel:not(#aiTestPanel)').classList.toggle('hidden',testing);$('navChatTest').classList.toggle('current',testing);$('navMake').classList.toggle('current',!testing)}
 $('navChatTest').onclick=function(){showWorkspace('test')};$('navMake').onclick=function(){showWorkspace('make')};
-$('aiTestSend').onclick=async function(){var prompt=$('aiTestInput').value.trim(),url=$('workerUrl').value.trim().replace(/\/$/,'');if(!prompt)return;addTestMessage(prompt,'user');$('aiTestInput').value='';var btn=$('aiTestSend');btn.disabled=true;$('aiTestHint').textContent='正在连接方块工坊自有模型…';try{if(!url)throw new Error('尚未配置云端服务地址。请先部署自有模型推理服务并填写右侧云端服务地址。');var response=await fetch(url+'/generate',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},apiHeaders()),body:JSON.stringify({prompt:prompt,items:[],history:Array.from(document.querySelectorAll('#aiTestFeed .chat-msg')).slice(-10).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}}),settings:{mode:'test'}})});var result=await response.json();if(!response.ok)throw new Error(result.error||'模型接口暂不可用');addTestMessage(result.reply||result.message||JSON.stringify(result),'system');$('aiModelState').textContent='已连接';$('aiTestHint').textContent='自有模型已返回结果。'}catch(e){$('aiModelState').textContent='模型未连接';$('aiTestHint').textContent='测试未完成：'+e.message;addTestMessage('连接状态：'+e.message,'system')}finally{btn.disabled=false}};
+var bwChatMemory={platform:'',version:'',loader:'',topic:''};
+function bwOwnChatReply(input){
+ var s=input.trim(),l=s.toLowerCase(),r='';
+ var p=l.match(/\b(fabric|forge|neoforge|quilt|levilamina)\b/i),v=l.match(/\b(1\.\d+(?:\.\d+)?)\b/);
+ if(/^(你好|您好|嗨|哈喽|hello|hi|在吗|早上好|晚上好)[！!。,. ]*$/i.test(s))return '你好！我是方块工坊的聊天原型。现在可以和你聊 Minecraft、模组想法，也可以一起梳理制作需求。你今天想做什么？';
+ if(/你是谁|你叫什么|介绍一下你|自我介绍/.test(s))return '我是方块工坊 AI 原型，由这个网站自己的 JavaScript 逻辑运行，不调用外部 AI API，也不会把聊天内容发给第三方。说明一下：我目前还不是训练完成的神经网络模型，回答能力有限；我们正在把自有模型训练流程搭起来。';
+ if(/谢谢|感谢/.test(s))return '不客气！继续说，我会尽量帮你把 Minecraft 的想法拆成能实现的步骤。';
+ if(p)bwChatMemory.loader=p[1].toLowerCase();
+ if(v)bwChatMemory.version=v[1];
+ if(/基岩|bedrock|addon|附加包/.test(l))bwChatMemory.platform='基岩版';
+ if(/java版|java版|fabric|forge|neoforge|quilt|模组/.test(l)&&!bwChatMemory.platform)bwChatMemory.platform='Java版';
+ if(/制作|做一个|开发|模组|插件|附加包|addon/.test(l)){
+   bwChatMemory.topic=s;
+   if(!bwChatMemory.platform)return '可以，我们先把需求聊清楚。你想做的是 **Java 版模组**，还是 **基岩版 Add-On**？';
+   if(bwChatMemory.platform==='Java版'&&!bwChatMemory.version)return '明白，是 Java 版。你准备适配哪个 Minecraft 版本？例如 1.20.1、1.21.1。';
+   if(bwChatMemory.platform==='Java版'&&!bwChatMemory.loader)return '版本记下了。你希望使用 Fabric、Forge、NeoForge 还是 Quilt？如果不确定，我可以根据功能和版本帮你分析。';
+   return '收到！目前我整理到：'+(bwChatMemory.platform||'平台待定')+(bwChatMemory.version?'，Minecraft '+bwChatMemory.version:'')+(bwChatMemory.loader?'，加载器 '+bwChatMemory.loader:'')+'。\n\n接下来请描述这个内容具体怎么工作、玩家如何触发、有什么效果。我会继续帮你拆分功能。';
+ }
+ if(/java版|java模组/.test(l)){bwChatMemory.platform='Java版';return '好的，Java 版模组。你使用哪个 Minecraft 版本？例如 1.20.1 或 1.21.1。'}
+ if(/基岩版/.test(l)){bwChatMemory.platform='基岩版';return '好的，基岩版 Add-On。你要做行为包、资源包，还是两者都要？'}
+ if(/fabric|forge|neoforge|quilt/.test(l))return '已记录加载器：'+bwChatMemory.loader+'。还需要确认 Minecraft 版本和你想实现的具体功能。';
+ if(/minecraft|我的世界|mc|模组|mod|插件|服务器|红石|指令|方块|物品/.test(l))return '我可以帮你梳理 Minecraft 的模组点子、平台与加载器选择、功能设计和项目结构。你可以直接描述目标；如果涉及具体版本的 API 细节，我会标明需要核实的地方，不会假装已经编译测试。';
+ if(/模型|训练|神经网络|ai/.test(l))return '方块工坊的目标是训练并运行自己的模型，不接入 Qwen、Gemini 或其他第三方模型。现在这个聊天窗口先用网站自带的规则逻辑保证能互动；它不是训练模型，也不能冒充真正的通用 AI。下一步需要持续训练自有模型，并把模型权重接入推理服务。';
+ if(/你会什么|能做什么|帮助/.test(l))return '目前我能做基础对话、识别 Minecraft 模组制作意图，并逐步记录 Java/基岩版、版本和加载器等信息。复杂知识和代码生成能力还不够；真正的自有模型仍在训练与部署阶段。';
+ return '我看到你说：“'+s+'”。我目前是方块工坊自有规则聊天原型，能做基础对话和 Minecraft 需求梳理，但还没有训练完成的语言模型。你可以再具体一点告诉我：你是在聊 Minecraft，还是想让我帮你设计一个模组？';
+}
+$('aiTestSend').onclick=function(){var prompt=$('aiTestInput').value.trim();if(!prompt)return;addTestMessage(prompt,'user');$('aiTestInput').value='';var btn=$('aiTestSend');btn.disabled=true;$('aiTestHint').textContent='方块工坊正在整理你的消息…';$('aiModelState').textContent='规则原型运行中';window.setTimeout(function(){addTestMessage(bwOwnChatReply(prompt),'system');$('aiTestHint').textContent='本机浏览器规则原型已回复；不调用外部 API。训练模型尚未接入。';btn.disabled=false},180)};
 $('aiTestInput').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('aiTestSend').click()}});
 $('ideaSend').onclick=async function(){var idea=$('idea').value.trim(),url=$('workerUrl').value.trim().replace(/\/$/,'');if(!idea){$('ideaHint').textContent='先写下你的模组想法。';return}addChat(idea,'user');if(!url){$('ideaHint').textContent='AI 服务还没有连接。请先部署 Worker 并填写右侧服务地址和访问密码。';addChat('方块工坊 AI 尚未连接，暂时无法继续对话。','system');return}var btn=$('ideaSend');btn.disabled=true;$('ideaHint').textContent='方块工坊 AI 正在思考…';try{var response=await fetch(url+'/generate',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},apiHeaders()),body:JSON.stringify({prompt:idea,items:entries,history:Array.from(document.querySelectorAll('#chatFeed .chat-msg')).slice(-10).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}}),settings:{platform:platform,javaVersion:$('javaVersion').value,loader:$('loader').value,bedrockVersion:$('bedrockVersion').value,bedrockType:$('bedrockType').value,confirmed:false}})});var result=await response.json();if(!response.ok)throw new Error(result.error||'AI 请求失败');if(result.action==='ask'){addChat(result.reply||'我还需要确认一些制作信息。','system');$('ideaHint').textContent='请直接在输入框回答 AI 的问题。';$('idea').value='';saveHistory();return}if(result.action==='plan'||Array.isArray(result.items)){if(result.config){var cfg=result.config;if(['java','bedrock','cpp'].includes(cfg.platform))platform=cfg.platform;if(cfg.javaVersion)$('javaVersion').value=cfg.javaVersion;if(cfg.loader)$('loader').value=cfg.loader;if(cfg.bedrockVersion)$('bedrockVersion').value=cfg.bedrockVersion;if(cfg.bedrockType)$('bedrockType').value=cfg.bedrockType;if(cfg.leviVersion)$('leviVersion').value=cfg.leviVersion;if(cfg.cppTarget)$('cppTarget').value=cfg.cppTarget;syncOptions()}entries=(result.items||[]).map(function(item){return {name:item.name,id:item.id,type:item.type,stack:item.stack||64}});render();renderAiPlan(result.plan||{},entries);addChat((result.reply||result.summary||'制作计划已整理。')+'\n当前清单 '+entries.length+' 项。你可以继续提出修改。','system');$('ideaHint').textContent='AI 已整理制作计划。确认需求后可继续补充细节，再生成项目工程。';saveHistory();$('idea').value=''}else{addChat(result.reply||'我还需要更多信息。','system');$('ideaHint').textContent='请继续回答 AI 的问题。';$('idea').value='';saveHistory()}}catch(e){$('ideaHint').textContent='方块工坊 AI 暂不可用：'+e.message;addChat('方块工坊 AI 请求失败：'+e.message,'system');saveHistory()}finally{btn.disabled=false}};
 document.querySelectorAll('#platform button').forEach(function(b){b.onclick=function(){platform=b.dataset.p;document.querySelectorAll('#platform button').forEach(function(x){x.classList.toggle('active',x===b)});$('javaInfo').classList.toggle('hidden',platform!=='java');$('bedrockInfo').classList.toggle('hidden',platform!=='bedrock');$('javaOptions').classList.toggle('hidden',platform!=='java');$('bedrockOptions').classList.toggle('hidden',platform!=='bedrock');$('cppOptions').classList.toggle('hidden',platform!=='cpp');$('javaHelp').classList.toggle('hidden',platform!=='java');$('bedrockHelp').classList.toggle('hidden',platform!=='bedrock');$('cppHelp').classList.toggle('hidden',platform!=='cpp');syncOptions()}});['javaVersion','loader','bedrockVersion','bedrockType','leviVersion','cppTarget'].forEach(function(id){$(id).onchange=syncOptions});
