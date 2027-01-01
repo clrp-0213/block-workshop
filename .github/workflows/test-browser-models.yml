@@ -132,6 +132,7 @@ jobs:
               throw new Error('Chat model returned no usable text: ' + chatReplyText);
             }
             console.log('Chat AI browser inference: PASS (' + chatState + '), generated chars=' + chatGenerated.length);
+            console.log('Chat relevance hint: ' + (/方块工坊|模组|AI/i.test(chatGenerated) ? 'contains project terms' : 'no project terms detected'));
             console.log('Chat sample: ' + chatGenerated.slice(0, 100));
 
             await page.locator('#navMake').click();
@@ -179,6 +180,9 @@ jobs:
             }
             if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
             console.log('Builder AI browser inference: PASS (' + builderModelName + '), generated chars=' + builderGenerated.length);
+            let builderJsonValid = false;
+            try { JSON.parse(builderGenerated); builderJsonValid = true; } catch {}
+            console.log('Builder JSON quality: ' + (builderJsonValid ? 'PASS' : 'FAIL - output is not valid JSON'));
             console.log('Builder sample: ' + builderGenerated.slice(0, 180));
             console.log('Live Pages + ONNX Runtime Web + chat/builder UI: PASS');
           } finally {
