@@ -302,6 +302,20 @@ async function bwGetGlossaryHints(text){
 }
 window.bwGetMinecraftKnowledgeHints=bwGetGlossaryHints;
 async function callFangkuaiModel(prompt,history,role){
+  // Pure greetings should be handled as conversation, not sent through Minecraft knowledge retrieval.
+  if(role==='chat'){
+    var greetingText=String(prompt||'').trim().toLowerCase();
+    var greetingMatch=greetingText.match(/^(你好|您好|嗨|哈喽|hello|hi|hey|在吗|早上好|上午好|中午好|下午好|晚上好|晚安)(呀|啊|哦|喔|哇|！|!|。|\s)*$/i);
+    if(greetingMatch){
+      var greetingReply=/^(在吗)$/i.test(greetingMatch[1])?'我在呢！有什么想聊的？':
+        /^(早上好|上午好)$/i.test(greetingMatch[1])?'早上好！今天想聊些什么？':
+        /^(中午好)$/i.test(greetingMatch[1])?'中午好！今天过得怎么样？':
+        /^(下午好)$/i.test(greetingMatch[1])?'下午好！有什么新想法吗？':
+        /^(晚上好|晚安)$/i.test(greetingMatch[1])?'晚上好！想聊点什么？':
+        '你好！很高兴见到你。今天想聊些什么？';
+      return {reply:greetingReply,model:'fangkuai-chat',is_neural_generation:false,notice:''};
+    }
+  }
   var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
   var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\n'}).join('');
   var glossaryHints=await bwGetGlossaryHints(prompt);
