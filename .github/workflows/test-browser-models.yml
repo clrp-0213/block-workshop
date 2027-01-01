@@ -56,6 +56,6 @@ jobs:
                            "./public-models/builder-vocab.json", "./public-models/builder.onnx"):
               assert required in html, f"Missing browser asset path: {required}"
           assert "callFangkuaiModel(prompt,history,'chat')" in html
-          assert "callFangkuaiModel(description" in html
+          assert "JSON.stringify({description:description" in html and "'builder')" in html
           print("Website asset paths and separate chat/builder call sites: OK")
           PY
