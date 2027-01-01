@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   launch-v03:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event.workflow_run.id == 53070222508 && github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Start v0.3 long-context training
