@@ -229,7 +229,7 @@ async function bwGetGlossaryHints(text){
     if(db){
       var bedrock=/基岩|bedrock|mcaddon|mcpack|行为包|资源包|\bBP\b|\bRP\b|script api/i.test(source);
       var java=/java版|java edition|fabric|forge|neoforge|\bjar\b|mixin/i.test(source);
-      function platformOK(item){return !item.p||(!bedrock&&!java)||(bedrock?item.p==='bedrock':item.p==='java');}
+      function platformOK(item){return !item.p||(!bedrock&&!java)||(bedrock&&java)||(bedrock?item.p==='bedrock':item.p==='java');}
       function findMatch(list){
         return (list||[]).filter(function(x){
           if(!platformOK(x))return false;
