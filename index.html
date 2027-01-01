@@ -275,43 +275,6 @@ function bwOfflineReply(raw){
  saveHistory();
  return '已整理好！\n平台：'+plat+'\n内容：'+found.map(function(x){return (x.type==='block'?'方块':'物品')+'「'+x.name+'」'}).join('、')+'。\n\n现在可以点击“根据对话生成基础模组文件”。这会生成基础模板文件；特殊能力和贴图还需要进一步制作。';
 }
-$('ideaSend').onclick=async function(){
- var idea=$('idea').value.trim();if(!idea)return;
- addChat(idea,'user');$('idea').value='';
- var btn=$('ideaSend');btn.disabled=true;$('ideaHint').textContent='聊天 AI 正在思考…';
- try{
-  var history=Array.from(document.querySelectorAll('#chatFeed .chat-msg')).slice(-11,-1).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}});
-  var result=await callFangkuaiModel(idea,history,'chat');
-  addChat(result.reply+'\n\n'+(result.notice||''),'system');
-  $('ideaHint').textContent='聊天 AI 已回复。确认需求后，点击“根据对话生成基础模组文件”，交给独立的模组制作 AI。';
- }catch(e){addChat('聊天 AI 暂时无法连接：'+e.message,'system');$('ideaHint').textContent=e.message}
- finally{btn.disabled=false;saveHistory()}
-};
-$('aiTestSend').onclick=function(){
- var prompt=$('aiTestInput').value.trim();if(!prompt)return;addTestMessage(prompt,'user');$('aiTestInput').value='';
- addTestMessage(bwOfflineReply(prompt),'system');$('aiModelState').textContent='本地规则引擎';$('aiTestHint').textContent='由方块工坊本地规则与模板引擎处理，不调用外部模型。';
-};
-$('generateMod').onclick=function(){
- try{
-  if(!entries.length){var all=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(x){return x.textContent}).join('；');entries=bwMakePlan((bwPendingIdea+' '+all).trim())||[]}
-  if(!entries.length)throw new Error('先告诉我具体要制作什么，例如“做一把火焰剑”。');
-  render();$('export').click();
- }catch(e){$('builderHint').textContent=e.message}
-};
-$('compileMod').onclick=function(){
- if(platform!=='java'){$('builderHint').textContent='基岩版请使用“根据对话生成基础模组文件”导出 .mcaddon。';return}
- if(!entries.length){var all=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(x){return x.textContent}).join('；');entries=bwMakePlan((bwPendingIdea+' '+all).trim())||[]}
- if(!entries.length){$('builderHint').textContent='先在左侧描述要制作的物品或方块。';return}
- render();
- if($('workerUrl').value.trim()){
-  $('builderHint').textContent='正在提交 Java 1.21.1 + Fabric 云端编译，成功后会自动下载 .jar。';
-  $('cloudBuild').click();
- }else{
-  $('builderHint').textContent='尚未连接云端编译服务。我先为你生成完整 Fabric 工程 ZIP（包含 GitHub Actions 编译工作流）；这不是 .jar。云端编译地址配置好后，再点此按钮即可自动编译下载。';
-  $('export').click();
- }
-};
-
 document.querySelectorAll('#platform button').forEach(function(b){b.onclick=function(){platform=b.dataset.p;document.querySelectorAll('#platform button').forEach(function(x){x.classList.toggle('active',x===b)});$('javaInfo').classList.toggle('hidden',platform!=='java');$('bedrockInfo').classList.toggle('hidden',platform!=='bedrock');$('javaOptions').classList.toggle('hidden',platform!=='java');$('bedrockOptions').classList.toggle('hidden',platform!=='bedrock');$('cppOptions').classList.toggle('hidden',platform!=='cpp');$('javaHelp').classList.toggle('hidden',platform!=='java');$('bedrockHelp').classList.toggle('hidden',platform!=='bedrock');$('cppHelp').classList.toggle('hidden',platform!=='cpp');syncOptions()}});['javaVersion','loader','bedrockVersion','bedrockType','leviVersion','cppTarget'].forEach(function(id){$(id).onchange=syncOptions});
 document.querySelectorAll('#kind button').forEach(function(b){b.onclick=function(){kind=b.dataset.k;document.querySelectorAll('#kind button').forEach(function(x){x.classList.toggle('active',x===b)});$('stackbox').classList.toggle('hidden',kind!=='item')}});
 $('add').onclick=function(){var n=$('cname').value.trim(),id=$('cid').value.trim();if(!n||!/^[a-z][a-z0-9_]*$/.test(id)){$('status').textContent='请填写名称；ID 只能包含小写英文、数字和下划线。';return}if(entries.some(function(e){return e.id===id})){$('status').textContent='ID 已存在。';return}entries.push({name:n,id:id,type:kind,stack:+$('stack').value});$('cname').value='';$('cid').value='';render();$('status').textContent='添加成功。'};
