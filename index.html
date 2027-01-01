@@ -118,63 +118,26 @@ $('name').addEventListener('input',function(){$('sideProject').textContent=this.
 function addChat(text,type){var feed=$('chatFeed');var empty=feed.querySelector('.chat-empty');if(empty)empty.remove();var msg=document.createElement('div');msg.className='chat-msg '+type;msg.textContent=text;feed.appendChild(msg);feed.scrollTop=feed.scrollHeight}
 function renderAiPlan(plan,items){var body=$('planBody');body.innerHTML='';var features=Array.isArray(plan.features)?plan.features:[];var steps=Array.isArray(plan.steps)?plan.steps:[];var count=features.length+items.length;$('planCount').textContent=count+' 项';$('planState').textContent='已整理 · 可继续对话修改';if(!count&&!steps.length){body.innerHTML='<div class="plan-empty">AI 尚未列出具体功能。继续告诉它你想要的效果。</div>';return}features.forEach(function(f){var row=document.createElement('div');row.className='plan-feature';var dot=document.createElement('span');dot.className='plan-dot';dot.textContent='✦';var t=document.createElement('span');t.textContent=String(f);row.append(dot,t);body.append(row)});items.forEach(function(it){var row=document.createElement('div');row.className='plan-feature';var dot=document.createElement('span');dot.className='plan-dot';dot.textContent=it.type==='block'?'▦':'◆';var t=document.createElement('span');t.textContent=(it.type==='block'?'方块：':'物品：')+it.name+' · '+it.id;row.append(dot,t);body.append(row)});if(steps.length){var meta=document.createElement('div');meta.className='plan-meta';meta.textContent='制作步骤：'+steps.map(function(x,i){return (i+1)+'. '+x}).join('  →  ');body.append(meta)}if(plan.note){var note=document.createElement('div');note.className='plan-meta';note.textContent=String(plan.note);body.append(note)}}
 function saveHistory(){var name=$('name').value.trim()||'未命名项目';var record={name:name,id:$('id').value,author:$('author').value,version:$('version').value,platform:platform,javaVersion:$('javaVersion').value,loader:$('loader').value,items:entries.slice(),chat:Array.from(document.querySelectorAll("#chatFeed .chat-msg")).slice(-60).map(function(el){return {text:el.textContent,type:el.classList.contains("user")?"user":"system"}}),savedAt:Date.now()};var list=[];try{list=JSON.parse(localStorage.getItem('bw_projects')||'[]')}catch(e){}list=list.filter(function(x){return x.id!==record.id});list.unshift(record);list=list.slice(0,20);try{localStorage.setItem('bw_projects',JSON.stringify(list))}catch(e){}renderHistory(list)}
-function renderHistory(list){var h=$('projectHistory');h.innerHTML='';list.forEach(function(p){var el=document.createElement('div');el.className='history-item';el.textContent=p.name;el.title='打开项目：'+p.name;el.addEventListener('click',function(){$('name').value=p.name;$('id').value=p.id;$('author').value=p.author;$('version').value=p.version;platform=p.platform||'java';entries=Array.isArray(p.items)?p.items.slice():[];function extractBasicEntries(){
- var userText=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(el){return el.textContent}).join('；');
- if(!userText)throw new Error('先在对话里描述你想制作的物品或方块。');
- var patterns=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\s*(?:一把|一件|一块|一个)?\s*([\u4e00-\u9fa5A-Za-z0-9_]{1,18})/g;
- var matches=[],m;while((m=patterns.exec(userText))!==null&&matches.length<4){var n=m[1].replace(/[，。！？、；,.!?;].*$/,'').trim();if(n&&matches.indexOf(n)<0)matches.push(n)}
- if(!matches.length){
-  if(/剑|法杖|食物|药水|物品|工具|弓|盾|镐|斧|铲/.test(userText))matches=['自定义物品'];
-  else if(/方块|矿石|机器|箱子|工作台|矿/.test(userText))matches=['自定义方块'];
- }
- if(!matches.length)throw new Error('目前基础生成器先支持自定义物品和方块。请描述例如“做一个铜剑”或“添加一个发光矿石方块”。');
- entries=[];
- matches.forEach(function(name,i){
-  var isBlock=/方块|矿石|机器|箱子|工作台|石头|矿/.test(name)||(/方块|矿石|机器|箱子|工作台/.test(userText)&&matches.length===1);
-  var type=isBlock?'block':'item';
-  entries.push({name:name,id:(type==='block'?'custom_block_':'custom_item_')+(i+1),type:type,stack:64});
+function renderHistory(list){
+ var host=$('projectHistory');host.innerHTML='';
+ list.forEach(function(p){
+  var el=document.createElement('div');el.className='history-item';el.textContent=p.name;el.title='打开项目：'+p.name;
+  el.addEventListener('click',function(){
+   $('name').value=p.name||'我的项目';$('id').value=p.id||'my_mod';$('author').value=p.author||'Minecraft玩家';$('version').value=p.version||'1.0.0';
+   platform=p.platform||'java';entries=Array.isArray(p.items)?p.items.slice():[];
+   if(p.javaVersion)$('javaVersion').value=p.javaVersion;
+   if(p.loader)$('loader').value=p.loader;
+   document.querySelectorAll('#platform button').forEach(function(b){b.classList.toggle('active',b.dataset.p===platform)});
+   syncOptions();render();$('sideProject').textContent=p.name||'我的项目';
+   $('chatFeed').innerHTML='';
+   if(Array.isArray(p.chat))p.chat.forEach(function(m){addChat(m.text,m.type==='user'?'user':'system')});
+   if(!Array.isArray(p.chat)||!p.chat.length)addChat('已打开本地项目：'+(p.name||'我的项目'),'system');
+   $('planBody').innerHTML='<div class="plan-empty">重新向 AI 描述需求后，这里会显示该项目的制作计划。</div>';
+   $('planState').textContent='已打开历史项目';
+  });
+  host.appendChild(el);
  });
- render();saveHistory();
- return entries;
 }
-$('generateMod').onclick=async function(){
- var btn=$('generateMod');
- try{
-  if(!entries.length)extractBasicEntries();
-  btn.disabled=true;$('builderHint').textContent='正在把已确认的制作需求交给独立的模组制作 AI…';
-  var description=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(x){return x.textContent}).join('\n');
-  try{
-   var maker=await callFangkuaiModel('请将以下需求整理为可执行的模组工程任务 JSON。只输出 JSON，不要聊天。\n'+JSON.stringify({description:description,platform:platform,minecraft_version:platform==='bedrock'?$('bedrockVersion').value:$('javaVersion').value,loader:$('loader').value,features:entries}),[],'builder');
-   addChat('模组制作 AI 已收到任务。独立模型返回：\n'+maker.reply+'\n'+(maker.notice||''),'system');
-   $('builderHint').textContent='制作 AI 已处理任务；随后由当前工程生成器输出基础工程。模型生成的方案仍需构建和游戏内测试。';
-  }catch(modelError){
-   $('builderHint').textContent='独立模组制作 AI 尚未连接（'+modelError.message+'）。先使用基础工程模板；不会把聊天 AI 冒充成制作 AI。';
-  }
-  $('export').click();
- }catch(e){$('builderHint').textContent=e.message}
- finally{btn.disabled=false}
-};
-$('compileMod').onclick=async function(){
- try{
-  if(platform!=='java')throw new Error('当前 .jar 编译只适用于 Java 版；基岩版请使用“生成基础模组文件”导出 mcaddon/mcpack。');
-  if(!entries.length)extractBasicEntries();
-  if($('workerUrl').value.trim()){$('cloudBuild').click();return}
-  if(!window.JSZip)throw new Error('ZIP 组件加载失败，请刷新页面。');
-  var id=$('id').value.trim(),name=$('name').value.trim(),author=$('author').value.trim(),ver=$('version').value.trim();
-  if($('loader').value!=='fabric'||$('javaVersion').value!=='1.21.1')throw new Error('免费云端编译目前适配 Java 1.21.1 + Fabric。');
-  if(!/^[a-z][a-z0-9_]*$/.test(id)||!/^[0-9]+[.][0-9]+[.][0-9]+$/.test(ver))throw new Error('请检查项目 ID 和版本号。');
-  var z=new JSZip();javaPack(z,id,name,author,ver);
-  var blob=await z.generateAsync({type:'blob'}),file=id+'-fabric-build-project.zip';
-  dl(blob,file);
-  $('status').textContent='工程 ZIP 已下载。下一步点击“上传工程到 GitHub”，选择刚下载的 ZIP 并提交。提交后 GitHub 会自动编译。';
-  $('buildState').textContent='构建状态：工程 ZIP 已下载，等待上传到 GitHub。';
-  $('assetList').textContent=file+'（待上传编译）';
-  $('builderHint').textContent='已下载工程 ZIP。点击旁边“上传工程到 GitHub”，选择下载文件并提交；然后点击“查看编译结果”。';
- }catch(e){$('builderHint').textContent=e.message;$('status').textContent=e.message}
-};
-$('githubUploadBtn').onclick=function(){window.open('https://github.com/clrp-0213/block-workshop/upload/main/incoming','_blank','noopener')};
-$('githubActionsBtn').onclick=function(){window.open('https://github.com/clrp-0213/block-workshop/actions/workflows/compile-uploaded-mod.yml','_blank','noopener')};
-document.querySelectorAll('#platform button').forEach(function(b){b.classList.toggle('active',b.dataset.p===platform)});syncOptions();render();$('sideProject').textContent=p.name;addChat('已打开本地项目：'+p.name,'system');if(Array.isArray(p.chat)){ $('chatFeed').innerHTML='';p.chat.forEach(function(m){addChat(m.text,m.type==='user'?'user':'system')})} $('planBody').innerHTML='<div class="plan-empty">重新向 AI 描述需求后，这里会显示该项目的制作计划。</div>'; $('planState').textContent='已打开历史项目'});h.appendChild(el)})}
 try{var savedProjects=JSON.parse(localStorage.getItem('bw_projects')||'[]');renderHistory(savedProjects)}catch(e){}
 function addTestMessage(text,type){var feed=$('aiTestFeed');var empty=feed.querySelector('.chat-empty');if(empty)empty.remove();var msg=document.createElement('div');msg.className='chat-msg '+type;msg.textContent=text;feed.appendChild(msg);feed.scrollTop=feed.scrollHeight}
 function showWorkspace(which){var testing=which==='test';$('aiTestPanel').classList.toggle('hidden',!testing);document.querySelector('.center-panel:not(#aiTestPanel)').classList.toggle('hidden',testing);$('navChatTest').classList.toggle('current',testing);$('navMake').classList.toggle('current',!testing)}
@@ -199,14 +162,14 @@ async function callFangkuaiModel(prompt,history,role){
   var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
   var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\n'}).join('');
   var prefix=(transcript+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
-  var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):-1}).filter(function(id){return id>=0}).slice(-(block-1));
+  var unk=Number.isInteger(meta.unk_id)?meta.unk_id:pad+1;var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):unk}).slice(-(block-1));
   if(!ids.length)ids=[0];
   var generated=[],maxTokens=role==='builder'?100:80;
   for(var step=0;step<maxTokens;step++){
     var input=new Int32Array(block);input.fill(pad);for(var i=0;i<ids.length&&i<block;i++)input[i]=ids[i];
     var output=await state.session.run({input_ids:new ort.Tensor('int32',input,[1,block])});
     var scores=output.logits.data,top=[];
-    for(var k=0;k<scores.length;k++){if(k===pad)continue;var value=scores[k];if(top.length<8){top.push({id:k,value:value});top.sort(function(a,b){return b.value-a.value})}else if(value>top[top.length-1].value){top[top.length-1]={id:k,value:value};top.sort(function(a,b){return b.value-a.value})}}
+    for(var k=0;k<scores.length;k++){if(k===pad||k===unk)continue;var value=scores[k];if(top.length<8){top.push({id:k,value:value});top.sort(function(a,b){return b.value-a.value})}else if(value>top[top.length-1].value){top[top.length-1]={id:k,value:value};top.sort(function(a,b){return b.value-a.value})}}
     var max=top[0].value,weights=top.map(function(x){return Math.exp((x.value-max)/0.85)}),sum=weights.reduce(function(a,b){return a+b},0),pick=Math.random()*sum,next=top[0].id;
     for(var q=0;q<top.length;q++){pick-=weights[q];if(pick<=0){next=top[q].id;break}}
     generated.push(next);ids.push(next);if(ids.length>block-1)ids.shift();
