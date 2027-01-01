@@ -16,9 +16,7 @@ on:
         options: ["100", "300", "500", "1000"]
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: train-fangkuai-models-${{ github.ref }}
@@ -109,9 +107,6 @@ jobs:
   publish-browser-models:
     needs: train
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -139,12 +134,12 @@ jobs:
           Inference runs in the visitor's browser; no prompt is sent to a model server.
           These randomly initialized tiny models are experimental and may produce poor output.
           EOF
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload website and independent models
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy website and models to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public-models
+          if git diff --cached --quiet; then
+            echo "Browser model files are unchanged."
+          else
+            git commit -m "Publish browser inference weights"
+            git push
+          fi
