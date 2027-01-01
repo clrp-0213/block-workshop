@@ -1,19 +1,37 @@
-# 方块工坊 Tiny：自有模型实验
+# 方块工坊自有模型：实验阶段
 
-方块工坊第一版自有神经网络已训练成功。它使用 PyTorch Transformer，权重从随机初始化开始，不下载 Qwen、Llama、Gemini 或其他预训练权重，也不调用第三方聊天模型 API。
+方块工坊有两个独立训练的实验模型：
 
-## 训练
+- **聊天 AI**：负责自然语言沟通、需求澄清和解释。
+- **模组制作 AI**：负责把已确认需求整理成结构化工程任务。
 
-GitHub Actions 工作流：Train Fangkuai Tiny (CPU)。运行结束后下载 Artifact fangkuai-tiny-v0.1，包含模型权重和训练报告。默认使用 GitHub 标准 CPU runner；免费额度受 GitHub 规则限制。
+两者分别训练、分别保存 checkpoint、分别导出 ONNX，不共享权重。模型从随机权重开始训练，不下载 Qwen、Llama、Gemini 等预训练权重，也不调用第三方聊天模型 API。
 
-## 云端推理部署
+## 训练方式
 
-按 DEPLOY.md 设置 Hugging Face Write Token、HF_MODEL_REPO 和 HF_SPACE_REPO 两个 Actions Variables。重新运行训练工作流后，它会自动发布方块工坊自己的模型权重和 Docker 推理服务。之后将 Space 地址设置为 Cloudflare Worker Secret FANGKUAI_MODEL_URL 并重新部署 Worker。
+训练使用 PyTorch Transformer 和 GitHub Actions 免费 CPU runner。模型是小型字符级实验模型，当前结构为两层 Transformer、96 维隐藏层。聊天和制作模型使用不同训练语料与上下文长度。
+
+训练脚本对 prompt/response 样例采用**回答区间监督**：玩家 prompt 保留为上下文，但不把复述 prompt 当成正确回答；纯知识文本仍进行普通语言模型训练。训练损失下降不代表模型已具备可靠理解或编程能力。
+
+- 基础聊天语料：317 条。
+- 基础制作语料：173 条。
+- v0.3 增量语料：新增聊天与制作任务样例，详见 `training/v0.3/README.md`。
+- `.github/workflows/test-training-pipeline.yml` 会在 CPU 上运行短训练冒烟测试，不会覆盖线上模型。
+- `.github/workflows/train-fangkuai-v03.yml` 用于完整训练和发布；只有检查新模型质量后才应把它用于正式替换。
+
+## 浏览器推理
+
+网站使用 ONNX Runtime Web 在玩家设备本地运行模型。聊天内容不会发送到模型服务器。模型文件通过 GitHub Pages 发布。
+
+## 模组生成边界
+
+模型输出只是任务建议，不会直接执行任意代码。实际工程由受控生成器和已实现的功能模块创建；每种功能都必须有对应生成代码、目标版本适配和验证。
+
+目前基础物品、方块生成与 Java Fabric 1.21.1 的二段跳功能模块属于不同生成路径。未实现的特殊能力不会因为模型输出了 JSON 就被视为已完成。Java 工程还需 Gradle 编译和游戏内测试；编译成功也不等于功能已经通过游戏测试。
 
 ## 重要限制
 
-- 当前模型只有两层 Transformer、96 维、字符级 tokenizer，训练语料 139 条；这是神经网络模型，但不是成熟通用聊天模型。
-- 它能从权重中采样生成文字，输出仍可能乱码、重复或错误；不能承诺稳定生成完整可用模组。
-- 网站会把聊天请求转发给这个自有推理服务，不会回退到第三方 AI。
-- Java、基岩版和 C++ 项目生成仍需各自独立模板、版本适配、编译和游戏内测试。
-- 训练语料记录开发知识和原创案例，不复制热门模组源码、贴图或专有资源。外部资料必须遵守许可证。
+- 这是从随机权重训练的小型实验模型，不是成熟通用聊天模型或可靠自动编程模型。
+- 字符级 tokenizer 对中文和长上下文的效率有限；输出仍可能不连贯、重复或错误。
+- 模型生成 JSON 格式正确，不代表技术内容正确。
+- 不能承诺稳定生成完整可用模组。必须核对版本、加载器、API、工程文件、编译日志和游戏行为。
