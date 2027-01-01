@@ -1,5 +1,9 @@
 name: Train Fangkuai AI v0.3 (long-context builder)
 on:
+  push:
+    branches: [main]
+    paths:
+      - "training/v0.3/launch.txt"
   workflow_dispatch:
     inputs:
       chat_steps:
@@ -16,7 +20,7 @@ on:
         options: ["500", "1000", "1500"]
 permissions:
   contents: write
-  actions: read
+  actions: write
 concurrency:
   group: fangkuai-v03-training
   cancel-in-progress: false
@@ -118,6 +122,8 @@ jobs:
           name: fangkuai-builder-v0.3
           path: /tmp/builder
       - name: Publish v0.3 browser models to Pages source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p public-models
           cp /tmp/chat/browser/model.onnx public-models/chat.onnx
@@ -132,3 +138,4 @@ jobs:
           git commit -m "Publish Fangkuai v0.3 browser models"
           git pull --rebase origin main
           git push
+          gh workflow run test-browser-models.yml --ref main
