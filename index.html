@@ -318,8 +318,12 @@ async function callFangkuaiModel(prompt,history,role){
   }
   var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
   var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\n'}).join('');
-  var glossaryHints=await bwGetGlossaryHints(prompt);
-  var prefix=(transcript+glossaryHints+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
+  // Keep the chat model conversational: only attach the Minecraft reference database
+  // when the current message explicitly concerns Minecraft or its modding ecosystem.
+  var chatKnowledgeIntent=/minecraft|我的世界|mc百科|mcmod|modrinth|curseforge|mcpedl|fabric|forge|neoforge|quilt|模组|插件|整合包|光影|shader|材质包|资源包|基岩版|java版|红石|附魔|生物群系|方块|物品|服务器|mcaddon|mcpack|\.jar\b/i.test(String(prompt||''));
+  var glossaryHints=(role==='builder'||chatKnowledgeIntent)?await bwGetGlossaryHints(prompt):'';
+  var conversationStyle=role==='chat'?'请自然地像朋友一样交流。先回应用户真正说的内容，简洁直接，不要把普通聊天写成科普文章，不要主动罗列百科知识或长篇背景；只有用户明确要求解释、教程或详细资料时才展开。\n':'';
+  var prefix=(transcript+glossaryHints+conversationStyle+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
   var unk=Number.isInteger(meta.unk_id)?meta.unk_id:null;var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):unk}).filter(function(id){return id!==null}).slice(-(block-1));
   if(!ids.length)ids=[0];
   var generated=[],maxTokens=role==='builder'?Math.min(180,Math.max(1,block-ids.length)):80;
