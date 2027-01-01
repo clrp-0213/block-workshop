@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: train-fangkuai-models-${{ github.ref }}
@@ -107,6 +109,9 @@ jobs:
   publish-browser-models:
     needs: train
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -134,8 +139,12 @@ jobs:
           Inference runs in the visitor's browser; no prompt is sent to a model server.
           These randomly initialized tiny models are experimental and may produce poor output.
           EOF
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public-models
-          git commit -m "Publish browser inference weights"
-          git push
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload website and independent models
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy website and models to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
