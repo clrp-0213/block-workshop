@@ -205,7 +205,7 @@ async function loadBrowserModel(role){
   if(state)state.textContent='方块工坊双模型已就绪：聊天 AI 与制作 AI 分别在本设备运行。';
   return bwBrowserModels[role];
 }
-var bwBilingualDictionary=null,bwMinecraftItemCatalog=null;
+var bwBilingualDictionary=null,bwMinecraftKnowledge=null;
 async function bwGetGlossaryHints(text){
   try{
     var source=String(text||'').toLowerCase(),parts=[];
@@ -217,35 +217,62 @@ async function bwGetGlossaryHints(text){
       var terms=bwBilingualDictionary.terms||{},matches=[];
       Object.keys(terms).forEach(function(word){
         var lower=word.toLowerCase(),cn=String(terms[word]||'').toLowerCase();
-        if((lower.length>1&&source.indexOf(lower)!==-1)||(cn.length>1&&source.indexOf(cn)!==-1))matches.push(word+'='+terms[word]);
+        if((lower.length>2&&source.indexOf(lower)!==-1)||(cn.length>1&&source.indexOf(cn)!==-1))matches.push(word+'='+terms[word]);
       });
       if(matches.length)parts.push('双语词汇：'+matches.slice(0,3).join('；'));
     }
-    if(!bwMinecraftItemCatalog){
-      var itemResponse=await fetch('./public-models/minecraft-java-1.21.1-items.json');
-      if(itemResponse.ok)bwMinecraftItemCatalog=await itemResponse.json();
+    if(!bwMinecraftKnowledge){
+      var knowledgeResponse=await fetch('./public-models/minecraft-knowledge.json');
+      if(knowledgeResponse.ok)bwMinecraftKnowledge=await knowledgeResponse.json();
     }
-    if(bwMinecraftItemCatalog&&Array.isArray(bwMinecraftItemCatalog.items)){
-      var matchedItems=bwMinecraftItemCatalog.items.filter(function(item){
-        var id=String(item.identifier||'').toLowerCase(),en=String(item.englishName||'').toLowerCase(),cn=String(item.chineseName||'').toLowerCase();
-        return (id.length>9&&source.indexOf(id)!==-1)||(en.length>2&&source.indexOf(en)!==-1)||(cn.length>1&&source.indexOf(cn)!==-1);
-      }).slice(0,2);
-      matchedItems.forEach(function(item){
-        var p=item.properties||{},details=[];
-        if(p.maxStackSize!=null)details.push('最大堆叠'+p.maxStackSize);
-        if(p.maxDurability)details.push('耐久'+p.maxDurability);
-        if(p.food)details.push('饥饿恢复'+p.food.nutrition+'，饱和度'+p.food.saturation);
-        if(p.block){
-          if(p.block.hardness!=null)details.push('硬度'+p.block.hardness);
-          if(p.block.resistance!=null)details.push('爆炸抗性'+p.block.resistance);
-          if(p.block.light>0)details.push('发光等级'+p.block.light);
-        }
-        if(p.repairMaterials&&p.repairMaterials.length)details.push('修复材料'+p.repairMaterials.slice(0,3).join(','));
-        var special=(item.features||[]).find(function(feature){return feature.length>15&&!/最大堆叠|耐久度|硬度|爆炸抗性|可用附魔|可用修复/.test(feature)});
-        parts.push('物品资料：'+item.chineseName+'（'+item.englishName+'，'+item.identifier+'）'+details.join('，')+(special?'；'+special.slice(0,80):''));
+    var db=bwMinecraftKnowledge;
+    if(db){
+      var bedrock=/基岩|bedrock|mcaddon|mcpack|行为包|资源包|\bBP\b|\bRP\b|script api/i.test(source);
+      var java=/java版|java edition|fabric|forge|neoforge|\bjar\b|mixin/i.test(source);
+      function platformOK(item){return !item.p||(!bedrock&&!java)||(bedrock?item.p==='bedrock':item.p==='java');}
+      function findMatch(list){
+        return (list||[]).filter(function(x){
+          if(!platformOK(x))return false;
+          var id=String(x.n||'').toLowerCase(),en=String(x.en||'').toLowerCase(),cn=String(x.zh||'').toLowerCase();
+          return (id.length>3&&source.indexOf(id)!==-1)||(en.length>3&&source.indexOf(en)!==-1)||(cn.length>1&&source.indexOf(cn)!==-1);
+        }).slice(0,2);
+      }
+      findMatch(db.items).forEach(function(x){
+        var facts=[];
+        if(x.stack!=null)facts.push('堆叠'+x.stack);
+        if(x.dur)facts.push('耐久'+x.dur);
+        if(x.food)facts.push('饥饿恢复'+x.food[0]+'、饱和度'+x.food[1]);
+        if(x.ench&&x.ench.length)facts.push('附魔类别'+x.ench.slice(0,3).join(','));
+        if(x.repair&&x.repair.length)facts.push('修复材料'+x.repair.slice(0,2).join(','));
+        parts.push((x.p==='bedrock'?'基岩版':'Java版')+'物品：'+(x.zh||x.en)+' / '+x.en+'，ID '+x.n+(facts.length?'；'+facts.join('，'):''));
       });
+      findMatch(db.blocks).forEach(function(x){
+        var facts=[];
+        if(x.hardness!=null)facts.push('硬度'+x.hardness);
+        if(x.resistance!=null)facts.push('爆炸抗性'+x.resistance);
+        if(x.light>0)facts.push('发光'+x.light);
+        if(x.material)facts.push('材质类别'+x.material);
+        parts.push((x.p==='bedrock'?'基岩版':'Java版')+'方块：'+(x.zh||x.en)+' / '+x.en+'；'+facts.join('，'));
+      });
+      findMatch(db.entities).forEach(function(x){
+        parts.push('基岩版实体：'+(x.zh||x.en)+' / '+x.en+'；类型 '+(x.category||x.type||'未分类')+(x.height?'；高度 '+x.height:''));
+      });
+      findMatch(db.enchantments).forEach(function(x){
+        parts.push('附魔：'+(x.zh||x.en)+' / '+x.en+'；最高等级 '+x.maxLevel+(x.curse?'；诅咒':'')+(x.treasureOnly?'；宝藏附魔':''));
+      });
+      if(/合成|配方|craft|recipe|工作台/.test(source)){
+        var recipes=(db.recipes||[]).filter(function(x){
+          var result=String(x.result||'').toLowerCase(),zhName=String(x.resultZh||'').toLowerCase();
+          return (result.length>3&&source.indexOf(result)!==-1)||(zhName.length>1&&source.indexOf(zhName)!==-1);
+        }).slice(0,2);
+        recipes.forEach(function(x){parts.push('Java版配方：'+(x.resultZh||x.result)+' ×'+x.count+'；材料 '+x.ingredients.join(' + '));});
+      }
+      var topics=(db.mechanics||[]).filter(function(x){
+        return (x.keys||[]).some(function(k){return k.length>1&&source.indexOf(k.toLowerCase())!==-1;});
+      }).slice(0,2);
+      topics.forEach(function(x){parts.push('Minecraft知识['+x.topic+']：'+x.text);});
     }
-    return parts.length?parts.join('。')+'。\\n':'';
+    return parts.length?'Minecraft参考资料：'+parts.join('。')+'。\\n':'';
   }catch(e){return ''}
 }
 async function callFangkuaiModel(prompt,history,role){
