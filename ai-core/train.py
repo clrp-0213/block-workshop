@@ -71,7 +71,7 @@ class TinyGPT(nn.Module):
         return self.output(self.norm(x))
 
 
-def make_batch(rows, batch_size, block_size, pad_id, rng):
+def make_batch(rows, batch_size, block_size, pad_id, rng, unk_id=None, unk_probability=0.0):
     xs, ys = [], []
     for _ in range(batch_size):
         tokens = rng.choice(rows)
@@ -82,6 +82,8 @@ def make_batch(rows, batch_size, block_size, pad_id, rng):
             tokens = tokens[:block_size + 1]
         x = tokens[:-1]
         y = tokens[1:]
+        if unk_id is not None and unk_probability > 0:
+            x = [unk_id if rng.random() < unk_probability else token for token in x]
         x = x + [pad_id] * (block_size - len(x))
         y = y + [pad_id] * (block_size - len(y))
         xs.append(x)
@@ -108,7 +110,7 @@ def evaluate(model, rows, args, pad_id, seed):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=500)
+    parser.add_argument("--steps", type=int, default=1000)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--block-size", type=int, default=256)
     parser.add_argument("--validation-batches", type=int, default=12)
@@ -150,7 +152,7 @@ def main():
     initial_val_loss = evaluate(model, val_rows, args, pad_id, args.seed + 2)
 
     for step in range(1, args.steps + 1):
-        x, y = make_batch(train_rows, args.batch_size, args.block_size, pad_id, rng)
+        x, y = make_batch(train_rows, args.batch_size, args.block_size, pad_id, rng, unk_id, 0.01)
         logits = model(x)
         loss = F.cross_entropy(
             logits.reshape(-1, vocab_size), y.reshape(-1), ignore_index=pad_id
