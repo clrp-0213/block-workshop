@@ -275,6 +275,27 @@ async function bwGetGlossaryHints(text){
         return (x.keys||[]).some(function(k){return k.length>1&&source.indexOf(k.toLowerCase())!==-1;});
       }).slice(0,2);
       topics.forEach(function(x){parts.push('Minecraft知识['+x.topic+']：'+x.text);});
+      var domainMatches=(db.domains||[]).filter(function(x){
+        return (x.keys||[]).some(function(k){return k.length>1&&source.indexOf(k.toLowerCase())!==-1;});
+      }).slice(0,2);
+      domainMatches.forEach(function(x){
+        parts.push('Minecraft扩展知识['+x.title+']：'+x.text);
+        if(x.checks&&x.checks.length)parts.push('检查清单：'+x.checks.slice(0,4).join('；'));
+      });
+      var downloadIntent=/下载|下载地址|下载链接|去哪找|哪里找|官网|网站|mc百科|mcmod|modrinth|curseforge|mcpedl|planet minecraft/.test(source);
+      if(downloadIntent){
+        var matchedSources=(db.downloadSources||[]).filter(function(x){
+          var name=String(x.name||'').toLowerCase(),purpose=String(x.purpose||'').toLowerCase();
+          return source.indexOf(name)!==-1||source.indexOf(purpose)!==-1||
+            (name==='mc百科'&&/模组|mod|百科|mcmod/.test(source))||
+            (name==='modrinth'&&/模组|mod|整合包|modpack|光影|shader|材质|资源包|plugin|插件/.test(source))||
+            (name==='curseforge'&&/模组|mod|整合包|modpack|光影|shader|材质|资源包|plugin|插件/.test(source))||
+            (name==='mcpedl'&&/基岩|bedrock|附加包|addon|mcaddon|mcpack/.test(source))||
+            (name==='planet minecraft'&&/地图|皮肤|材质|资源包/.test(source));
+        }).slice(0,4);
+        matchedSources.forEach(function(x){parts.push('资料/下载入口：'+x.name+' '+x.url+'（'+x.purpose+'；'+x.scope+'）');});
+        if(!matchedSources.length)parts.push('下载安全提示：优先作者主页、Modrinth/CurseForge等可信平台；核对版本、加载器、依赖与作者，避免不明EXE下载器和盗版重打包包。');
+      }
     }
     return parts.length?'Minecraft参考资料：'+parts.join('。')+'。\\n':'';
   }catch(e){return ''}
