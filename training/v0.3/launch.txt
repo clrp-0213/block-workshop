@@ -1,0 +1,1 @@
+Launch v0.3 training after the v0.2 browser validation passed. Chat: 2000 steps, block 256, batch 16. Builder: 1000 steps, block 512, batch 8. Merge base and curated v0.3 data; keep the two checkpoints independent.
