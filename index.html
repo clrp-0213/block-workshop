@@ -210,8 +210,8 @@ async function bwGetGlossaryHints(text){
   try{
     if(!bwBilingualDictionary){var response=await fetch('./public-models/bilingual-dictionary.json');if(!response.ok)return '';bwBilingualDictionary=await response.json();}
     var terms=bwBilingualDictionary.terms||{},source=String(text||'').toLowerCase(),matches=[];
-    Object.keys(terms).forEach(function(word){if(source.indexOf(word.toLowerCase())!==-1)matches.push(word+'='+terms[word])});
-    var selected=matches.slice(0,6);
+    Object.keys(terms).forEach(function(word){var cn=String(terms[word]||'').toLowerCase();if(source.indexOf(word.toLowerCase())!==-1|| (cn&&source.indexOf(cn)!==-1))matches.push(word+'='+terms[word])});
+    var selected=matches.slice(0,12);
     return selected.length?'双语词汇提示：'+selected.join('；')+'。\n':'';
   }catch(e){return ''}
 }
