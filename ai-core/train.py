@@ -110,12 +110,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--steps", type=int, default=500)
     parser.add_argument("--batch-size", type=int, default=16)
-    parser.add_argument("--block-size", type=int, default=128)
+    parser.add_argument("--block-size", type=int, default=256)
     parser.add_argument("--validation-batches", type=int, default=12)
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--output", type=Path, default=OUT)
     parser.add_argument("--model-name", default="fangkuai-tiny-v0.1")
+    parser.add_argument("--width", type=int, default=96)
+    parser.add_argument("--heads", type=int, default=4)
+    parser.add_argument("--layers", type=int, default=2)
+    parser.add_argument("--learning-rate", type=float, default=3e-4)
     args = parser.parse_args()
     if args.steps < 1 or args.batch_size < 1 or args.block_size < 8:
         raise SystemExit("steps、batch-size 必须为正数，block-size 至少为 8。")
@@ -133,12 +137,14 @@ def main():
     chars = sorted(set("".join(texts)))
     stoi = {ch: i for i, ch in enumerate(chars)}
     pad_id = len(chars)
+    unk_id = pad_id + 1
     train_rows = [[stoi[ch] for ch in text] for text in train_texts]
     val_rows = [[stoi[ch] for ch in text] for text in val_texts]
-    vocab_size = len(chars) + 1
+    vocab_size = len(chars) + 2
 
-    model = TinyGPT(vocab_size, block_size=args.block_size, pad_id=pad_id).to(DEVICE)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
+    model = TinyGPT(vocab_size, block_size=args.block_size, width=args.width,
+                    heads=args.heads, layers=args.layers, pad_id=pad_id).to(DEVICE)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=0.01)
     rng = random.Random(args.seed + 1)
     model.train()
     initial_val_loss = evaluate(model, val_rows, args, pad_id, args.seed + 2)
@@ -167,6 +173,10 @@ def main():
         "examples_validation": len(val_texts),
         "vocab_size": vocab_size,
         "block_size": args.block_size,
+        "width": args.width,
+        "heads": args.heads,
+        "layers": args.layers,
+        "unk_id": unk_id,
         "initial_validation_loss": initial_val_loss,
         "final_validation_loss": final_val_loss,
     }
@@ -175,10 +185,11 @@ def main():
         "vocab": chars,
         "config": {
             "vocab_size": vocab_size, "block_size": args.block_size,
-            "width": 96, "heads": 4, "layers": 2, "pad_id": pad_id
+            "width": args.width, "heads": args.heads, "layers": args.layers,
+            "pad_id": pad_id, "unk_id": unk_id
         },
         "training": training,
-        "notice": "Randomly initialized model; not pretrained. Character-level prototype only."
+        "notice": "Randomly initialized model; not pretrained. Character-level experimental model; unknown input characters map to UNK."
     }
     torch.save(checkpoint, args.output / (args.model_name + ".pt"))
     (args.output / "training-report.json").write_text(
