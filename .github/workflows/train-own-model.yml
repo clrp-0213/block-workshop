@@ -97,7 +97,7 @@ jobs:
           space_repo = os.environ["SPACE_REPO"]
           model_file = os.environ["MODEL_FILE"]
           model_id = os.environ["MODEL_ID"]
-          role = os.environ["MODEL_ID"].replace("fangkuai-", "").replace("-v0.1", "")
+          role = model_id.replace("fangkuai-", "").rsplit("-v", 1)[0]
           local_file = f"ai-core/output/{role}/{model_file}"
           api.create_repo(model_repo, repo_type="model", exist_ok=True, private=True)
           api.upload_file(path_or_fileobj=local_file, path_in_repo=model_file, repo_id=model_repo, repo_type="model")
@@ -122,6 +122,8 @@ jobs:
           name: fangkuai-builder-browser
           path: public-models/builder
       - name: Publish static model files for GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p public-models
           cp public-models/chat/model.onnx public-models/chat.onnx
