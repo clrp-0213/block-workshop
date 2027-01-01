@@ -59,3 +59,54 @@ jobs:
           assert "JSON.stringify({description:description" in html and "'builder')" in html
           print("Website model asset loading and separate chat/builder call sites: OK")
           PY
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium test runner
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test live website and both browser models
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+
+          const url = 'https://clrp-0213.github.io/block-workshop/';
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage();
+          const errors = [];
+          page.on('pageerror', error => errors.push(error.message));
+
+          try {
+            let response;
+            for (let attempt = 0; attempt < 18; attempt++) {
+              try {
+                response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+                if (response && response.ok()) break;
+              } catch (error) {
+                if (attempt === 17) throw error;
+              }
+              await new Promise(resolve => setTimeout(resolve, 10000));
+            }
+            if (!response || !response.ok()) throw new Error('GitHub Pages did not return HTTP 200');
+            await page.waitForFunction(
+              () => typeof window.ort !== 'undefined' && typeof window.callFangkuaiModel === 'function',
+              { timeout: 120000 }
+            );
+
+            for (const role of ['chat', 'builder']) {
+              const result = await page.evaluate(async role => {
+                return await window.callFangkuaiModel('你好，请简单介绍你自己。', [], role);
+              }, role);
+              if (!result || !result.is_neural_generation || !result.model || !result.reply) {
+                throw new Error(role + ' model returned an invalid result: ' + JSON.stringify(result));
+              }
+              console.log(role + ' browser WASM inference OK: ' + result.model + ', chars=' + result.reply.length);
+            }
+            if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
+            console.log('Live Pages + ONNX Runtime Web + chat/builder inference: PASS');
+          } finally {
+            await browser.close();
+          }
+          JS
