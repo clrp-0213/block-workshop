@@ -174,7 +174,7 @@ def main():
         x, y = make_batch(train_rows, args.batch_size, args.block_size, pad_id, rng, unk_id, 0.01)
         logits = model(x)
         loss = F.cross_entropy(
-            logits.reshape(-1, vocab_size), y.reshape(-1), ignore_index=pad_id
+            logits.reshape(-1, vocab_size), y.reshape(-1), ignore_index=-100
         )
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
