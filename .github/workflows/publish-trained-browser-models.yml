@@ -1,0 +1,64 @@
+name: Publish trained browser models
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-trained-browser-models.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download trained chat model
+        uses: actions/download-artifact@v4
+        with:
+          name: fangkuai-chat-browser
+          run-id: 53068425858
+          repository: clrp-0213/block-workshop
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: public-models/chat
+
+      - name: Download trained builder model
+        uses: actions/download-artifact@v4
+        with:
+          name: fangkuai-builder-browser
+          run-id: 53068425858
+          repository: clrp-0213/block-workshop
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: public-models/builder
+
+      - name: Publish models without overwriting concurrent commits
+        run: |
+          set -euo pipefail
+          mkdir -p public-models
+          cp public-models/chat/model.onnx public-models/chat.onnx
+          cp public-models/chat/vocab.json public-models/chat-vocab.json
+          cp public-models/builder/model.onnx public-models/builder.onnx
+          cp public-models/builder/vocab.json public-models/builder-vocab.json
+          rm -rf public-models/chat public-models/builder
+          cat > public-models/README.txt <<'EOF'
+          Fangkuai Workshop independent experimental models.
+          chat.onnx and builder.onnx are separate model weights.
+          Inference runs in the visitor's browser; no prompt is sent to a model server.
+          These randomly initialized tiny models are experimental and may produce poor output.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public-models
+          if git diff --cached --quiet; then
+            echo "Browser model files are unchanged."
+            exit 0
+          fi
+          git commit -m "Publish trained browser inference weights"
+          git pull --rebase origin main
+          git push
