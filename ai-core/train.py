@@ -5,6 +5,7 @@ This is an educational CPU prototype. It does not download pretrained weights
 or call a model API. Examples are split before training so validation is held out.
 """
 import argparse
+import copy
 import json
 import random
 from pathlib import Path
@@ -75,11 +76,9 @@ def make_batch(rows, batch_size, block_size, pad_id, rng, unk_id=None, unk_proba
     xs, ys = [], []
     for _ in range(batch_size):
         tokens = rng.choice(rows)
-        if len(tokens) > block_size + 1:
-            start = rng.randrange(0, len(tokens) - block_size)
-            tokens = tokens[start:start + block_size + 1]
-        else:
-            tokens = tokens[:block_size + 1]
+        # Keep the instruction prefix attached to its answer. Random windows
+        # turn examples into context-free fragments and weaken conditioning.
+        tokens = tokens[:block_size + 1]
         x = tokens[:-1]
         y = tokens[1:]
         if unk_id is not None and unk_probability > 0:
@@ -110,20 +109,21 @@ def evaluate(model, rows, args, pad_id, seed):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=1000)
+    parser.add_argument("--steps", type=int, default=2000)
+    parser.add_argument("--eval-every", type=int, default=500)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--block-size", type=int, default=256)
     parser.add_argument("--validation-batches", type=int, default=12)
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--output", type=Path, default=OUT)
-    parser.add_argument("--model-name", default="fangkuai-tiny-v0.1")
+    parser.add_argument("--model-name", default="fangkuai-tiny-v0.2")
     parser.add_argument("--width", type=int, default=96)
     parser.add_argument("--heads", type=int, default=4)
     parser.add_argument("--layers", type=int, default=2)
     parser.add_argument("--learning-rate", type=float, default=3e-4)
     args = parser.parse_args()
-    if args.steps < 1 or args.batch_size < 1 or args.block_size < 8:
+    if args.steps < 1 or args.batch_size < 1 or args.block_size < 8 or args.eval_every < 1:
         raise SystemExit("steps、batch-size 必须为正数，block-size 至少为 8。")
 
     random.seed(args.seed)
@@ -150,6 +150,9 @@ def main():
     rng = random.Random(args.seed + 1)
     model.train()
     initial_val_loss = evaluate(model, val_rows, args, pad_id, args.seed + 2)
+    best_val_loss = initial_val_loss
+    best_step = 0
+    best_state = copy.deepcopy(model.state_dict())
 
     for step in range(1, args.steps + 1):
         x, y = make_batch(train_rows, args.batch_size, args.block_size, pad_id, rng, unk_id, 0.01)
@@ -163,8 +166,16 @@ def main():
         optimizer.step()
         if step == 1 or step % 50 == 0 or step == args.steps:
             print(f"step {step:5d}/{args.steps} | train loss {loss.item():.4f}")
+        if step % args.eval_every == 0 or step == args.steps:
+            current_val_loss = evaluate(model, val_rows, args, pad_id, args.seed + 100 + step)
+            print(f"step {step:5d}/{args.steps} | validation loss {current_val_loss:.4f}")
+            if current_val_loss < best_val_loss:
+                best_val_loss = current_val_loss
+                best_step = step
+                best_state = copy.deepcopy(model.state_dict())
 
-    final_val_loss = evaluate(model, val_rows, args, pad_id, args.seed + 3)
+    model.load_state_dict(best_state)
+    final_val_loss = best_val_loss
     args.output.mkdir(parents=True, exist_ok=True)
     training = {
         "steps": args.steps,
@@ -181,6 +192,7 @@ def main():
         "unk_id": unk_id,
         "initial_validation_loss": initial_val_loss,
         "final_validation_loss": final_val_loss,
+        "best_step": best_step,
     }
     checkpoint = {
         "model_state": model.state_dict(),
