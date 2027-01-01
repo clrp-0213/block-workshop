@@ -219,7 +219,7 @@ async function bwGetGlossaryHints(text){
         var lower=word.toLowerCase(),cn=String(terms[word]||'').toLowerCase();
         if((lower.length>1&&source.indexOf(lower)!==-1)||(cn.length>1&&source.indexOf(cn)!==-1))matches.push(word+'='+terms[word]);
       });
-      if(matches.length)parts.push('双语词汇：'+matches.slice(0,5).join('；'));
+      if(matches.length)parts.push('双语词汇：'+matches.slice(0,3).join('；'));
     }
     if(!bwMinecraftItemCatalog){
       var itemResponse=await fetch('./public-models/minecraft-java-1.21.1-items.json');
@@ -229,7 +229,7 @@ async function bwGetGlossaryHints(text){
       var matchedItems=bwMinecraftItemCatalog.items.filter(function(item){
         var id=String(item.identifier||'').toLowerCase(),en=String(item.englishName||'').toLowerCase(),cn=String(item.chineseName||'').toLowerCase();
         return (id.length>9&&source.indexOf(id)!==-1)||(en.length>2&&source.indexOf(en)!==-1)||(cn.length>1&&source.indexOf(cn)!==-1);
-      }).slice(0,3);
+      }).slice(0,2);
       matchedItems.forEach(function(item){
         var p=item.properties||{},details=[];
         if(p.maxStackSize!=null)details.push('最大堆叠'+p.maxStackSize);
@@ -242,7 +242,7 @@ async function bwGetGlossaryHints(text){
         }
         if(p.repairMaterials&&p.repairMaterials.length)details.push('修复材料'+p.repairMaterials.slice(0,3).join(','));
         var special=(item.features||[]).find(function(feature){return feature.length>15&&!/最大堆叠|耐久度|硬度|爆炸抗性|可用附魔|可用修复/.test(feature)});
-        parts.push('物品资料：'+item.chineseName+'（'+item.englishName+'，'+item.identifier+'）'+details.join('，')+(special?'；'+special:''));
+        parts.push('物品资料：'+item.chineseName+'（'+item.englishName+'，'+item.identifier+'）'+details.join('，')+(special?'；'+special.slice(0,80):''));
       });
     }
     return parts.length?parts.join('。')+'。\\n':'';
