@@ -72,6 +72,7 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
+          import { writeFileSync } from 'node:fs';
 
           const url = 'https://clrp-0213.github.io/block-workshop/';
           const browser = await chromium.launch({ headless: true });
@@ -202,8 +203,24 @@ jobs:
               throw new Error('Double-jump source generation failed: ' + JSON.stringify(doubleJumpCheck));
             }
             console.log('Feature planner + Fabric double-jump source generation: PASS | ' + JSON.stringify(doubleJumpCheck));
+            writeFileSync('/tmp/fangkuai-doublejump-test.zip', Buffer.from(doubleJumpCheck.zipBase64, 'base64'));
             console.log('Live Pages + ONNX Runtime Web + chat/builder UI: PASS');
           } finally {
             await browser.close();
           }
           JS
+      - name: Set up Java 21 for generated mod compilation
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Compile generated double-jump Fabric project
+        run: |
+          mkdir -p /tmp/fangkuai-doublejump
+          unzip -q /tmp/fangkuai-doublejump-test.zip -d /tmp/fangkuai-doublejump
+          cd /tmp/fangkuai-doublejump/doublejump_test
+          gradle build --no-daemon
