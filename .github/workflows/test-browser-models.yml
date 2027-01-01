@@ -83,6 +83,7 @@ jobs:
             if (!response || !response.ok()) throw new Error('GitHub Pages HTTP status: ' + response?.status());
             await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
 
+            await page.locator('#navChatTest').click();
             await page.locator('#aiTestInput').fill('你好，请简单介绍你自己。');
             await page.locator('#aiTestSend').click();
             await page.waitForFunction(
@@ -97,6 +98,7 @@ jobs:
             }
             console.log('Chat AI browser inference: PASS (' + chatState + ')');
 
+            await page.locator('#navMake').click();
             await page.locator('#idea').fill('做一个测试苹果物品');
             await page.locator('#ideaSend').click();
             await page.waitForFunction(
