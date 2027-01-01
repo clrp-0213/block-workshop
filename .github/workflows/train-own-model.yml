@@ -11,12 +11,13 @@ on:
       steps:
         description: "训练步数（CPU 实验模型）"
         required: true
-        default: "1000"
+        default: "2000"
         type: choice
-        options: ["500", "1000", "1500", "2000"]
+        options: ["1000", "1500", "2000", "3000"]
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: train-fangkuai-models-${{ github.ref }}
@@ -25,17 +26,17 @@ concurrency:
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - role: chat
             data: ai-core/data/train.jsonl
-            model: fangkuai-chat-v0.1
+            model: fangkuai-chat-v0.2
           - role: builder
             data: ai-core/data/builder.jsonl
-            model: fangkuai-builder-v0.1
+            model: fangkuai-builder-v0.2
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,7 +51,7 @@ jobs:
           pip install huggingface_hub onnx==1.17.0
       - name: Train dedicated ${{ matrix.role }} model from random initialization
         env:
-          TRAIN_STEPS: ${{ inputs.steps || '1000' }}
+          TRAIN_STEPS: ${{ inputs.steps || '2000' }}
         run: |
           python ai-core/train.py --steps "$TRAIN_STEPS" --data "${{ matrix.data }}" --output "ai-core/output/${{ matrix.role }}" --model-name "${{ matrix.model }}"
       - name: Export independent browser model
@@ -141,5 +142,7 @@ jobs:
             echo "Browser model files are unchanged."
           else
             git commit -m "Publish browser inference weights"
+            git pull --rebase origin main
             git push
           fi
+          gh workflow run test-browser-models.yml --ref main
