@@ -50,6 +50,7 @@ def main():
     metadata = {
         "vocab": vocab,
         "pad_id": pad_id,
+        "unk_id": cfg.get("unk_id", pad_id + 1),
         "block_size": cfg["block_size"],
         "model_name": args.checkpoint.stem,
         "training_notice": ckpt.get("notice", "Experimental randomly initialized model."),
