@@ -76,24 +76,29 @@ jobs:
           const browser = await chromium.launch({ headless: true });
           const page = await browser.newPage();
           const errors = [];
-          page.on('pageerror', error => errors.push(error.message));
+          page.on('pageerror', error => errors.push('pageerror: ' + error.message));
+          page.on('console', msg => { if (msg.type() === 'error') errors.push('console: ' + msg.text()); });
+          page.on('requestfailed', request => errors.push('requestfailed: ' + request.url() + ' ' + request.failure()?.errorText));
 
           try {
-            let response;
-            for (let attempt = 0; attempt < 18; attempt++) {
-              try {
-                response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
-                if (response && response.ok()) break;
-              } catch (error) {
-                if (attempt === 17) throw error;
-              }
-              await new Promise(resolve => setTimeout(resolve, 10000));
+            const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+            if (!response || !response.ok()) throw new Error('GitHub Pages HTTP status: ' + response?.status());
+            try {
+              await page.waitForFunction(
+                () => typeof window.ort !== 'undefined' && typeof window.callFangkuaiModel === 'function',
+                null,
+                { timeout: 120000 }
+              );
+            } catch (error) {
+              const state = await page.evaluate(() => ({
+                title: document.title,
+                ort: typeof window.ort,
+                callFangkuaiModel: typeof window.callFangkuaiModel,
+                scripts: Array.from(document.scripts).map(s => s.src || 'inline'),
+                body: document.body.innerText.slice(0, 500)
+              }));
+              throw new Error('Browser app did not initialize: ' + JSON.stringify(state) + '; ' + errors.join(' | '));
             }
-            if (!response || !response.ok()) throw new Error('GitHub Pages did not return HTTP 200');
-            await page.waitForFunction(
-              () => typeof window.ort !== 'undefined' && typeof window.callFangkuaiModel === 'function',
-              { timeout: 120000 }
-            );
 
             for (const role of ['chat', 'builder']) {
               const result = await page.evaluate(async role => {
@@ -104,7 +109,7 @@ jobs:
               }
               console.log(role + ' browser WASM inference OK: ' + result.model + ', chars=' + result.reply.length);
             }
-            if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
+            if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
             console.log('Live Pages + ONNX Runtime Web + chat/builder inference: PASS');
           } finally {
             await browser.close();
