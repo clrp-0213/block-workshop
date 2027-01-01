@@ -23,7 +23,7 @@ permissions:
   actions: write
 concurrency:
   group: fangkuai-v03-training
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   train:
     runs-on: ubuntu-latest
@@ -38,14 +38,14 @@ jobs:
             model: fangkuai-chat-v0.3
             block_size: 256
             batch_size: 16
-            steps: ${ inputs.chat_steps || '2000' }}
+            steps: ${{ inputs.chat_steps || '2000' }}
           - role: builder
             base_data: ai-core/data/builder.jsonl
             extra_data: training/v0.3/builder.jsonl
             model: fangkuai-builder-v0.3
             block_size: 512
             batch_size: 8
-            steps: ${ inputs.builder_steps || '1000' }}
+            steps: ${{ inputs.builder_steps || '1000' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,9 +62,9 @@ jobs:
           pip install onnx==1.17.0
       - name: Merge base and v0.3 curated data
         env:
-          ROLE: ${ matrix.role }}
-          BASE_DATA: ${ matrix.base_data }}
-          EXTRA_DATA: ${ matrix.extra_data }}
+          ROLE: ${{ matrix.role }}
+          BASE_DATA: ${{ matrix.base_data }}
+          EXTRA_DATA: ${{ matrix.extra_data }}
         run: |
           python - <<'PY'
           import json, os
@@ -87,19 +87,19 @@ jobs:
           PY
       - name: Train independent model
         run: |
-          python ai-core/train.py --steps "${ matrix.steps }}" --batch-size "${ matrix.batch_size }}" --block-size "${ matrix.block_size }}" --data "/tmp/${ matrix.role }}-v03.jsonl" --output "ai-core/output/${ matrix.role }}" --model-name "${ matrix.model }}"
+          python ai-core/train.py --steps "${{ matrix.steps }}" --batch-size "${{ matrix.batch_size }}" --block-size "${{ matrix.block_size }}" --data "/tmp/${{ matrix.role }}-v03.jsonl" --output "ai-core/output/${{ matrix.role }}" --model-name "${{ matrix.model }}"
       - name: Export and validate ONNX
         run: |
-          python ai-core/export_onnx.py --checkpoint "ai-core/output/${ matrix.role }}/${ matrix.model }}.pt" --output "ai-core/output/${ matrix.role }}/browser"
+          python ai-core/export_onnx.py --checkpoint "ai-core/output/${{ matrix.role }}/${{ matrix.model }}.pt" --output "ai-core/output/${{ matrix.role }}/browser"
       - name: Upload model, report and browser files
         uses: actions/upload-artifact@v4
         with:
-          name: fangkuai-${ matrix.role }}-v0.3
+          name: fangkuai-${{ matrix.role }}-v0.3
           path: |
-            ai-core/output/${ matrix.role }}/${ matrix.model }}.pt
-            ai-core/output/${ matrix.role }}/training-report.json
-            ai-core/output/${ matrix.role }}/browser/model.onnx
-            ai-core/output/${ matrix.role }}/browser/vocab.json
+            ai-core/output/${{ matrix.role }}/${{ matrix.model }}.pt
+            ai-core/output/${{ matrix.role }}/training-report.json
+            ai-core/output/${{ matrix.role }}/browser/model.onnx
+            ai-core/output/${{ matrix.role }}/browser/vocab.json
           if-no-files-found: error
           retention-days: 90
   publish-browser:
