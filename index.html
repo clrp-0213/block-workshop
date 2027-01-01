@@ -582,13 +582,19 @@ window.bwTestApi = {
     entries = plan;
     const zip = new JSZip();
     javaPack(zip, 'doublejump_test', 'Double Jump Test', '方块工坊测试', '1.0.0');
-    const source = await zip.file('doublejump_test/src/main/java/com/example/doublejump_test/DoubleJumpClient.java').async('string');
-    const metadata = JSON.parse(await zip.file('doublejump_test/src/main/resources/fabric.mod.json').async('string'));
+    const files = Object.keys(zip.files);
+    const sourcePath = files.find(path => path.endsWith('/DoubleJumpClient.java'));
+    const metadataPath = files.find(path => path.endsWith('/fabric.mod.json'));
+    const source = sourcePath ? await zip.file(sourcePath).async('string') : '';
+    const metadataText = metadataPath ? await zip.file(metadataPath).async('string') : '';
+    const metadata = metadataText ? JSON.parse(metadataText) : {};
     return {
       plan,
+      files,
+      sourcePath,
       source,
       zipBase64: await zip.generateAsync({type:'base64'}),
-      hasClientEntrypoint: !!(metadata.entrypoints.client && metadata.entrypoints.client.includes('com.example.doublejump_test.DoubleJumpClient'))
+      hasClientEntrypoint: !!(metadata.entrypoints && metadata.entrypoints.client && metadata.entrypoints.client.includes('com.example.doublejump_test.DoubleJumpClient'))
     };
   }
 };
@@ -1100,13 +1106,19 @@ window.bwTestApi = {
     entries = plan;
     const zip = new JSZip();
     javaPack(zip, 'doublejump_test', 'Double Jump Test', '方块工坊测试', '1.0.0');
-    const source = await zip.file('doublejump_test/src/main/java/com/example/doublejump_test/DoubleJumpClient.java').async('string');
-    const metadata = JSON.parse(await zip.file('doublejump_test/src/main/resources/fabric.mod.json').async('string'));
+    const files = Object.keys(zip.files);
+    const sourcePath = files.find(path => path.endsWith('/DoubleJumpClient.java'));
+    const metadataPath = files.find(path => path.endsWith('/fabric.mod.json'));
+    const source = sourcePath ? await zip.file(sourcePath).async('string') : '';
+    const metadataText = metadataPath ? await zip.file(metadataPath).async('string') : '';
+    const metadata = metadataText ? JSON.parse(metadataText) : {};
     return {
       plan,
+      files,
+      sourcePath,
       source,
       zipBase64: await zip.generateAsync({type:'base64'}),
-      hasClientEntrypoint: !!(metadata.entrypoints.client && metadata.entrypoints.client.includes('com.example.doublejump_test.DoubleJumpClient'))
+      hasClientEntrypoint: !!(metadata.entrypoints && metadata.entrypoints.client && metadata.entrypoints.client.includes('com.example.doublejump_test.DoubleJumpClient'))
     };
   }
 };
