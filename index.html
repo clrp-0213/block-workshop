@@ -205,14 +205,14 @@ async function callFangkuaiModel(prompt,history,role){
   var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
   var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\n'}).join('');
   var prefix=(transcript+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
-  var unk=Number.isInteger(meta.unk_id)?meta.unk_id:pad+1;var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):unk}).slice(-(block-1));
+  var unk=Number.isInteger(meta.unk_id)?meta.unk_id:null;var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):unk}).filter(function(id){return id!==null}).slice(-(block-1));
   if(!ids.length)ids=[0];
   var generated=[],maxTokens=role==='builder'?100:80;
   for(var step=0;step<maxTokens;step++){
     var input=new Int32Array(block);input.fill(pad);for(var i=0;i<ids.length&&i<block;i++)input[i]=ids[i];
     var output=await state.session.run({input_ids:new ort.Tensor('int32',input,[1,block])});
     var scores=output.logits.data,top=[];
-    for(var k=0;k<scores.length;k++){if(k===pad||k===unk)continue;var value=scores[k];if(top.length<8){top.push({id:k,value:value});top.sort(function(a,b){return b.value-a.value})}else if(value>top[top.length-1].value){top[top.length-1]={id:k,value:value};top.sort(function(a,b){return b.value-a.value})}}
+    for(var k=0;k<scores.length;k++){if(k===pad||(unk!==null&&k===unk))continue;var value=scores[k];if(top.length<8){top.push({id:k,value:value});top.sort(function(a,b){return b.value-a.value})}else if(value>top[top.length-1].value){top[top.length-1]={id:k,value:value};top.sort(function(a,b){return b.value-a.value})}}
     var max=top[0].value,weights=top.map(function(x){return Math.exp((x.value-max)/0.85)}),sum=weights.reduce(function(a,b){return a+b},0),pick=Math.random()*sum,next=top[0].id;
     for(var q=0;q<top.length;q++){pick-=weights[q];if(pick<=0){next=top[q].id;break}}
     generated.push(next);ids.push(next);if(ids.length>block-1)ids.shift();
