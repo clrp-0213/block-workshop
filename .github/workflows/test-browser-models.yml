@@ -83,6 +83,19 @@ jobs:
             const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
             if (!response || !response.ok()) throw new Error('GitHub Pages HTTP status: ' + response?.status());
             await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
+            // Pages deployment can lag behind the source push; wait for the repaired builder handler.
+            let builderReady = false;
+            for (let attempt = 0; attempt < 12; attempt++) {
+              builderReady = await page.evaluate(() => {
+                const button = document.querySelector('#generateMod');
+                return !!button && typeof button.onclick === 'function';
+              });
+              if (builderReady) break;
+              await page.waitForTimeout(5000);
+              await page.reload({ waitUntil: 'domcontentloaded' });
+              await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
+            }
+            if (!builderReady) throw new Error('Latest Pages deployment with the builder click handler is not live yet.');
 
             await page.locator('#navChatTest').click();
             await page.locator('#aiTestInput').fill('你好，请简单介绍你自己。');
