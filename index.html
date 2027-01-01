@@ -100,6 +100,13 @@ input,select{background:#0c131e;border-color:#34435a;color:#e6eaf2}
 <pre id="buildLogs" class="build-logs">构建日志会显示在这里。</pre>
 </div>
 <details class="build-settings" style="display:block!important">
+<summary>方块工坊自有 AI 服务设置</summary>
+<div class="settings-inner">
+<label for="modelServiceUrl">双模型服务地址</label><input id="modelServiceUrl" placeholder="部署后填入 https://fangkuai-dual-ai.onrender.com">
+<small>聊天 AI 和模组制作 AI 使用同一服务地址，但加载不同模型权重。地址只保存在当前浏览器。</small>
+</div>
+</details>
+<details class="build-settings" style="display:block!important">
 <summary>云端编译设置</summary>
 <div class="settings-inner">
 <label for="workerUrl">云端服务地址</label><input id="workerUrl" placeholder="https://你的-worker.workers.dev">
@@ -113,7 +120,7 @@ input,select{background:#0c131e;border-color:#34435a;color:#e6eaf2}
 (function(){var $=function(x){return document.getElementById(x)},platform='java',kind='item',entries=[];function syncOptions(){var loader=$('loader').value,gv=$('javaVersion').value;if($('pversion'))$('pversion').textContent=platform==='java'?gv:platform==='bedrock'?$('bedrockVersion').value:$('leviVersion').value;if($('pplatform'))$('pplatform').textContent=platform==='java'?'Java · '+$('loader').selectedOptions[0].text:platform==='bedrock'?'基岩版 · Add-On':'基岩版 · C++ / LeviLamina';$('javaInfo').textContent=platform==='java'?(loader==='fabric'&&gv==='1.21.1'?'Java 1.21.1 + Fabric：生成构建工程，附带 CI 编译 JAR 工作流。':'当前选择：Minecraft '+gv+' + '+loader+'，该组合尚未适配。'):'';$('cppInfo').classList.toggle('hidden',platform!=='cpp')}
 function render(){var l=$('list');l.innerHTML='';if(!entries.length)l.innerHTML='<div class="empty">还没有添加内容</div>';entries.forEach(function(e,i){var d=document.createElement('div');d.className='entry';var t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=e.name;s.textContent=(e.type==='item'?'物品':'方块')+' · '+e.id;t.append(b,s);var x=document.createElement('button');x.textContent='删除';x.onclick=function(){entries.splice(i,1);render()};d.append(t,x);l.append(d)});$('pitems').textContent=entries.filter(function(e){return e.type==='item'}).length;$('pblocks').textContent=entries.filter(function(e){return e.type==='block'}).length;$('pid').textContent=$('id').value}
 $('id').oninput=render;
-try{$('workerUrl').value=localStorage.getItem('bw_worker_url')||'';$('workerKey').value=localStorage.getItem('bw_worker_key')||''}catch(e){} $('workerUrl').addEventListener('change',function(){try{localStorage.setItem('bw_worker_url',this.value.trim())}catch(e){}});$('workerKey').addEventListener('change',function(){try{localStorage.setItem('bw_worker_key',this.value)}catch(e){}});function apiHeaders(){return {'X-Workbench-Key':$('workerKey').value.trim()}}
+try{$('workerUrl').value=localStorage.getItem('bw_worker_url')||'';$('workerKey').value=localStorage.getItem('bw_worker_key')||'';$('modelServiceUrl').value=localStorage.getItem('bw_model_service_url')||''}catch(e){} $('workerUrl').addEventListener('change',function(){try{localStorage.setItem('bw_worker_url',this.value.trim())}catch(e){}});$('workerKey').addEventListener('change',function(){try{localStorage.setItem('bw_worker_key',this.value)}catch(e){}});$('modelServiceUrl').addEventListener('change',function(){try{localStorage.setItem('bw_model_service_url',this.value.trim())}catch(e){}});function apiHeaders(){return {'X-Workbench-Key':$('workerKey').value.trim()}}
 $('name').addEventListener('input',function(){$('sideProject').textContent=this.value||'未命名项目'});
 function addChat(text,type){var feed=$('chatFeed');var empty=feed.querySelector('.chat-empty');if(empty)empty.remove();var msg=document.createElement('div');msg.className='chat-msg '+type;msg.textContent=text;feed.appendChild(msg);feed.scrollTop=feed.scrollHeight}
 function renderAiPlan(plan,items){var body=$('planBody');body.innerHTML='';var features=Array.isArray(plan.features)?plan.features:[];var steps=Array.isArray(plan.steps)?plan.steps:[];var count=features.length+items.length;$('planCount').textContent=count+' 项';$('planState').textContent='已整理 · 可继续对话修改';if(!count&&!steps.length){body.innerHTML='<div class="plan-empty">AI 尚未列出具体功能。继续告诉它你想要的效果。</div>';return}features.forEach(function(f){var row=document.createElement('div');row.className='plan-feature';var dot=document.createElement('span');dot.className='plan-dot';dot.textContent='✦';var t=document.createElement('span');t.textContent=String(f);row.append(dot,t);body.append(row)});items.forEach(function(it){var row=document.createElement('div');row.className='plan-feature';var dot=document.createElement('span');dot.className='plan-dot';dot.textContent=it.type==='block'?'▦':'◆';var t=document.createElement('span');t.textContent=(it.type==='block'?'方块：':'物品：')+it.name+' · '+it.id;row.append(dot,t);body.append(row)});if(steps.length){var meta=document.createElement('div');meta.className='plan-meta';meta.textContent='制作步骤：'+steps.map(function(x,i){return (i+1)+'. '+x}).join('  →  ');body.append(meta)}if(plan.note){var note=document.createElement('div');note.className='plan-meta';note.textContent=String(plan.note);body.append(note)}}
@@ -180,11 +187,15 @@ function addTestMessage(text,type){var feed=$('aiTestFeed');var empty=feed.query
 function showWorkspace(which){var testing=which==='test';$('aiTestPanel').classList.toggle('hidden',!testing);document.querySelector('.center-panel:not(#aiTestPanel)').classList.toggle('hidden',testing);$('navChatTest').classList.toggle('current',testing);$('navMake').classList.toggle('current',!testing)}
 $('navChatTest').onclick=function(){showWorkspace('test')};$('navMake').onclick=function(){showWorkspace('make')};
 async function callFangkuaiModel(prompt,history,role){
-  var url=$('workerUrl').value.trim().replace(/\/$/,'');
-  if(!url)throw new Error('请先在右侧填写云端 Worker 地址和访问密码。');
+  var direct=$('modelServiceUrl').value.trim().replace(/\/$/,'');
+  var worker=$('workerUrl').value.trim().replace(/\/$/,'');
+  var url=direct||worker;
+  if(!url)throw new Error('先在右侧填写方块工坊自有 AI 服务地址。');
   var endpoint=role==='builder'?'/builder/generate':'/chat/generate';
-  var response=await fetch(url+endpoint,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},apiHeaders()),body:JSON.stringify({prompt:prompt,history:history||[],settings:{platform:platform,javaVersion:$('javaVersion').value,loader:$('loader').value,bedrockVersion:$('bedrockVersion').value,bedrockType:$('bedrockType').value}})});
-  var result=await response.json();if(!response.ok)throw new Error(result.error||'模型请求失败');
+  var headers={'Content-Type':'application/json'};
+  if(!direct)Object.assign(headers,apiHeaders());
+  var response=await fetch(url+endpoint,{method:'POST',headers:headers,body:JSON.stringify({prompt:prompt,history:history||[],settings:{platform:platform,javaVersion:$('javaVersion').value,loader:$('loader').value,bedrockVersion:$('bedrockVersion').value,bedrockType:$('bedrockType').value}})});
+  var result=await response.json();if(!response.ok)throw new Error(result.error||result.detail||'模型请求失败');
   if(result.is_neural_generation!==true)throw new Error('服务端没有确认这是方块工坊神经网络生成结果，已停止显示。');
   return result;
 }
