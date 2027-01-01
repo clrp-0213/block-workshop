@@ -152,7 +152,7 @@ def main():
     train_texts = [text for i, text in enumerate(texts) if i not in val_indices]
     val_texts = [text for i, text in enumerate(texts) if i in val_indices]
 
-    chars = sorted(set("".join(texts)))
+    chars = sorted(set("".join(text for text, _ in texts)))
     stoi = {ch: i for i, ch in enumerate(chars)}
     pad_id = len(chars)
     unk_id = pad_id + 1
