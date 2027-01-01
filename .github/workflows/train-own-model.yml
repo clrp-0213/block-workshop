@@ -79,7 +79,7 @@ jobs:
           retention-days: 90
 
       - name: Publish this model to its own Hugging Face repositories (optional)
-        if: always()
+        if: success()
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           MODEL_REPO: ruomarmenjie/fangkuai-${{ matrix.role }}
