@@ -1,0 +1,49 @@
+name: Test Fangkuai training pipeline
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ai-core/train.py"
+      - "ai-core/data/**"
+      - "training/v0.3/**"
+      - ".github/workflows/test-training-pipeline.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  training-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.2,<3.0"
+      - name: Check syntax
+        run: python -m py_compile ai-core/train.py ai-core/export_onnx.py
+      - name: Run short instruction-masked training smoke test
+        run: |
+          python ai-core/train.py \
+            --steps 10 \
+            --eval-every 5 \
+            --batch-size 2 \
+            --block-size 64 \
+            --validation-batches 2 \
+            --data ai-core/data/train.jsonl \
+            --output /tmp/fangkuai-training-smoke \
+            --model-name smoke
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          report = json.loads(Path("/tmp/fangkuai-training-smoke/training-report.json").read_text(encoding="utf-8"))
+          assert report["examples_total"] >= 5
+          assert math.isfinite(report["final_validation_loss"])
+          assert report["final_validation_loss"] > 0
+          print("Training pipeline smoke test: PASS", report)
+          PY
