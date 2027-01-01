@@ -142,10 +142,10 @@ $('generateMod').onclick=async function(){
  try{
   if(!entries.length)extractBasicEntries();
   btn.disabled=true;$('builderHint').textContent='正在把已确认的制作需求交给独立的模组制作 AI…';
-  var description=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(x){return x.textContent}).join('\\n');
+  var description=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(x){return x.textContent}).join('\n');
   try{
-   var maker=await callFangkuaiModel('请将以下需求整理为可执行的模组工程任务 JSON。只输出 JSON，不要聊天。\\n'+JSON.stringify({description:description,platform:platform,minecraft_version:platform==='bedrock'?$('bedrockVersion').value:$('javaVersion').value,loader:$('loader').value,features:entries}),[],'builder');
-   addChat('模组制作 AI 已收到任务。独立模型返回：\\n'+maker.reply+'\\n'+(maker.notice||''),'system');
+   var maker=await callFangkuaiModel('请将以下需求整理为可执行的模组工程任务 JSON。只输出 JSON，不要聊天。\n'+JSON.stringify({description:description,platform:platform,minecraft_version:platform==='bedrock'?$('bedrockVersion').value:$('javaVersion').value,loader:$('loader').value,features:entries}),[],'builder');
+   addChat('模组制作 AI 已收到任务。独立模型返回：\n'+maker.reply+'\n'+(maker.notice||''),'system');
    $('builderHint').textContent='制作 AI 已处理任务；随后由当前工程生成器输出基础工程。模型生成的方案仍需构建和游戏内测试。';
   }catch(modelError){
    $('builderHint').textContent='独立模组制作 AI 尚未连接（'+modelError.message+'）。先使用基础工程模板；不会把聊天 AI 冒充成制作 AI。';
@@ -197,8 +197,8 @@ async function loadBrowserModel(role){
 }
 async function callFangkuaiModel(prompt,history,role){
   var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
-  var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\\n'}).join('');
-  var prefix=(transcript+'用户：'+prompt+'\\n方块工坊：').slice(-(block-1));
+  var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\n'}).join('');
+  var prefix=(transcript+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
   var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):-1}).filter(function(id){return id>=0}).slice(-(block-1));
   if(!ids.length)ids=[0];
   var generated=[],maxTokens=role==='builder'?100:80;
@@ -210,7 +210,7 @@ async function callFangkuaiModel(prompt,history,role){
     var max=top[0].value,weights=top.map(function(x){return Math.exp((x.value-max)/0.85)}),sum=weights.reduce(function(a,b){return a+b},0),pick=Math.random()*sum,next=top[0].id;
     for(var q=0;q<top.length;q++){pick-=weights[q];if(pick<=0){next=top[q].id;break}}
     generated.push(next);ids.push(next);if(ids.length>block-1)ids.shift();
-    if(meta.vocab[next]==='\\n')break;
+    if(meta.vocab[next]==='\n')break;
   }
   var reply=generated.map(function(id){return meta.vocab[id]||''}).join('').trim();
   if(!reply)reply='模型没有生成有效文本，请换一种说法再试。';
@@ -221,7 +221,7 @@ $('aiTestSend').onclick=async function(){
   var btn=$('aiTestSend');btn.disabled=true;$('aiTestHint').textContent='正在请求方块工坊自有模型…';$('aiModelState').textContent='正在推理';
   try{
    var history=Array.from(document.querySelectorAll('#aiTestFeed .chat-msg')).slice(-11,-1).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}});
-   var result=await callFangkuaiModel(prompt,history,'chat');addTestMessage(result.reply+'\\n\\n'+(result.notice||''),'system');
+   var result=await callFangkuaiModel(prompt,history,'chat');addTestMessage(result.reply+'\n\n'+(result.notice||''),'system');
    $('aiModelState').textContent=result.model||'自有神经网络';$('aiTestHint').textContent='回答由方块工坊自有模型生成；实验版可能出错。';
   }catch(e){addTestMessage('连接失败：'+e.message,'system');$('aiModelState').textContent='未连接';$('aiTestHint').textContent=e.message}
   finally{btn.disabled=false}
@@ -237,7 +237,7 @@ $('ideaSend').onclick=async function(){
  try{
   var history=Array.from(document.querySelectorAll('#chatFeed .chat-msg')).slice(-11,-1).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}});
   var result=await callFangkuaiModel(idea,history,'chat');
-  addChat(result.reply+'\\n\\n'+(result.notice||''),'system');
+  addChat(result.reply+'\n\n'+(result.notice||''),'system');
   $('ideaHint').textContent='模型已回复。请继续描述或补充需求；当前版本尚不能保证自动生成完整模组。';
   $('planState').textContent='模型对话中 · 项目需人工确认';
   saveHistory();
@@ -282,7 +282,7 @@ $('ideaSend').onclick=async function(){
  try{
   var history=Array.from(document.querySelectorAll('#chatFeed .chat-msg')).slice(-11,-1).map(function(el){return {role:el.classList.contains('user')?'user':'assistant',text:el.textContent}});
   var result=await callFangkuaiModel(idea,history,'chat');
-  addChat(result.reply+'\\n\\n'+(result.notice||''),'system');
+  addChat(result.reply+'\n\n'+(result.notice||''),'system');
   $('ideaHint').textContent='聊天 AI 已回复。确认需求后，点击“根据对话生成基础模组文件”，交给独立的模组制作 AI。';
  }catch(e){addChat('聊天 AI 暂时无法连接：'+e.message,'system');$('ideaHint').textContent=e.message}
  finally{btn.disabled=false;saveHistory()}
