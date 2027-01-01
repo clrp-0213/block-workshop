@@ -42,3 +42,7 @@
 {"prompt":"怎样判断一次训练是否真的改善？","response":"使用未参与训练的验证样例，比较验证损失，并实际测试回答正确性、完整性和格式；训练步数增加本身不是能力证明。","source":"official-docs-summary","topic":"evaluation","version":"Java 1.21.1 / Bedrock 1.21.80 where stated"}
 {"prompt":"为什么不能只用重复样例扩大数据集？","response":"重复样例会让模型记住少数文本，却不一定学会新场景。应增加不同任务、边界情况、错误排查和版本差异样例。","source":"official-docs-summary","topic":"data-quality","version":"Java 1.21.1 / Bedrock 1.21.80 where stated"}
 {"prompt":"训练资料应该怎样标记来源？","response":"记录来源 URL、目标版本、主题、核对日期和是否实际测试；只整理允许使用的事实摘要，不整段复制受版权保护内容。","source":"official-docs-summary","topic":"data-quality","version":"Java 1.21.1 / Bedrock 1.21.80 where stated"}
+{"prompt":"玩家说：制作一个可以让玩家二段跳的模组。聊天 AI 应该怎么回应？","response":"你想让玩家在离地后还能额外跳跃一次，落地后重置次数。这个功能目标已经清楚了；我只需要确认你要做 Java 版还是基岩版，以及具体游戏版本。","source":"original-conversation-pattern","topic":"double-jump-clarification"}
+{"prompt":"玩家说：我想在空中再按一次跳跃键。","response":"明白，这是二段跳：第一次正常起跳后，在空中还能触发一次额外跳跃。请告诉我目标平台和游戏版本，我再按对应接口制作。","source":"original-conversation-pattern","topic":"double-jump-intent"}
+{"prompt":"二段跳模组需要确认哪些规则？","response":"先确定额外跳跃次数、触发按键、落地后是否重置、是否允许在水中或创造模式触发，以及是否需要多人服务器同步。默认可以采用空中额外跳一次、落地重置。","source":"original-design-notes","topic":"double-jump-design"}
+{"prompt":"玩家只说做一个特殊移动能力，聊天 AI 应该怎么办？","response":"先复述已明确的效果，再只询问缺失的关键条件。不要把玩家的需求说成无法理解，也不要擅自猜测游戏版本或加载器。","source":"original-design-notes","topic":"requirements-clarification"}
