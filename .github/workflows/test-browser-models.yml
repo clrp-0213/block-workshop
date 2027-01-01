@@ -1,0 +1,61 @@
+name: Test browser AI models
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "public-models/**"
+      - "ai-core/export_onnx.py"
+      - ".github/workflows/test-browser-models.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ONNX Runtime CPU
+        run: python -m pip install --disable-pip-version-check onnxruntime==1.20.1
+      - name: Check both independent browser models
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import numpy as np
+          import onnxruntime as ort
+
+          for role in ("chat", "builder"):
+              base = Path("public-models")
+              meta = json.loads((base / f"{role}-vocab.json").read_text(encoding="utf-8"))
+              model = base / f"{role}.onnx"
+              session = ort.InferenceSession(str(model), providers=["CPUExecutionProvider"])
+              inputs = session.get_inputs()
+              outputs = session.get_outputs()
+              assert len(inputs) == 1 and inputs[0].name == "input_ids", (role, [x.name for x in inputs])
+              assert len(outputs) == 1 and outputs[0].name == "logits", (role, [x.name for x in outputs])
+              block = int(meta["block_size"])
+              pad = int(meta["pad_id"])
+              ids = np.full((1, block), pad, dtype=np.int32)
+              ids[0, :4] = [0, 1, 2, 3]
+              result = session.run(["logits"], {"input_ids": ids})[0]
+              assert result.shape == (1, len(meta["vocab"]) + 1), (role, result.shape)
+              assert np.isfinite(result).all(), role
+              print(f"{role}: OK | input={inputs[0].shape} | logits={result.shape} | {model.stat().st_size} bytes")
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          for required in ("./public-models/chat-vocab.json", "./public-models/chat.onnx",
+                           "./public-models/builder-vocab.json", "./public-models/builder.onnx"):
+              assert required in html, f"Missing browser asset path: {required}"
+          assert "callFangkuaiModel(prompt,history,'chat')" in html
+          assert "callFangkuaiModel(description" in html
+          print("Website asset paths and separate chat/builder call sites: OK")
+          PY
