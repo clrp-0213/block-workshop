@@ -6,6 +6,7 @@ on:
       - "index.html"
       - "public-models/**"
       - "ai-core/export_onnx.py"
+      - ".github/workflows/test-browser-models.yml"
   workflow_dispatch:
 
 permissions:
@@ -125,7 +126,12 @@ jobs:
               throw new Error('Chat model did not complete browser inference. State: ' + chatState +
                 '; expected model: ' + chatModelName + '; hint: ' + await page.locator('#aiTestHint').innerText());
             }
-            console.log('Chat AI browser inference: PASS (' + chatState + ')');
+            const chatReplyText = await page.locator('#aiTestFeed .chat-msg.system').last().innerText();
+            const chatGenerated = chatReplyText.split('由方块工坊独立实验模型')[0].trim();
+            if (!chatGenerated || chatGenerated.includes('模型没有生成有效文本')) {
+              throw new Error('Chat model returned no usable text: ' + chatReplyText);
+            }
+            console.log('Chat AI browser inference: PASS (' + chatState + '), generated chars=' + chatGenerated.length);
 
             await page.locator('#navMake').click();
             await page.locator('#idea').fill('做一个测试苹果物品');
@@ -161,8 +167,17 @@ jobs:
             if (!builderHint.includes('制作 AI 已处理任务') || !builderModelName) {
               throw new Error('Builder model did not complete browser inference. Model: ' + builderModelName + '; hint: ' + builderHint);
             }
+            const builderMessage = await page.evaluate(() => {
+              const nodes = Array.from(document.querySelectorAll('#chatFeed .chat-msg.system'));
+              const node = nodes.reverse().find(x => x.textContent.includes('模组制作 AI 已收到任务。独立模型返回：'));
+              return node ? node.textContent : '';
+            });
+            const builderGenerated = builderMessage.split('独立模型返回：')[1]?.split('由方块工坊独立实验模型')[0]?.trim() || '';
+            if (!builderGenerated || builderGenerated.includes('模型没有生成有效文本')) {
+              throw new Error('Builder model returned no usable task text: ' + builderMessage);
+            }
             if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
-            console.log('Builder AI browser inference: PASS (' + builderModelName + ')');
+            console.log('Builder AI browser inference: PASS (' + builderModelName + '), generated chars=' + builderGenerated.length);
             console.log('Live Pages + ONNX Runtime Web + chat/builder UI: PASS');
           } finally {
             await browser.close();
