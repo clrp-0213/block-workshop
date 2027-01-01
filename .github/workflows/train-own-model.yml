@@ -47,12 +47,16 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu -r ai-core/requirements.txt
-          pip install huggingface_hub
+          pip install huggingface_hub onnx==1.17.0
       - name: Train dedicated ${{ matrix.role }} model from random initialization
         env:
           TRAIN_STEPS: ${{ inputs.steps || '300' }}
         run: |
           python ai-core/train.py --steps "$TRAIN_STEPS" --data "${{ matrix.data }}" --output "ai-core/output/${{ matrix.role }}" --model-name "${{ matrix.model }}"
+      - name: Export independent browser model
+        run: |
+          python ai-core/export_onnx.py --checkpoint "ai-core/output/${{ matrix.role }}/${{ matrix.model }}.pt" --output "ai-core/output/${{ matrix.role }}/browser"
+
       - name: Upload independent model weights and report
         uses: actions/upload-artifact@v4
         with:
@@ -62,6 +66,16 @@ jobs:
             ai-core/output/${{ matrix.role }}/training-report.json
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload browser inference model
+        uses: actions/upload-artifact@v4
+        with:
+          name: fangkuai-${{ matrix.role }}-browser
+          path: |
+            ai-core/output/${{ matrix.role }}/browser/model.onnx
+            ai-core/output/${{ matrix.role }}/browser/vocab.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Publish this model to its own Hugging Face repositories (optional)
         if: always()
@@ -89,3 +103,39 @@ jobs:
           print(f"Uploaded {model_id} weights to {model_repo}.")
           print("Online inference Space was not created: this account's current Hugging Face plan returned HTTP 402 for free CPU Docker Spaces. Model files are safely stored; runtime deployment needs a separate free compute option or paid Space.")
           PY
+
+  publish-browser-models:
+    needs: train
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download chat browser model
+        uses: actions/download-artifact@v4
+        with:
+          name: fangkuai-chat-browser
+          path: public-models/chat
+      - name: Download builder browser model
+        uses: actions/download-artifact@v4
+        with:
+          name: fangkuai-builder-browser
+          path: public-models/builder
+      - name: Publish static model files for GitHub Pages
+        run: |
+          mkdir -p public-models
+          cp public-models/chat/model.onnx public-models/chat.onnx
+          cp public-models/chat/vocab.json public-models/chat-vocab.json
+          cp public-models/builder/model.onnx public-models/builder.onnx
+          cp public-models/builder/vocab.json public-models/builder-vocab.json
+          rm -rf public-models/chat public-models/builder
+          cat > public-models/README.txt <<'EOF'
+          Fangkuai Workshop independent experimental models.
+          chat.onnx and builder.onnx are separate model weights.
+          Inference runs in the visitor's browser; no prompt is sent to a model server.
+          These randomly initialized tiny models are experimental and may produce poor output.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public-models
+          git commit -m "Publish browser inference weights"
+          git push
