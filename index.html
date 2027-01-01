@@ -342,13 +342,13 @@ window.bwGetMinecraftKnowledgeHints=bwGetGlossaryHints;
 function bwChatReplyLooksUsable(reply,prompt){
  var value=String(reply||'').trim();
  if(value.length<2||value.length>900)return false;
- if(/[\\uFFFD\\u0000-\\u0008]/.test(value))return false;
- if(/(?:\\b[A-Za-z]{2,}\\b[ \\t]*){4,}/.test(value)&&!/^[A-Za-z0-9 ,.!?'’-]+$/.test(value))return false;
- if(/(\\S)\\1{4,}/.test(value))return false;
- var han=(value.match(/[\\u3400-\\u9FFF]/g)||[]).length;
+ if(/[\uFFFD\u0000-\u0008]/.test(value))return false;
+ if(/(?:\b[A-Za-z]{2,}\b[ \t]*){4,}/.test(value)&&!/^[A-Za-z0-9 ,.!?'’-]+$/.test(value))return false;
+ if(/(\S)\1{4,}/.test(value))return false;
+ var han=(value.match(/[\u3400-\u9FFF]/g)||[]).length;
  var latin=(value.match(/[A-Za-z]/g)||[]).length;
  var source=String(prompt||'');
- var sourceHan=(source.match(/[\\u3400-\\u9FFF]/g)||[]).length;
+ var sourceHan=(source.match(/[\u3400-\u9FFF]/g)||[]).length;
  if(sourceHan>=2){
    if(han<2)return false;
    var words=value.match(/[A-Za-z]{5,}/g)||[];
@@ -356,10 +356,10 @@ function bwChatReplyLooksUsable(reply,prompt){
  }else if(latin>0&&han===0){
    var tokens=value.match(/[A-Za-z]{2,}/g)||[];
    if(tokens.length<3)return false;
-   if(/\\b(jaftift|asdf|qwer|lorem|ipsum)\\b/i.test(value))return false;
+   if(/\b(jaftift|asdf|qwer|lorem|ipsum)\b/i.test(value))return false;
  }else if(han<2)return false;
- var compact=value.replace(/[\\s，。！？、,.!?；;:：'"“”‘’（）()【】\\[\\]{}<>—_-]/g,'');
- if(compact.length>=8&&/(.{2,4})\\1{2,}/.test(compact))return false;
+ var compact=value.replace(/[\s，。！？、,.!?；;:：'"“”‘’（）()【】\[\]{}<>—_-]/g,'');
+ if(compact.length>=8&&/(.{2,4})\1{2,}/.test(compact))return false;
  return true;
 }
 function bwLocalChatFallback(prompt){
