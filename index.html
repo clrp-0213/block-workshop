@@ -211,7 +211,7 @@ async function callFangkuaiModel(prompt,history,role){
   var prefix=(transcript+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
   var unk=Number.isInteger(meta.unk_id)?meta.unk_id:null;var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):unk}).filter(function(id){return id!==null}).slice(-(block-1));
   if(!ids.length)ids=[0];
-  var generated=[],maxTokens=role==='builder'?100:80;
+  var generated=[],maxTokens=role==='builder'?Math.min(180,Math.max(1,block-ids.length)):80;
   for(var step=0;step<maxTokens;step++){
     var input=new Int32Array(block);input.fill(pad);for(var i=0;i<ids.length&&i<block;i++)input[i]=ids[i];
     var output=await state.session.run({input_ids:new ort.Tensor('int32',input,[1,block])});
