@@ -139,7 +139,7 @@ jobs:
             for (let attempt = 0; attempt < 12; attempt++) {
               builderReady = await page.evaluate(() => {
                 const button = document.querySelector('#generateMod');
-                return !!button && typeof button.onclick === 'function' && !!window.bwTestApi && typeof window.bwTestApi.generateDoubleJump === 'function';
+                return !!button && typeof button.onclick === 'function' && !!window.bwTestApi && window.bwTestApi.version === 'double-jump-generator-v2' && typeof window.bwTestApi.generateDoubleJump === 'function';
               });
               if (builderReady) break;
               await page.waitForTimeout(5000);
