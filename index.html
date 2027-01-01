@@ -170,6 +170,7 @@ function extractBasicEntries(){
   else if(/方块|矿石|机器|箱子|工作台|矿/.test(userText))matches=['自定义方块'];
  }
  var featureSpecs=bwDetectFeatureSpecs(userText);
+ if(featureSpecs.length)matches=matches.filter(function(n){return !/模组|插件|功能|能力/.test(n)});
  if(!matches.length&&!featureSpecs.length)throw new Error('目前还没有识别出可生成的物品、方块或已支持的特殊功能。请继续描述具体效果。');
  entries=[];
  matches.forEach(function(name,i){
@@ -476,6 +477,7 @@ function bwMakePlan(text){
  var names=[],re=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\s*(?:一把|一件|一块|一个)?\s*([\u4e00-\u9fa5A-Za-z0-9_]{1,16})/g,m;
  while((m=re.exec(text))&&names.length<6){var n=m[1].replace(/[，。！？、；,.!?;].*$/,'');if(n&&!names.includes(n))names.push(n)}
  names=names.filter(function(n){return !/^(可以|让玩家|玩家|实现|支持|功能|模组|插件|一个|一种|能够|能让|可以让)$/.test(n)});
+ if(featureSpecs.length)names=names.filter(function(n){return !/模组|插件|功能|能力/.test(n)});
  if(!names.length&&/剑|法杖|食物|药水|工具|弓|盾|镐|斧|铲/.test(text))names=['自定义物品'];
  if(!names.length&&isBlock)names=['自定义方块'];
  var planned=names.map(function(name,i){var block=/方块|矿石|机器|箱子|工作台|石头|矿/.test(name)||(/方块|矿石|机器|箱子|工作台/.test(text)&&names.length===1);return {name:name,id:(block?'custom_block_':'custom_item_')+(i+1),type:block?'block':'item',stack:64}});
@@ -1000,6 +1002,7 @@ function bwMakePlan(text){
  var names=[],re=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\s*(?:一把|一件|一块|一个)?\s*([\u4e00-\u9fa5A-Za-z0-9_]{1,16})/g,m;
  while((m=re.exec(text))&&names.length<6){var n=m[1].replace(/[，。！？、；,.!?;].*$/,'');if(n&&!names.includes(n))names.push(n)}
  names=names.filter(function(n){return !/^(可以|让玩家|玩家|实现|支持|功能|模组|插件|一个|一种|能够|能让|可以让)$/.test(n)});
+ if(featureSpecs.length)names=names.filter(function(n){return !/模组|插件|功能|能力/.test(n)});
  if(!names.length&&/剑|法杖|食物|药水|工具|弓|盾|镐|斧|铲/.test(text))names=['自定义物品'];
  if(!names.length&&isBlock)names=['自定义方块'];
  var planned=names.map(function(name,i){var block=/方块|矿石|机器|箱子|工作台|石头|矿/.test(name)||(/方块|矿石|机器|箱子|工作台/.test(text)&&names.length===1);return {name:name,id:(block?'custom_block_':'custom_item_')+(i+1),type:block?'block':'item',stack:64}});
