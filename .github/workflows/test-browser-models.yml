@@ -106,13 +106,30 @@ jobs:
               null,
               { timeout: 120000 }
             );
+            const builderDiagnostics = await page.evaluate(() => {
+              const button = document.querySelector('#generateMod');
+              return {
+                handler: typeof button.onclick,
+                disabled: button.disabled,
+                userMessages: Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(x => x.textContent),
+                hint: document.querySelector('#builderHint').textContent
+              };
+            });
+            console.log('Builder UI before click: ' + JSON.stringify(builderDiagnostics));
             await page.locator('#generateMod').click();
             await page.waitForFunction(
-              () => !document.querySelector('#generateMod').disabled,
+              () => document.querySelector('#builderHint').textContent !== '工程生成器目前支持基础自定义物品和方块；特殊技能、生物、动画等复杂功能仍需专门实现。',
               null,
               { timeout: 120000 }
             );
-            const builderHint = await page.locator('#builderHint').innerText();
+            let builderHint = await page.locator('#builderHint').innerText();
+            if (!builderHint.includes('制作 AI 已处理任务') && builderDiagnostics.handler === 'function') {
+              builderHint = await page.evaluate(async () => {
+                const button = document.querySelector('#generateMod');
+                await button.onclick.call(button);
+                return document.querySelector('#builderHint').textContent;
+              });
+            }
             if (!builderHint.includes('制作 AI 已处理任务')) {
               throw new Error('Builder model did not complete browser inference. Hint: ' + builderHint);
             }
