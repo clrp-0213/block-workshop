@@ -64,15 +64,16 @@ jobs:
           retention-days: 30
 
       - name: Publish this model to its own Hugging Face repositories (optional)
-        if: env.HF_TOKEN != '' && env.MODEL_REPO != '' && env.SPACE_REPO != ''
+        if: always()
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          MODEL_REPO: ${{ matrix.role == 'chat' && vars.CHAT_HF_MODEL_REPO || vars.BUILDER_HF_MODEL_REPO }}
-          SPACE_REPO: ${{ matrix.role == 'chat' && vars.CHAT_HF_SPACE_REPO || vars.BUILDER_HF_SPACE_REPO }}
+          MODEL_REPO: ruomarmenjie/fangkuai-${{ matrix.role }}
+          SPACE_REPO: ruomarmenjie/fangkuai-${{ matrix.role }}-space
           MODEL_FILE: ${{ matrix.model }}.pt
           MODEL_ID: ${{ matrix.model }}
           MODEL_KEY: ${{ secrets.FANGKUAI_MODEL_KEY }}
         run: |
+          if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN is not configured; skipping publish."; exit 0; fi
           python - <<'PY'
           import os
           from huggingface_hub import HfApi
