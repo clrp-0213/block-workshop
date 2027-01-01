@@ -83,6 +83,17 @@ jobs:
             const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
             if (!response || !response.ok()) throw new Error('GitHub Pages HTTP status: ' + response?.status());
             await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
+            // Wait until the latest trained model metadata has reached GitHub Pages.
+            await page.waitForFunction(async () => {
+              try {
+                const [chat, builder] = await Promise.all([
+                  fetch('./public-models/chat-vocab.json', { cache: 'no-store' }).then(r => r.json()),
+                  fetch('./public-models/builder-vocab.json', { cache: 'no-store' }).then(r => r.json())
+                ]);
+                return Number.isInteger(chat.unk_id) && Number.isInteger(builder.unk_id) &&
+                  chat.block_size === 256 && builder.block_size === 256;
+              } catch { return false; }
+            }, null, { timeout: 120000 });
             // Pages deployment can lag behind the source push; wait for the repaired builder handler.
             let builderReady = false;
             for (let attempt = 0; attempt < 12; attempt++) {
