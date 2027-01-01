@@ -257,6 +257,10 @@ async function bwGetGlossaryHints(text){
       findMatch(db.entities).forEach(function(x){
         parts.push('基岩版实体：'+(x.zh||x.en)+' / '+x.en+'；类型 '+(x.category||x.type||'未分类')+(x.height?'；高度 '+x.height:''));
       });
+      findMatch(db.javaEntities).forEach(function(x){parts.push('Java版实体：'+(x.zh||x.en)+' / '+x.n);});
+      findMatch(db.biomes).forEach(function(x){parts.push('生物群系：'+(x.zh||x.en)+' / '+x.n);});
+      findMatch(db.statusEffects).forEach(function(x){parts.push('状态效果：'+(x.zh||x.en)+' / '+x.n);});
+      findMatch(db.dimensions).forEach(function(x){parts.push('维度：'+(x.zh||x.en)+' / '+x.n);});
       findMatch(db.enchantments).forEach(function(x){
         parts.push('附魔：'+(x.zh||x.en)+' / '+x.en+'；最高等级 '+x.maxLevel+(x.curse?'；诅咒':'')+(x.treasureOnly?'；宝藏附魔':''));
       });
@@ -275,6 +279,7 @@ async function bwGetGlossaryHints(text){
     return parts.length?'Minecraft参考资料：'+parts.join('。')+'。\\n':'';
   }catch(e){return ''}
 }
+window.bwGetMinecraftKnowledgeHints=bwGetGlossaryHints;
 async function callFangkuaiModel(prompt,history,role){
   var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
   var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\n'}).join('');
