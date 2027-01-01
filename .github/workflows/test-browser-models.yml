@@ -221,6 +221,31 @@ jobs:
             try { JSON.parse(builderGenerated); builderJsonValid = true; } catch {}
             console.log('Builder JSON quality: ' + (builderJsonValid ? 'PASS' : 'FAIL - output is not valid JSON'));
             console.log('Builder sample: ' + builderGenerated.slice(0, 180));
+            const doubleJumpCheck = await page.evaluate(async () => {
+              const plan = window.bwMakePlan('制作一个可以让玩家二段跳的模组');
+              if (!Array.isArray(plan) || plan.length !== 1 || plan[0].id !== 'double_jump' || plan[0].type !== 'feature') {
+                throw new Error('Double-jump intent was not converted into a feature-only task: ' + JSON.stringify(plan));
+              }
+              window.entries = plan;
+              const zip = new window.JSZip();
+              window.javaPack(zip, 'doublejump_test', 'Double Jump Test', '方块工坊测试', '1.0.0');
+              const sourcePath = 'doublejump_test/src/main/java/com/example/doublejump_test/DoubleJumpClient.java';
+              const source = await zip.file(sourcePath).async('string');
+              const metadata = JSON.parse(await zip.file('doublejump_test/src/main/resources/fabric.mod.json').async('string'));
+              return {
+                plan,
+                sourcePath,
+                hasAirborneKeyPress: source.includes('!client.player.isOnGround()') && source.includes('doubleJumpKey.wasPressed()'),
+                hasSingleExtraJumpLimit: source.includes('extraJumpsUsed < 1'),
+                resetsOnLanding: source.includes('if (client.player.isOnGround()) extraJumpsUsed = 0;'),
+                hasClientEntrypoint: metadata.entrypoints.client && metadata.entrypoints.client.includes('com.example.doublejump_test.DoubleJumpClient')
+              };
+            });
+            if (!doubleJumpCheck.hasAirborneKeyPress || !doubleJumpCheck.hasSingleExtraJumpLimit ||
+                !doubleJumpCheck.resetsOnLanding || !doubleJumpCheck.hasClientEntrypoint) {
+              throw new Error('Double-jump source generation failed: ' + JSON.stringify(doubleJumpCheck));
+            }
+            console.log('Feature planner + Fabric double-jump source generation: PASS | ' + JSON.stringify(doubleJumpCheck));
             console.log('Live Pages + ONNX Runtime Web + chat/builder UI: PASS');
           } finally {
             await browser.close();
