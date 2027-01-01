@@ -47,7 +47,8 @@ jobs:
               ids = np.full((1, block), pad, dtype=np.int32)
               ids[0, :4] = [0, 1, 2, 3]
               result = session.run(["logits"], {"input_ids": ids})[0]
-              assert result.shape == (1, len(meta["vocab"]) + 2), (role, result.shape)
+              expected_vocab = len(meta["vocab"]) + (2 if "unk_id" in meta else 1)
+              assert result.shape == (1, expected_vocab), (role, result.shape, expected_vocab)
               assert np.isfinite(result).all(), role
               print(f"{role}: OK | input={inputs[0].shape} | logits={result.shape} | {model.stat().st_size} bytes")
 
