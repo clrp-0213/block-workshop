@@ -131,7 +131,7 @@ jobs:
             if (!chatGenerated || chatGenerated.includes('模型没有生成有效文本')) {
               throw new Error('Chat model returned no usable text: ' + chatReplyText);
             }
-            console.log('Chat AI browser inference: PASS (' + chatState + '), generated chars=' + chatGenerated.length);
+            console.log('Chat AI browser inference: PASS (' + chatState + '), generated chars=' + chatGenerated.length);\n            console.log('Chat sample: ' + chatGenerated.slice(0, 100));
 
             await page.locator('#navMake').click();
             await page.locator('#idea').fill('做一个测试苹果物品');
@@ -177,7 +177,7 @@ jobs:
               throw new Error('Builder model returned no usable task text: ' + builderMessage);
             }
             if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
-            console.log('Builder AI browser inference: PASS (' + builderModelName + '), generated chars=' + builderGenerated.length);
+            console.log('Builder AI browser inference: PASS (' + builderModelName + '), generated chars=' + builderGenerated.length);\n            console.log('Builder sample: ' + builderGenerated.slice(0, 180));
             console.log('Live Pages + ONNX Runtime Web + chat/builder UI: PASS');
           } finally {
             await browser.close();
