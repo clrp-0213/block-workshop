@@ -217,8 +217,12 @@ async function callFangkuaiModel(prompt,history,role){
     var output=await state.session.run({input_ids:new ort.Tensor('int32',input,[1,block])});
     var scores=output.logits.data,top=[];
     for(var k=0;k<scores.length;k++){if(k===pad||(unk!==null&&k===unk))continue;var value=scores[k];if(top.length<8){top.push({id:k,value:value});top.sort(function(a,b){return b.value-a.value})}else if(value>top[top.length-1].value){top[top.length-1]={id:k,value:value};top.sort(function(a,b){return b.value-a.value})}}
-    var max=top[0].value,weights=top.map(function(x){return Math.exp((x.value-max)/0.85)}),sum=weights.reduce(function(a,b){return a+b},0),pick=Math.random()*sum,next=top[0].id;
-    for(var q=0;q<top.length;q++){pick-=weights[q];if(pick<=0){next=top[q].id;break}}
+    var next=top[0].id;
+    if(role!=='builder'){
+      var candidates=top.slice(0,4),max=candidates[0].value;
+      var weights=candidates.map(function(x){return Math.exp((x.value-max)/0.5)}),sum=weights.reduce(function(a,b){return a+b},0),pick=Math.random()*sum;
+      for(var q=0;q<candidates.length;q++){pick-=weights[q];if(pick<=0){next=candidates[q].id;break}}
+    }
     generated.push(next);ids.push(next);if(ids.length>block-1)ids.shift();
     if(meta.vocab[next]==='\n')break;
   }
