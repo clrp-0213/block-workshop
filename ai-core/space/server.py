@@ -22,6 +22,7 @@ _vocab = None
 _stoi = None
 _cfg = None
 _pad = None
+_unk = None
 _lock = Lock()
 
 class ChatRequest(BaseModel):
@@ -31,7 +32,7 @@ class ChatRequest(BaseModel):
     max_new_tokens: int = Field(default=180, ge=16, le=320)
 
 def load_model():
-    global _model, _vocab, _stoi, _cfg, _pad
+    global _model, _vocab, _stoi, _cfg, _pad, _unk
     if _model is not None:
         return
     path = MODEL_PATH
@@ -43,6 +44,7 @@ def load_model():
     _cfg, _vocab = ckpt["config"], ckpt["vocab"]
     _stoi = {ch: i for i, ch in enumerate(_vocab)}
     _pad = _cfg.get("pad_id", _cfg["vocab_size"] - 1)
+    _unk = _cfg.get("unk_id", _pad + 1)
     _model = TinyGPT(_cfg["vocab_size"], _cfg["block_size"], _cfg["width"], _cfg["heads"], _cfg["layers"], pad_id=_pad)
     _model.load_state_dict(ckpt["model_state"])
     _model.eval()
@@ -66,7 +68,7 @@ def generate(body: ChatRequest, authorization: str | None = Header(default=None)
         raise HTTPException(status_code=503, detail=str(exc))
     history_text = "".join(("用户：" if item.get("role") == "user" else "方块工坊：") + str(item.get("text", ""))[:800] + "\n" for item in body.history[-8:])
     prefix = history_text + "用户：" + body.prompt.strip() + "\n方块工坊："
-    ids = [_stoi[ch] for ch in prefix[-_cfg["block_size"]:] if ch in _stoi]
+    ids = [_stoi.get(ch, _unk) for ch in prefix[-_cfg["block_size"]:]]
     if not ids:
         ids = [0]
     x = torch.tensor([ids], dtype=torch.long)
@@ -75,6 +77,8 @@ def generate(body: ChatRequest, authorization: str | None = Header(default=None)
         for _ in range(body.max_new_tokens):
             logits = _model(x[:, -_cfg["block_size"]:])[:, -1, :]
             logits[:, _pad] = float("-inf")
+            if _unk < logits.size(-1):
+                logits[:, _unk] = float("-inf")
             values, indices = torch.topk(logits, k=min(8, logits.size(-1)), dim=-1)
             probs = torch.softmax(values / 0.85, dim=-1)
             next_id = int(indices.gather(-1, torch.multinomial(probs, 1)).item())
