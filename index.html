@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>方块工坊 · Minecraft 制作器</title><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>方块工坊 · Minecraft 制作器</title><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#101713;color:#eef7ef;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}header{padding:22px max(18px,calc((100% - 1050px)/2));background:#17251b;border-bottom:1px solid #39513e}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;background:linear-gradient(135deg,#75d78a 50%,#28633a 50%);border:3px solid #b4f0c0}h1{font-size:22px;margin:0}small,.muted{color:#a8b9aa}main{max-width:1050px;margin:26px auto;padding:0 16px 50px;display:grid;grid-template-columns:1.5fr .8fr;gap:18px}.panel{background:#19241d;border:1px solid #35483a;border-radius:15px;padding:20px}.panel h2{font-size:17px;margin:0 0 12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;color:#a8b9aa;font-size:13px;margin:12px 0 5px}input,select{width:100%;padding:11px;background:#101813;color:#eef7ef;border:1px solid #405744;border-radius:8px}button{padding:10px 14px;border:1px solid #405744;border-radius:8px;background:#24352a;color:white;cursor:pointer}button.active,button.primary{background:#287a43;border-color:#68d58a}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.note{background:#26392c;border:1px solid #47694f;padding:10px;border-radius:9px;font-size:13px;color:#d3efd8;margin-top:12px}.entry,.stat{padding:9px 0;border-bottom:1px solid #35483a;display:flex;justify-content:space-between;gap:10px}.entry small{display:block}.entry button{border:0;color:#ffaaaa;background:transparent}.output-panel{height:max-content;position:sticky;top:12px}.empty{padding:18px;border:1px dashed #405744;text-align:center;color:#a8b9aa;border-radius:9px}.hidden{display:none!important}ol{padding-left:20px;color:#b5c5b7;font-size:13px}footer{text-align:center;color:#819486;font-size:12px;padding:15px}@media(max-width:720px){main{grid-template-columns:1fr}.output-panel{position:static}.row{grid-template-columns:1fr}}
 /* AutoMods-inspired workspace */
 body{background:#0d1117;color:#e8edf5;font-family:Inter,system-ui,"Microsoft YaHei",sans-serif}
@@ -99,14 +99,7 @@ input,select{background:#0c131e;border-color:#34435a;color:#e6eaf2}
 <div class="build-state" id="buildState">构建状态：尚未开始。</div>
 <pre id="buildLogs" class="build-logs">构建日志会显示在这里。</pre>
 </div>
-<details class="build-settings" style="display:block!important">
-<summary>方块工坊自有 AI 服务设置</summary>
-<div class="settings-inner">
-<label for="modelServiceUrl">双模型服务地址</label><input id="modelServiceUrl" placeholder="部署后填入 https://fangkuai-dual-ai.onrender.com">
-<small>聊天 AI 和模组制作 AI 使用同一服务地址，但加载不同模型权重。地址只保存在当前浏览器。</small>
-</div>
-</details>
-<details class="build-settings" style="display:block!important">
+<div class="build-state" id="modelRuntimeState">方块工坊双模型：准备在当前设备本地运行</div><details class="build-settings" style="display:block!important">
 <summary>云端编译设置</summary>
 <div class="settings-inner">
 <label for="workerUrl">云端服务地址</label><input id="workerUrl" placeholder="https://你的-worker.workers.dev">
@@ -120,7 +113,7 @@ input,select{background:#0c131e;border-color:#34435a;color:#e6eaf2}
 (function(){var $=function(x){return document.getElementById(x)},platform='java',kind='item',entries=[];function syncOptions(){var loader=$('loader').value,gv=$('javaVersion').value;if($('pversion'))$('pversion').textContent=platform==='java'?gv:platform==='bedrock'?$('bedrockVersion').value:$('leviVersion').value;if($('pplatform'))$('pplatform').textContent=platform==='java'?'Java · '+$('loader').selectedOptions[0].text:platform==='bedrock'?'基岩版 · Add-On':'基岩版 · C++ / LeviLamina';$('javaInfo').textContent=platform==='java'?(loader==='fabric'&&gv==='1.21.1'?'Java 1.21.1 + Fabric：生成构建工程，附带 CI 编译 JAR 工作流。':'当前选择：Minecraft '+gv+' + '+loader+'，该组合尚未适配。'):'';$('cppInfo').classList.toggle('hidden',platform!=='cpp')}
 function render(){var l=$('list');l.innerHTML='';if(!entries.length)l.innerHTML='<div class="empty">还没有添加内容</div>';entries.forEach(function(e,i){var d=document.createElement('div');d.className='entry';var t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=e.name;s.textContent=(e.type==='item'?'物品':'方块')+' · '+e.id;t.append(b,s);var x=document.createElement('button');x.textContent='删除';x.onclick=function(){entries.splice(i,1);render()};d.append(t,x);l.append(d)});$('pitems').textContent=entries.filter(function(e){return e.type==='item'}).length;$('pblocks').textContent=entries.filter(function(e){return e.type==='block'}).length;$('pid').textContent=$('id').value}
 $('id').oninput=render;
-try{$('workerUrl').value=localStorage.getItem('bw_worker_url')||'';$('workerKey').value=localStorage.getItem('bw_worker_key')||'';$('modelServiceUrl').value=localStorage.getItem('bw_model_service_url')||''}catch(e){} $('workerUrl').addEventListener('change',function(){try{localStorage.setItem('bw_worker_url',this.value.trim())}catch(e){}});$('workerKey').addEventListener('change',function(){try{localStorage.setItem('bw_worker_key',this.value)}catch(e){}});$('modelServiceUrl').addEventListener('change',function(){try{localStorage.setItem('bw_model_service_url',this.value.trim())}catch(e){}});function apiHeaders(){return {'X-Workbench-Key':$('workerKey').value.trim()}}
+try{$('workerUrl').value=localStorage.getItem('bw_worker_url')||'';$('workerKey').value=localStorage.getItem('bw_worker_key')||''}catch(e){} $('workerUrl').addEventListener('change',function(){try{localStorage.setItem('bw_worker_url',this.value.trim())}catch(e){}});$('workerKey').addEventListener('change',function(){try{localStorage.setItem('bw_worker_key',this.value)}catch(e){}});function apiHeaders(){return {'X-Workbench-Key':$('workerKey').value.trim()}}
 $('name').addEventListener('input',function(){$('sideProject').textContent=this.value||'未命名项目'});
 function addChat(text,type){var feed=$('chatFeed');var empty=feed.querySelector('.chat-empty');if(empty)empty.remove();var msg=document.createElement('div');msg.className='chat-msg '+type;msg.textContent=text;feed.appendChild(msg);feed.scrollTop=feed.scrollHeight}
 function renderAiPlan(plan,items){var body=$('planBody');body.innerHTML='';var features=Array.isArray(plan.features)?plan.features:[];var steps=Array.isArray(plan.steps)?plan.steps:[];var count=features.length+items.length;$('planCount').textContent=count+' 项';$('planState').textContent='已整理 · 可继续对话修改';if(!count&&!steps.length){body.innerHTML='<div class="plan-empty">AI 尚未列出具体功能。继续告诉它你想要的效果。</div>';return}features.forEach(function(f){var row=document.createElement('div');row.className='plan-feature';var dot=document.createElement('span');dot.className='plan-dot';dot.textContent='✦';var t=document.createElement('span');t.textContent=String(f);row.append(dot,t);body.append(row)});items.forEach(function(it){var row=document.createElement('div');row.className='plan-feature';var dot=document.createElement('span');dot.className='plan-dot';dot.textContent=it.type==='block'?'▦':'◆';var t=document.createElement('span');t.textContent=(it.type==='block'?'方块：':'物品：')+it.name+' · '+it.id;row.append(dot,t);body.append(row)});if(steps.length){var meta=document.createElement('div');meta.className='plan-meta';meta.textContent='制作步骤：'+steps.map(function(x,i){return (i+1)+'. '+x}).join('  →  ');body.append(meta)}if(plan.note){var note=document.createElement('div');note.className='plan-meta';note.textContent=String(plan.note);body.append(note)}}
@@ -186,18 +179,42 @@ try{var savedProjects=JSON.parse(localStorage.getItem('bw_projects')||'[]');rend
 function addTestMessage(text,type){var feed=$('aiTestFeed');var empty=feed.querySelector('.chat-empty');if(empty)empty.remove();var msg=document.createElement('div');msg.className='chat-msg '+type;msg.textContent=text;feed.appendChild(msg);feed.scrollTop=feed.scrollHeight}
 function showWorkspace(which){var testing=which==='test';$('aiTestPanel').classList.toggle('hidden',!testing);document.querySelector('.center-panel:not(#aiTestPanel)').classList.toggle('hidden',testing);$('navChatTest').classList.toggle('current',testing);$('navMake').classList.toggle('current',!testing)}
 $('navChatTest').onclick=function(){showWorkspace('test')};$('navMake').onclick=function(){showWorkspace('make')};
+var bwBrowserModels={};
+async function loadBrowserModel(role){
+  if(bwBrowserModels[role])return bwBrowserModels[role];
+  if(!window.ort)throw new Error('浏览器推理组件加载失败，请刷新页面后重试。');
+  var base='./public-models/'+role;
+  var metaResponse=await fetch(base+'-vocab.json');
+  if(!metaResponse.ok)throw new Error('尚未发布'+(role==='chat'?'聊天':'制作')+'模型文件。模型训练和发布工作流完成后会自动上线。');
+  var meta=await metaResponse.json();
+  ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+  ort.env.wasm.numThreads=1;
+  var session=await ort.InferenceSession.create(base+'.onnx',{executionProviders:['wasm']});
+  bwBrowserModels[role]={session:session,meta:meta,stoi:new Map(meta.vocab.map(function(ch,i){return [ch,i]}))};
+  var state=document.getElementById('modelRuntimeState');
+  if(state)state.textContent='方块工坊双模型已就绪：聊天 AI 与制作 AI 分别在本设备运行。';
+  return bwBrowserModels[role];
+}
 async function callFangkuaiModel(prompt,history,role){
-  var direct=$('modelServiceUrl').value.trim().replace(/\/$/,'');
-  var worker=$('workerUrl').value.trim().replace(/\/$/,'');
-  var url=direct||worker;
-  if(!url)throw new Error('先在右侧填写方块工坊自有 AI 服务地址。');
-  var endpoint=role==='builder'?'/builder/generate':'/chat/generate';
-  var headers={'Content-Type':'application/json'};
-  if(!direct)Object.assign(headers,apiHeaders());
-  var response=await fetch(url+endpoint,{method:'POST',headers:headers,body:JSON.stringify({prompt:prompt,history:history||[],settings:{platform:platform,javaVersion:$('javaVersion').value,loader:$('loader').value,bedrockVersion:$('bedrockVersion').value,bedrockType:$('bedrockType').value}})});
-  var result=await response.json();if(!response.ok)throw new Error(result.error||result.detail||'模型请求失败');
-  if(result.is_neural_generation!==true)throw new Error('服务端没有确认这是方块工坊神经网络生成结果，已停止显示。');
-  return result;
+  var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
+  var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\\n'}).join('');
+  var prefix=(transcript+'用户：'+prompt+'\\n方块工坊：').slice(-(block-1));
+  var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):-1}).filter(function(id){return id>=0}).slice(-(block-1));
+  if(!ids.length)ids=[0];
+  var generated=[],maxTokens=role==='builder'?100:80;
+  for(var step=0;step<maxTokens;step++){
+    var input=new Int32Array(block);input.fill(pad);for(var i=0;i<ids.length&&i<block;i++)input[i]=ids[i];
+    var output=await state.session.run({input_ids:new ort.Tensor('int32',input,[1,block])});
+    var scores=output.logits.data,top=[];
+    for(var k=0;k<scores.length;k++){if(k===pad)continue;var value=scores[k];if(top.length<8){top.push({id:k,value:value});top.sort(function(a,b){return b.value-a.value})}else if(value>top[top.length-1].value){top[top.length-1]={id:k,value:value};top.sort(function(a,b){return b.value-a.value})}}
+    var max=top[0].value,weights=top.map(function(x){return Math.exp((x.value-max)/0.85)}),sum=weights.reduce(function(a,b){return a+b},0),pick=Math.random()*sum,next=top[0].id;
+    for(var q=0;q<top.length;q++){pick-=weights[q];if(pick<=0){next=top[q].id;break}}
+    generated.push(next);ids.push(next);if(ids.length>block-1)ids.shift();
+    if(meta.vocab[next]==='\\n')break;
+  }
+  var reply=generated.map(function(id){return meta.vocab[id]||''}).join('').trim();
+  if(!reply)reply='模型没有生成有效文本，请换一种说法再试。';
+  return {reply:reply,model:role==='chat'?'fangkuai-chat-v0.1':'fangkuai-builder-v0.1',is_neural_generation:true,notice:'由方块工坊独立实验模型在当前设备本地生成；模型很小且从随机权重训练，回答可能不连贯。聊天内容不会发送到模型服务器。'};
 }
 $('aiTestSend').onclick=async function(){
   var prompt=$('aiTestInput').value.trim();if(!prompt)return;addTestMessage(prompt,'user');$('aiTestInput').value='';
