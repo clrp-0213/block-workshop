@@ -586,6 +586,7 @@ window.bwTestApi = {
     return {
       plan,
       source,
+      zipBase64: await zip.generateAsync({type:'base64'}),
       hasClientEntrypoint: !!(metadata.entrypoints.client && metadata.entrypoints.client.includes('com.example.doublejump_test.DoubleJumpClient'))
     };
   }
@@ -1102,6 +1103,7 @@ window.bwTestApi = {
     return {
       plan,
       source,
+      zipBase64: await zip.generateAsync({type:'base64'}),
       hasClientEntrypoint: !!(metadata.entrypoints.client && metadata.entrypoints.client.includes('com.example.doublejump_test.DoubleJumpClient'))
     };
   }
