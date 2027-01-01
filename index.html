@@ -193,8 +193,17 @@ $('generateMod').onclick=async function(){
    $('builderHint').textContent='模组制作 AI 正在分析需求…';
    var maker=await callFangkuaiModel(builderPrompt,[],'builder');
    var makerText=String(maker.reply||'').trim();
-   var fence=String.fromCharCode(96,96,96);
-   var jsonText=makerText.replace(new RegExp('^'+fence+'(?:json)?\\s*','i'),'').replace(new RegExp('\\s*'+fence+'
+   if(makerText.slice(0,3)==='```'){var lineEnd=makerText.indexOf('\n');makerText=lineEnd>=0?makerText.slice(lineEnd+1):'';}
+   if(makerText.slice(-3)==='```')makerText=makerText.slice(0,-3).trim();
+   var firstBrace=makerText.indexOf('{'),lastBrace=makerText.lastIndexOf('}'),makerJson=null;
+   if(firstBrace>=0&&lastBrace>firstBrace){try{makerJson=JSON.parse(makerText.slice(firstBrace,lastBrace+1));}catch(ignore){makerJson=null;}}
+   if(makerJson&&typeof makerJson==='object'&&!Array.isArray(makerJson)&&Object.keys(makerJson).length){
+    addChat('制作 AI 返回了可解析的 JSON 任务对象，格式检查通过。但它目前还没有直接控制工程文件；接下来仍由基础生成器按已识别内容生成文件，结果需要实际编译和游戏内测试。','system');
+    $('builderHint').textContent='制作 AI 输出通过 JSON 格式检查；基础工程生成器继续处理已识别内容。';
+   }else{
+    addChat('制作 AI 这次没有给出有效的任务 JSON。我没有把无效内容当成制作方案；会继续用已识别的需求生成基础模板。复杂功能不会因此自动实现。','system');
+    $('builderHint').textContent='制作 AI 输出未通过格式检查，已拦截；正在使用基础模板继续。';
+   }
   }catch(modelError){
    addChat('制作 AI 这次没有成功连接：'+modelError.message+'。我会先用现有的基础工程模板继续，不会把模板生成说成 AI 已完成全部制作。','system');
    $('builderHint').textContent='制作 AI 未连接，正在使用基础工程模板；不会把聊天 AI 冒充成制作 AI。';
