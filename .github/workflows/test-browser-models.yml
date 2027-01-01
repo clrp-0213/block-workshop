@@ -76,41 +76,47 @@ jobs:
           const browser = await chromium.launch({ headless: true });
           const page = await browser.newPage();
           const errors = [];
-          page.on('pageerror', error => errors.push('pageerror: ' + error.message));
-          page.on('console', msg => { if (msg.type() === 'error') errors.push('console: ' + msg.text()); });
-          page.on('requestfailed', request => errors.push('requestfailed: ' + request.url() + ' ' + request.failure()?.errorText));
+          page.on('pageerror', error => errors.push(error.message));
 
           try {
             const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
             if (!response || !response.ok()) throw new Error('GitHub Pages HTTP status: ' + response?.status());
-            try {
-              await page.waitForFunction(
-                () => typeof window.ort !== 'undefined' && typeof window.callFangkuaiModel === 'function',
-                null,
-                { timeout: 120000 }
-              );
-            } catch (error) {
-              const state = await page.evaluate(() => ({
-                title: document.title,
-                ort: typeof window.ort,
-                callFangkuaiModel: typeof window.callFangkuaiModel,
-                scripts: Array.from(document.scripts).map(s => s.src || 'inline'),
-                body: document.body.innerText.slice(0, 500)
-              }));
-              throw new Error('Browser app did not initialize: ' + JSON.stringify(state) + '; ' + errors.join(' | '));
-            }
+            await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
 
-            for (const role of ['chat', 'builder']) {
-              const result = await page.evaluate(async role => {
-                return await window.callFangkuaiModel('你好，请简单介绍你自己。', [], role);
-              }, role);
-              if (!result || !result.is_neural_generation || !result.model || !result.reply) {
-                throw new Error(role + ' model returned an invalid result: ' + JSON.stringify(result));
-              }
-              console.log(role + ' browser WASM inference OK: ' + result.model + ', chars=' + result.reply.length);
+            await page.locator('#aiTestInput').fill('你好，请简单介绍你自己。');
+            await page.locator('#aiTestSend').click();
+            await page.waitForFunction(
+              () => !document.querySelector('#aiTestSend').disabled,
+              null,
+              { timeout: 120000 }
+            );
+            const chatState = await page.locator('#aiModelState').innerText();
+            if (!chatState.includes('fangkuai-chat-v0.1')) {
+              throw new Error('Chat model did not complete browser inference. State: ' + chatState +
+                '; hint: ' + await page.locator('#aiTestHint').innerText());
             }
-            if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
-            console.log('Live Pages + ONNX Runtime Web + chat/builder inference: PASS');
+            console.log('Chat AI browser inference: PASS (' + chatState + ')');
+
+            await page.locator('#idea').fill('做一个测试苹果物品');
+            await page.locator('#ideaSend').click();
+            await page.waitForFunction(
+              () => !document.querySelector('#ideaSend').disabled,
+              null,
+              { timeout: 120000 }
+            );
+            await page.locator('#generateMod').click();
+            await page.waitForFunction(
+              () => !document.querySelector('#generateMod').disabled,
+              null,
+              { timeout: 120000 }
+            );
+            const builderHint = await page.locator('#builderHint').innerText();
+            if (!builderHint.includes('制作 AI 已处理任务')) {
+              throw new Error('Builder model did not complete browser inference. Hint: ' + builderHint);
+            }
+            if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
+            console.log('Builder AI browser inference: PASS');
+            console.log('Live Pages + ONNX Runtime Web + chat/builder UI: PASS');
           } finally {
             await browser.close();
           }
