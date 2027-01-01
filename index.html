@@ -576,7 +576,7 @@ root.file('build.gradle','plugins { id \'fabric-loom\' version \'1.9.2\' }\nvers
 var lang={};entries.forEach(function(e){if(e.type!=='feature')lang[(e.type==='item'?'item':'block')+'.'+id+'.'+e.id]=e.name});if(hasDoubleJump){lang['key.'+id+'.double_jump']='二段跳';lang['category.'+id+'.controls']='方块工坊';}var entrypoints={main:[pkg+'.'+cls]};if(hasDoubleJump)entrypoints.client=[pkg+'.DoubleJumpClient'];root.file('src/main/resources/fabric.mod.json',JSON.stringify({schemaVersion:1,id:id,version:ver,name:name,description:'Created with 方块工坊',authors:[author],environment:'*',entrypoints:entrypoints,depends:{fabricloader:'>=0.16.0',minecraft:'~1.21.1',java:'>=21','fabric-api':'*'}},null,2));root.file(assets+'lang/zh_cn.json',JSON.stringify(lang,null,2));root.file('README.txt','Minecraft 1.21.1 Fabric 源码工程，需要 JDK 21。使用 IntelliJ IDEA 打开 Gradle 工程并运行 build。贴图按 assets 目录中的 README 放置。');root.file('.github/workflows/build.yml','name: Build Fabric JAR\non:\n  workflow_dispatch:\n  push:\n    branches: [ main, master ]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: "21"\n      - uses: gradle/actions/setup-gradle@v4\n        with:\n          gradle-version: "8.10.2"\n      - run: gradle build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: '+id+'-fabric-jar\n          path: build/libs/*.jar\n          if-no-files-found: error\n')}
 
 window.bwTestApi = {
-  version: 'double-jump-generator-v3',
+  version: 'double-jump-generator-v4',
   callModel: callFangkuaiModel,
   makePlan: bwMakePlan,
   async generateDoubleJump() {
@@ -1101,7 +1101,7 @@ root.file('build.gradle','plugins { id \'fabric-loom\' version \'1.9.2\' }\nvers
 var lang={};entries.forEach(function(e){if(e.type!=='feature')lang[(e.type==='item'?'item':'block')+'.'+id+'.'+e.id]=e.name});if(hasDoubleJump){lang['key.'+id+'.double_jump']='二段跳';lang['category.'+id+'.controls']='方块工坊';}var entrypoints={main:[pkg+'.'+cls]};if(hasDoubleJump)entrypoints.client=[pkg+'.DoubleJumpClient'];root.file('src/main/resources/fabric.mod.json',JSON.stringify({schemaVersion:1,id:id,version:ver,name:name,description:'Created with 方块工坊',authors:[author],environment:'*',entrypoints:entrypoints,depends:{fabricloader:'>=0.16.0',minecraft:'~1.21.1',java:'>=21','fabric-api':'*'}},null,2));root.file(assets+'lang/zh_cn.json',JSON.stringify(lang,null,2));root.file('README.txt','Minecraft 1.21.1 Fabric 源码工程，需要 JDK 21。使用 IntelliJ IDEA 打开 Gradle 工程并运行 build。贴图按 assets 目录中的 README 放置。');root.file('.github/workflows/build.yml','name: Build Fabric JAR\non:\n  workflow_dispatch:\n  push:\n    branches: [ main, master ]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: "21"\n      - uses: gradle/actions/setup-gradle@v4\n        with:\n          gradle-version: "8.10.2"\n      - run: gradle build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: '+id+'-fabric-jar\n          path: build/libs/*.jar\n          if-no-files-found: error\n')}
 
 window.bwTestApi = {
-  version: 'double-jump-generator-v3',
+  version: 'double-jump-generator-v4',
   callModel: callFangkuaiModel,
   makePlan: bwMakePlan,
   async generateDoubleJump() {
