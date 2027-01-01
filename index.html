@@ -215,14 +215,6 @@ async function bwGetGlossaryHints(text){
     return selected.length?'双语词汇提示：'+selected.join('；')+'。\n':'';
   }catch(e){return ''}
 }
-async function callFangkuaiModel(prompt,history,role){');
-      var pattern=/^[a-z0-9][a-z0-9 -]*$/i.test(word)?new RegExp('(^|[^a-z0-9])'+escaped+'([^a-z0-9]|$)','i'):new RegExp(escaped,'i');
-      if(pattern.test(source))matches.push(word+'='+terms[word]);
-    });
-    var selected=matches.slice(0,6);
-    return selected.length?'双语词汇提示：'+selected.join('；')+'。\\n':'';
-  }catch(e){return ''}
-}
 async function callFangkuaiModel(prompt,history,role){
   var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
   var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\n'}).join('');
