@@ -39,6 +39,32 @@
 - Bedrock 附加包：BP、RP、manifest、实体/方块 JSON、Script API
 - 服务器、多人游戏、存档、数据、性能与故障排查
 
+## 模组生态与下载资料
+
+知识库还包含以下内容，并由聊天 AI 与模组制作 AI 共用：
+
+- Mod：Java 加载器模组、前置依赖、客户端/服务端要求、版本兼容与冲突排查。
+- Plugin：Bukkit/Spigot/Paper/Purpur 服务端插件，以及 Velocity/BungeeCord 代理插件；与 Java 模组区分。
+- Modpack：整合包组成、启动器导入、Java/内存/加载器匹配、备份与更新注意事项。
+- Shader：Java 的 Iris/OptiFine 光影方案，与 Bedrock 视觉管线/光影格式区分。
+- Resource Pack：材质/资源包、贴图、模型、声音、字体、UI、格式版本和安装位置。
+- MC百科：条目用途、分类、模组资料、教程、版本核对与交叉验证。
+- 下载与安装：可信平台、作者主页、文件版本、依赖核对、安装目录、备份和安全检查。
+
+### 常见资料与下载入口
+
+| 网站 | 用途 |
+|---|---|
+| [MC百科](https://www.mcmod.cn/) | 中文模组百科、教程、模组资料与下载线索 |
+| [Modrinth](https://modrinth.com/) | Java 模组、插件、整合包、光影、资源包、数据包 |
+| [CurseForge](https://www.curseforge.com/minecraft) | 模组、整合包、插件、光影、资源包等 |
+| [MCPEDL](https://mcpedl.com/) | 基岩版 Add-On 等社区内容 |
+| [Planet Minecraft](https://www.planetminecraft.com/) | 地图、皮肤、资源包和社区作品 |
+| [Minecraft Marketplace](https://www.minecraft.net/en-us/marketplace) | 基岩版官方内容商店，部分内容收费 |
+| [GitHub](https://github.com/) | 作者源码、官方仓库和 Releases |
+
+下载时必须核对 Java/Bedrock、游戏版本、加载器/服务端核心、文件版本、依赖、客户端/服务端要求和作者。优先作者主页及可信平台；避免不明 EXE 下载器、盗版重打包和来历不明的网盘文件。MC百科用于查资料和线索，具体版本以作者发布页、更新日志为准；不批量复制百科内容，遵守页面许可。
+
 ## 两个 AI 如何使用
 
 - 聊天 AI：回答 Minecraft 问题、解释机制、协助选择平台/版本、分析错误。
