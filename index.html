@@ -205,10 +205,28 @@ async function loadBrowserModel(role){
   if(state)state.textContent='方块工坊双模型已就绪：聊天 AI 与制作 AI 分别在本设备运行。';
   return bwBrowserModels[role];
 }
+var bwBilingualDictionary=null;
+async function bwGetGlossaryHints(text){
+  try{
+    if(!bwBilingualDictionary){
+      var response=await fetch('./public-models/bilingual-dictionary.json');
+      if(!response.ok)return '';
+      bwBilingualDictionary=await response.json();
+    }
+    var terms=bwBilingualDictionary.terms||{},source=String(text||'').toLowerCase(),matches=[];
+    Object.keys(terms).forEach(function(word){
+      var escaped=word.replace(/[.*+?^${}()|[\]\\]/g,'\\async function callFangkuaiModel(prompt,history,role){');
+      var pattern=/^[a-z0-9][a-z0-9 -]*$/i.test(word)?new RegExp('(^|[^a-z0-9])'+escaped+'([^a-z0-9]|$)','i'):new RegExp(escaped,'i');
+      if(pattern.test(source))matches.push(word+'='+terms[word]);
+    });
+    var selected=matches.slice(0,6);
+    return selected.length?'双语词汇提示：'+selected.join('；')+'。\\n':'';
+  }catch(e){return ''}
+}
 async function callFangkuaiModel(prompt,history,role){
   var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
   var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\n'}).join('');
-  var prefix=(transcript+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
+  var glossaryHints=await bwGetGlossaryHints(prompt);\n  var prefix=(glossaryHints+transcript+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
   var unk=Number.isInteger(meta.unk_id)?meta.unk_id:null;var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):unk}).filter(function(id){return id!==null}).slice(-(block-1));
   if(!ids.length)ids=[0];
   var generated=[],maxTokens=role==='builder'?Math.min(180,Math.max(1,block-ids.length)):80;
