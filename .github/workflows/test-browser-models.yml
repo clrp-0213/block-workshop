@@ -173,7 +173,7 @@ jobs:
             console.log('Chat sample: ' + chatGenerated.slice(0, 100));
 
             const builderInference = await page.evaluate(async () => {
-              const result = await window.callFangkuaiModel('请把玩家的模组需求整理成任务对象。', [], 'builder');
+              const result = await window.bwTestApi.callModel('请把玩家的模组需求整理成任务对象。', [], 'builder');
               return { model: result.model, reply: result.reply, notice: result.notice };
             });
             if (!builderInference.model || !builderInference.model.includes('builder') || !builderInference.reply) {
@@ -183,27 +183,22 @@ jobs:
             const builderButtonReady = await page.evaluate(() => typeof document.querySelector('#generateMod').onclick === 'function');
             if (!builderButtonReady) throw new Error('Builder UI click handler is missing.');
             const doubleJumpCheck = await page.evaluate(async () => {
-              const plan = window.bwMakePlan('制作一个可以让玩家二段跳的模组');
-              if (!Array.isArray(plan) || plan.length !== 1 || plan[0].id !== 'double_jump' || plan[0].type !== 'feature') {
-                throw new Error('Double-jump intent was not converted into a feature-only task: ' + JSON.stringify(plan));
+              const result = await window.bwTestApi.generateDoubleJump();
+              const source = result.source;
+              if (!Array.isArray(result.plan) || result.plan.length !== 1 || result.plan[0].id !== 'double_jump' || result.plan[0].type !== 'feature') {
+                throw new Error('Double-jump intent was not converted into a feature-only task: ' + JSON.stringify(result.plan));
               }
-              window.entries = plan;
-              const zip = new window.JSZip();
-              window.javaPack(zip, 'doublejump_test', 'Double Jump Test', '方块工坊测试', '1.0.0');
-              const sourcePath = 'doublejump_test/src/main/java/com/example/doublejump_test/DoubleJumpClient.java';
-              const source = await zip.file(sourcePath).async('string');
-              const metadata = JSON.parse(await zip.file('doublejump_test/src/main/resources/fabric.mod.json').async('string'));
               return {
-                plan,
-                sourcePath,
+                plan: result.plan,
                 hasAirborneKeyPress: source.includes('!client.player.isOnGround()') && source.includes('doubleJumpKey.wasPressed()'),
                 hasSingleExtraJumpLimit: source.includes('extraJumpsUsed < 1'),
                 resetsOnLanding: source.includes('if (client.player.isOnGround()) extraJumpsUsed = 0;'),
-                hasClientEntrypoint: metadata.entrypoints.client && metadata.entrypoints.client.includes('com.example.doublejump_test.DoubleJumpClient')
+                hasClientEntrypoint: result.hasClientEntrypoint,
+                javaSourceHasRealNewlines: source.includes('\\n') === false && source.includes('import net.fabricmc.api.ClientModInitializer;')
               };
             });
             if (!doubleJumpCheck.hasAirborneKeyPress || !doubleJumpCheck.hasSingleExtraJumpLimit ||
-                !doubleJumpCheck.resetsOnLanding || !doubleJumpCheck.hasClientEntrypoint) {
+                !doubleJumpCheck.resetsOnLanding || !doubleJumpCheck.hasClientEntrypoint || !doubleJumpCheck.javaSourceHasRealNewlines) {
               throw new Error('Double-jump source generation failed: ' + JSON.stringify(doubleJumpCheck));
             }
             console.log('Feature planner + Fabric double-jump source generation: PASS | ' + JSON.stringify(doubleJumpCheck));
