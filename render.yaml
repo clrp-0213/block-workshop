@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: fangkuai-dual-ai
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: "python -m pip install --upgrade pip && python -m pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu && python -m pip install --no-cache-dir -r ai-core/space/requirements-render.txt"
+    startCommand: "uvicorn combined_server:app --app-dir ai-core/space --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      - key: CHAT_MODEL_REPO
+        value: ruomarmenjie/fangkuai-chat
+      - key: BUILDER_MODEL_REPO
+        value: ruomarmenjie/fangkuai-builder
+      - key: HF_TOKEN
+        sync: false
