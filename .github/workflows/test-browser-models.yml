@@ -57,7 +57,7 @@ jobs:
           assert "fetch(base+'-vocab.json')" in html
           assert "InferenceSession.create(base+'.onnx'" in html
           assert "callFangkuaiModel(prompt,history,'chat')" in html
-          assert "JSON.stringify({description:description" in html and "'builder')" in html
+          assert "var builderPrompt='制作一个 '+target" in html and "callFangkuaiModel(builderPrompt,[],'builder')" in html
           print("Website model asset loading and separate chat/builder call sites: OK")
           PY
       - name: Set up Node.js
