@@ -205,14 +205,47 @@ async function loadBrowserModel(role){
   if(state)state.textContent='方块工坊双模型已就绪：聊天 AI 与制作 AI 分别在本设备运行。';
   return bwBrowserModels[role];
 }
-var bwBilingualDictionary=null;
+var bwBilingualDictionary=null,bwMinecraftItemCatalog=null;
 async function bwGetGlossaryHints(text){
   try{
-    if(!bwBilingualDictionary){var response=await fetch('./public-models/bilingual-dictionary.json');if(!response.ok)return '';bwBilingualDictionary=await response.json();}
-    var terms=bwBilingualDictionary.terms||{},source=String(text||'').toLowerCase(),matches=[];
-    Object.keys(terms).forEach(function(word){var cn=String(terms[word]||'').toLowerCase();if(source.indexOf(word.toLowerCase())!==-1|| (cn&&source.indexOf(cn)!==-1))matches.push(word+'='+terms[word])});
-    var selected=matches.slice(0,12);
-    return selected.length?'双语词汇提示：'+selected.join('；')+'。\n':'';
+    var source=String(text||'').toLowerCase(),parts=[];
+    if(!bwBilingualDictionary){
+      var dictionaryResponse=await fetch('./public-models/bilingual-dictionary.json');
+      if(dictionaryResponse.ok)bwBilingualDictionary=await dictionaryResponse.json();
+    }
+    if(bwBilingualDictionary){
+      var terms=bwBilingualDictionary.terms||{},matches=[];
+      Object.keys(terms).forEach(function(word){
+        var lower=word.toLowerCase(),cn=String(terms[word]||'').toLowerCase();
+        if((lower.length>1&&source.indexOf(lower)!==-1)||(cn.length>1&&source.indexOf(cn)!==-1))matches.push(word+'='+terms[word]);
+      });
+      if(matches.length)parts.push('双语词汇：'+matches.slice(0,5).join('；'));
+    }
+    if(!bwMinecraftItemCatalog){
+      var itemResponse=await fetch('./public-models/minecraft-java-1.21.1-items.json');
+      if(itemResponse.ok)bwMinecraftItemCatalog=await itemResponse.json();
+    }
+    if(bwMinecraftItemCatalog&&Array.isArray(bwMinecraftItemCatalog.items)){
+      var matchedItems=bwMinecraftItemCatalog.items.filter(function(item){
+        var id=String(item.identifier||'').toLowerCase(),en=String(item.englishName||'').toLowerCase(),cn=String(item.chineseName||'').toLowerCase();
+        return (id.length>9&&source.indexOf(id)!==-1)||(en.length>2&&source.indexOf(en)!==-1)||(cn.length>1&&source.indexOf(cn)!==-1);
+      }).slice(0,3);
+      matchedItems.forEach(function(item){
+        var p=item.properties||{},details=[];
+        if(p.maxStackSize!=null)details.push('最大堆叠'+p.maxStackSize);
+        if(p.maxDurability)details.push('耐久'+p.maxDurability);
+        if(p.food)details.push('饥饿恢复'+p.food.nutrition+'，饱和度'+p.food.saturation);
+        if(p.block){
+          if(p.block.hardness!=null)details.push('硬度'+p.block.hardness);
+          if(p.block.resistance!=null)details.push('爆炸抗性'+p.block.resistance);
+          if(p.block.light>0)details.push('发光等级'+p.block.light);
+        }
+        if(p.repairMaterials&&p.repairMaterials.length)details.push('修复材料'+p.repairMaterials.slice(0,3).join(','));
+        var special=(item.features||[]).find(function(feature){return feature.length>15&&!/最大堆叠|耐久度|硬度|爆炸抗性|可用附魔|可用修复/.test(feature)});
+        parts.push('物品资料：'+item.chineseName+'（'+item.englishName+'，'+item.identifier+'）'+details.join('，')+(special?'；'+special:''));
+      });
+    }
+    return parts.length?parts.join('。')+'。\\n':'';
   }catch(e){return ''}
 }
 async function callFangkuaiModel(prompt,history,role){
