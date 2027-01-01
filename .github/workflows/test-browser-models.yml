@@ -117,9 +117,12 @@ jobs:
               { timeout: 120000 }
             );
             const chatState = await page.locator('#aiModelState').innerText();
-            if (!chatState.includes('fangkuai-chat-v0.1')) {
+            const chatModelName = await page.evaluate(async () =>
+              (await fetch('./public-models/chat-vocab.json', { cache: 'no-store' }).then(r => r.json())).model_name
+            );
+            if (!chatModelName || !chatState.includes(chatModelName)) {
               throw new Error('Chat model did not complete browser inference. State: ' + chatState +
-                '; hint: ' + await page.locator('#aiTestHint').innerText());
+                '; expected model: ' + chatModelName + '; hint: ' + await page.locator('#aiTestHint').innerText());
             }
             console.log('Chat AI browser inference: PASS (' + chatState + ')');
 
@@ -151,11 +154,14 @@ jobs:
               { timeout: 120000 }
             );
             const builderHint = await page.locator('#builderHint').innerText();
-            if (!builderHint.includes('制作 AI 已处理任务')) {
-              throw new Error('Builder model did not complete browser inference. Hint: ' + builderHint);
+            const builderModelName = await page.evaluate(async () =>
+              (await fetch('./public-models/builder-vocab.json', { cache: 'no-store' }).then(r => r.json())).model_name
+            );
+            if (!builderHint.includes('制作 AI 已处理任务') || !builderModelName) {
+              throw new Error('Builder model did not complete browser inference. Model: ' + builderModelName + '; hint: ' + builderHint);
             }
             if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
-            console.log('Builder AI browser inference: PASS');
+            console.log('Builder AI browser inference: PASS (' + builderModelName + ')');
             console.log('Live Pages + ONNX Runtime Web + chat/builder UI: PASS');
           } finally {
             await browser.close();
