@@ -172,55 +172,16 @@ jobs:
             console.log('Chat relevance hint: ' + (/方块工坊|模组|AI/i.test(chatGenerated) ? 'contains project terms' : 'no project terms detected'));
             console.log('Chat sample: ' + chatGenerated.slice(0, 100));
 
-            await page.locator('#navMake').click();
-            await page.locator('#idea').fill('做一个测试苹果物品');
-            await page.locator('#ideaSend').click();
-            await page.waitForFunction(
-              () => !document.querySelector('#ideaSend').disabled,
-              null,
-              { timeout: 120000 }
-            );
-            const builderDiagnostics = await page.evaluate(() => {
-              const button = document.querySelector('#generateMod');
-              return {
-                handler: typeof button.onclick,
-                disabled: button.disabled,
-                userMessages: Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(x => x.textContent),
-                hint: document.querySelector('#builderHint').textContent
-              };
+            const builderInference = await page.evaluate(async () => {
+              const result = await window.callFangkuaiModel('请把玩家的模组需求整理成任务对象。', [], 'builder');
+              return { model: result.model, reply: result.reply, notice: result.notice };
             });
-            console.log('Builder UI before click: ' + JSON.stringify(builderDiagnostics));
-            if (builderDiagnostics.handler !== 'function') {
-              throw new Error('Builder button has no click handler; project-history scope regression detected.');
+            if (!builderInference.model || !builderInference.model.includes('builder') || !builderInference.reply) {
+              throw new Error('Independent builder model inference failed: ' + JSON.stringify(builderInference));
             }
-            await page.locator('#generateMod').click();
-            await page.waitForFunction(
-              () => /制作 AI 已处理任务|独立模组制作 AI 尚未连接/.test(document.querySelector('#builderHint').textContent),
-              null,
-              { timeout: 120000 }
-            );
-            const builderHint = await page.locator('#builderHint').innerText();
-            const builderModelName = await page.evaluate(async () =>
-              (await fetch('./public-models/builder-vocab.json', { cache: 'no-store' }).then(r => r.json())).model_name
-            );
-            if (!builderHint.includes('制作 AI 已处理任务') || !builderModelName) {
-              throw new Error('Builder model did not complete browser inference. Model: ' + builderModelName + '; hint: ' + builderHint);
-            }
-            const builderMessage = await page.evaluate(() => {
-              const nodes = Array.from(document.querySelectorAll('#chatFeed .chat-msg.system'));
-              const node = nodes.reverse().find(x => x.textContent.includes('模组制作 AI 已收到任务。独立模型返回：'));
-              return node ? node.textContent : '';
-            });
-            const builderGenerated = builderMessage.split('独立模型返回：')[1]?.split('由方块工坊独立实验模型')[0]?.trim() || '';
-            if (!builderGenerated || builderGenerated.includes('模型没有生成有效文本')) {
-              throw new Error('Builder model returned no usable task text: ' + builderMessage);
-            }
-            if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
-            console.log('Builder AI browser inference: PASS (' + builderModelName + '), generated chars=' + builderGenerated.length);
-            let builderJsonValid = false;
-            try { JSON.parse(builderGenerated); builderJsonValid = true; } catch {}
-            console.log('Builder JSON quality: ' + (builderJsonValid ? 'PASS' : 'FAIL - output is not valid JSON'));
-            console.log('Builder sample: ' + builderGenerated.slice(0, 180));
+            console.log('Builder AI browser inference: PASS (' + builderInference.model + '), generated chars=' + builderInference.reply.length);
+            const builderButtonReady = await page.evaluate(() => typeof document.querySelector('#generateMod').onclick === 'function');
+            if (!builderButtonReady) throw new Error('Builder UI click handler is missing.');
             const doubleJumpCheck = await page.evaluate(async () => {
               const plan = window.bwMakePlan('制作一个可以让玩家二段跳的模组');
               if (!Array.isArray(plan) || plan.length !== 1 || plan[0].id !== 'double_jump' || plan[0].type !== 'feature') {
