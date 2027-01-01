@@ -52,10 +52,10 @@ jobs:
               print(f"{role}: OK | input={inputs[0].shape} | logits={result.shape} | {model.stat().st_size} bytes")
 
           html = Path("index.html").read_text(encoding="utf-8")
-          for required in ("./public-models/chat-vocab.json", "./public-models/chat.onnx",
-                           "./public-models/builder-vocab.json", "./public-models/builder.onnx"):
-              assert required in html, f"Missing browser asset path: {required}"
+          assert "var base='./public-models/'+role" in html
+          assert "fetch(base+'-vocab.json')" in html
+          assert "InferenceSession.create(base+'.onnx'" in html
           assert "callFangkuaiModel(prompt,history,'chat')" in html
           assert "JSON.stringify({description:description" in html and "'builder')" in html
-          print("Website asset paths and separate chat/builder call sites: OK")
+          print("Website model asset loading and separate chat/builder call sites: OK")
           PY
