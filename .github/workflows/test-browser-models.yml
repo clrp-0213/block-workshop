@@ -47,7 +47,7 @@ jobs:
               ids = np.full((1, block), pad, dtype=np.int32)
               ids[0, :4] = [0, 1, 2, 3]
               result = session.run(["logits"], {"input_ids": ids})[0]
-              assert result.shape == (1, len(meta["vocab"]) + 1), (role, result.shape)
+              assert result.shape == (1, len(meta["vocab"]) + 2), (role, result.shape)
               assert np.isfinite(result).all(), role
               print(f"{role}: OK | input={inputs[0].shape} | logits={result.shape} | {model.stat().st_size} bytes")
 
@@ -116,20 +116,16 @@ jobs:
               };
             });
             console.log('Builder UI before click: ' + JSON.stringify(builderDiagnostics));
+            if (builderDiagnostics.handler !== 'function') {
+              throw new Error('Builder button has no click handler; project-history scope regression detected.');
+            }
             await page.locator('#generateMod').click();
             await page.waitForFunction(
-              () => document.querySelector('#builderHint').textContent !== '工程生成器目前支持基础自定义物品和方块；特殊技能、生物、动画等复杂功能仍需专门实现。',
+              () => /制作 AI 已处理任务|独立模组制作 AI 尚未连接/.test(document.querySelector('#builderHint').textContent),
               null,
               { timeout: 120000 }
             );
-            let builderHint = await page.locator('#builderHint').innerText();
-            if (!builderHint.includes('制作 AI 已处理任务') && builderDiagnostics.handler === 'function') {
-              builderHint = await page.evaluate(async () => {
-                const button = document.querySelector('#generateMod');
-                await button.onclick.call(button);
-                return document.querySelector('#builderHint').textContent;
-              });
-            }
+            const builderHint = await page.locator('#builderHint').innerText();
             if (!builderHint.includes('制作 AI 已处理任务')) {
               throw new Error('Builder model did not complete browser inference. Hint: ' + builderHint);
             }
