@@ -208,14 +208,14 @@ async function loadBrowserModel(role){
 var bwBilingualDictionary=null;
 async function bwGetGlossaryHints(text){
   try{
-    if(!bwBilingualDictionary){
-      var response=await fetch('./public-models/bilingual-dictionary.json');
-      if(!response.ok)return '';
-      bwBilingualDictionary=await response.json();
-    }
+    if(!bwBilingualDictionary){var response=await fetch('./public-models/bilingual-dictionary.json');if(!response.ok)return '';bwBilingualDictionary=await response.json();}
     var terms=bwBilingualDictionary.terms||{},source=String(text||'').toLowerCase(),matches=[];
-    Object.keys(terms).forEach(function(word){
-      var escaped=word.replace(/[.*+?^${}()|[\]\\]/g,'\\async function callFangkuaiModel(prompt,history,role){');
+    Object.keys(terms).forEach(function(word){if(source.indexOf(word.toLowerCase())!==-1)matches.push(word+'='+terms[word])});
+    var selected=matches.slice(0,6);
+    return selected.length?'双语词汇提示：'+selected.join('；')+'。\n':'';
+  }catch(e){return ''}
+}
+async function callFangkuaiModel(prompt,history,role){');
       var pattern=/^[a-z0-9][a-z0-9 -]*$/i.test(word)?new RegExp('(^|[^a-z0-9])'+escaped+'([^a-z0-9]|$)','i'):new RegExp(escaped,'i');
       if(pattern.test(source))matches.push(word+'='+terms[word]);
     });
