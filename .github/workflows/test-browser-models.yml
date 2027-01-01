@@ -93,12 +93,18 @@ jobs:
             }
             if (!knowledgeApiReady) throw new Error('Latest Pages deployment with Minecraft knowledge retrieval is not live yet.');
             const knowledgeChecks = await page.evaluate(async () => {
-              const [java, bedrock, redstone] = await Promise.all([
+              const [java, bedrock, redstone, modpack, plugin, shader, resourcepack, encyclopedia, download] = await Promise.all([
                 window.bwGetMinecraftKnowledgeHints('Java版钻石剑耐久'),
                 window.bwGetMinecraftKnowledgeHints('基岩版苦力怕实体'),
-                window.bwGetMinecraftKnowledgeHints('红石中继器电路')
+                window.bwGetMinecraftKnowledgeHints('红石中继器电路'),
+                window.bwGetMinecraftKnowledgeHints('Fabric整合包怎么安装'),
+                window.bwGetMinecraftKnowledgeHints('Paper服务器插件怎么装'),
+                window.bwGetMinecraftKnowledgeHints('Iris光影Shader'),
+                window.bwGetMinecraftKnowledgeHints('Java材质包资源包'),
+                window.bwGetMinecraftKnowledgeHints('MC百科模组资料'),
+                window.bwGetMinecraftKnowledgeHints('MC百科模组下载地址')
               ]);
-              return { java, bedrock, redstone };
+              return { java, bedrock, redstone, modpack, plugin, shader, resourcepack, encyclopedia, download };
             });
             if (!knowledgeChecks.java.includes('钻石剑') || !knowledgeChecks.java.includes('耐久')) {
               throw new Error('Java item lookup failed: ' + knowledgeChecks.java);
@@ -110,6 +116,10 @@ jobs:
               throw new Error('Shared mechanics lookup failed: ' + knowledgeChecks.redstone);
             }
             console.log('Minecraft knowledge retrieval: PASS | Java item + Bedrock entity + shared mechanics');
+            for (const [key, word] of [['modpack','整合包'],['plugin','服务器插件'],['shader','光影'],['resourcepack','资源包'],['encyclopedia','MC百科'],['download','mcmod.cn']]) {
+              if (!knowledgeChecks[key].includes(word)) throw new Error(key + ' knowledge lookup failed: ' + knowledgeChecks[key]);
+            }
+            console.log('Modding knowledge retrieval: PASS | mods + plugins + modpacks + shaders + resource packs + MC百科 + downloads');
             // Wait until the latest trained model metadata has reached GitHub Pages.
             await page.waitForFunction(async () => {
               try {
