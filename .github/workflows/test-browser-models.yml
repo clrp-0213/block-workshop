@@ -191,6 +191,8 @@ jobs:
               }
               return {
                 plan: result.plan,
+                hasExpectedSourcePath: result.sourcePath === 'doublejump_test/src/main/java/com/example/doublejump_test/DoubleJumpClient.java',
+                generatedFiles: result.files,
                 hasAirborneKeyPress: source.includes('!client.player.isOnGround()') && source.includes('doubleJumpKey.wasPressed()'),
                 hasSingleExtraJumpLimit: source.includes('extraJumpsUsed < 1'),
                 resetsOnLanding: source.includes('if (client.player.isOnGround()) extraJumpsUsed = 0;'),
@@ -198,7 +200,7 @@ jobs:
                 javaSourceHasRealNewlines: source.includes('\\n') === false && source.includes('import net.fabricmc.api.ClientModInitializer;')
               };
             });
-            if (!doubleJumpCheck.hasAirborneKeyPress || !doubleJumpCheck.hasSingleExtraJumpLimit ||
+            if (!doubleJumpCheck.hasExpectedSourcePath || !doubleJumpCheck.hasAirborneKeyPress || !doubleJumpCheck.hasSingleExtraJumpLimit ||
                 !doubleJumpCheck.resetsOnLanding || !doubleJumpCheck.hasClientEntrypoint || !doubleJumpCheck.javaSourceHasRealNewlines) {
               throw new Error('Double-jump source generation failed: ' + JSON.stringify(doubleJumpCheck));
             }
