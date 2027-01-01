@@ -218,7 +218,8 @@ async function bwGetGlossaryHints(text){
 async function callFangkuaiModel(prompt,history,role){
   var state=await loadBrowserModel(role),meta=state.meta,block=meta.block_size,pad=meta.pad_id;
   var transcript=(history||[]).slice(-5).map(function(item){return (item.role==='user'?'用户：':'方块工坊：')+String(item.text||'').slice(0,220)+'\n'}).join('');
-  var glossaryHints=await bwGetGlossaryHints(prompt);\n  var prefix=(glossaryHints+transcript+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
+  var glossaryHints=await bwGetGlossaryHints(prompt);
+  var prefix=(glossaryHints+transcript+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
   var unk=Number.isInteger(meta.unk_id)?meta.unk_id:null;var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):unk}).filter(function(id){return id!==null}).slice(-(block-1));
   if(!ids.length)ids=[0];
   var generated=[],maxTokens=role==='builder'?Math.min(180,Math.max(1,block-ids.length)):80;
