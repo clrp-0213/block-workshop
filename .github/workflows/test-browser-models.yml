@@ -83,6 +83,25 @@ jobs:
             const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
             if (!response || !response.ok()) throw new Error('GitHub Pages HTTP status: ' + response?.status());
             await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
+            await page.waitForFunction(() => typeof window.bwGetMinecraftKnowledgeHints === 'function', null, { timeout: 30000 });
+            const knowledgeChecks = await page.evaluate(async () => {
+              const [java, bedrock, redstone] = await Promise.all([
+                window.bwGetMinecraftKnowledgeHints('Java版钻石剑耐久'),
+                window.bwGetMinecraftKnowledgeHints('基岩版苦力怕实体'),
+                window.bwGetMinecraftKnowledgeHints('红石中继器电路')
+              ]);
+              return { java, bedrock, redstone };
+            });
+            if (!knowledgeChecks.java.includes('钻石剑') || !knowledgeChecks.java.includes('耐久')) {
+              throw new Error('Java item lookup failed: ' + knowledgeChecks.java);
+            }
+            if (!knowledgeChecks.bedrock.includes('苦力怕')) {
+              throw new Error('Bedrock entity lookup failed: ' + knowledgeChecks.bedrock);
+            }
+            if (!knowledgeChecks.redstone.includes('红石')) {
+              throw new Error('Shared mechanics lookup failed: ' + knowledgeChecks.redstone);
+            }
+            console.log('Minecraft knowledge retrieval: PASS | Java item + Bedrock entity + shared mechanics');
             // Wait until the latest trained model metadata has reached GitHub Pages.
             await page.waitForFunction(async () => {
               try {
