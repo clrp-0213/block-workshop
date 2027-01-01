@@ -148,21 +148,27 @@ $('generateMod').onclick=async function(){
  var btn=$('generateMod');
  try{
   if(!entries.length)extractBasicEntries();
-  btn.disabled=true;$('builderHint').textContent='正在把已确认的制作需求交给独立的模组制作 AI…';
+  btn.disabled=true;
+  addChat('我先把刚才确认的需求整理一下，核对目标版本、加载器和要添加的内容。','system');
+  $('builderHint').textContent='正在整理制作需求…';
   var description=Array.from(document.querySelectorAll('#chatFeed .chat-msg.user')).map(function(x){return x.textContent}).join('\n');
   try{
    var targetVersion=platform==='bedrock'?$('bedrockVersion').value:$('javaVersion').value;
    var target=platform==='bedrock'?'基岩版 '+targetVersion+' Add-On':'Java '+$('loader').value+' '+targetVersion;
    var detected=entries.slice(0,5).map(function(x){return x.name+'（'+x.type+'）'}).join('、')||'待识别';
    var builderPrompt='制作一个 '+target+' 模组。玩家需求：'+description.slice(-100)+'。已识别内容：'+detected+'。请输出工程任务 JSON。';
+   addChat('需求整理好了：目标是 '+target+'，目前识别到 '+detected+'。我现在把这份任务交给独立的模组制作 AI 处理。','system');
+   $('builderHint').textContent='模组制作 AI 正在分析需求…';
    var maker=await callFangkuaiModel(builderPrompt,[],'builder');
-   addChat('模组制作 AI 已收到任务。独立模型返回：\n'+maker.reply+'\n'+(maker.notice||''),'system');
-   $('builderHint').textContent='制作 AI 已处理任务；随后由当前工程生成器输出基础工程。模型生成的方案仍需构建和游戏内测试。';
+   addChat('制作 AI 已返回它的方案。我先把结果交代给你；接下来由工程生成器按当前支持范围生成基础文件。\n'+maker.reply,'system');
+   $('builderHint').textContent='制作方案已返回，正在生成基础工程文件；生成结果仍需实际编译和游戏内测试。';
   }catch(modelError){
-   $('builderHint').textContent='独立模组制作 AI 尚未连接（'+modelError.message+'）。先使用基础工程模板；不会把聊天 AI 冒充成制作 AI。';
+   addChat('制作 AI 这次没有成功连接：'+modelError.message+'。我会先用现有的基础工程模板继续，不会把模板生成说成 AI 已完成全部制作。','system');
+   $('builderHint').textContent='制作 AI 未连接，正在使用基础工程模板；不会把聊天 AI 冒充成制作 AI。';
   }
+  addChat('现在开始生成工程文件。完成后你可以检查导出的内容，再进行编译和游戏内测试。','system');
   $('export').click();
- }catch(e){$('builderHint').textContent=e.message}
+ }catch(e){$('builderHint').textContent=e.message;addChat('生成过程中遇到问题：'+e.message,'system')}
  finally{btn.disabled=false}
 };
 $('compileMod').onclick=async function(){
