@@ -83,7 +83,15 @@ jobs:
             const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
             if (!response || !response.ok()) throw new Error('GitHub Pages HTTP status: ' + response?.status());
             await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
-            await page.waitForFunction(() => typeof window.bwGetMinecraftKnowledgeHints === 'function', null, { timeout: 30000 });
+            let knowledgeApiReady = false;
+            for (let attempt = 0; attempt < 24; attempt++) {
+              knowledgeApiReady = await page.evaluate(() => typeof window.bwGetMinecraftKnowledgeHints === 'function');
+              if (knowledgeApiReady) break;
+              await page.waitForTimeout(5000);
+              await page.reload({ waitUntil: 'domcontentloaded' });
+              await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
+            }
+            if (!knowledgeApiReady) throw new Error('Latest Pages deployment with Minecraft knowledge retrieval is not live yet.');
             const knowledgeChecks = await page.evaluate(async () => {
               const [java, bedrock, redstone] = await Promise.all([
                 window.bwGetMinecraftKnowledgeHints('Java版钻石剑耐久'),
