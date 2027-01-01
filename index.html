@@ -111,7 +111,7 @@ input,select{background:#0c131e;border-color:#34435a;color:#e6eaf2}
 </aside></main><footer>方块工坊 · GitHub Pages 在线版</footer>
 <script>
 (function(){var $=function(x){return document.getElementById(x)},platform='java',kind='item',entries=[];function syncOptions(){var loader=$('loader').value,gv=$('javaVersion').value;if($('pversion'))$('pversion').textContent=platform==='java'?gv:platform==='bedrock'?$('bedrockVersion').value:$('leviVersion').value;if($('pplatform'))$('pplatform').textContent=platform==='java'?'Java · '+$('loader').selectedOptions[0].text:platform==='bedrock'?'基岩版 · Add-On':'基岩版 · C++ / LeviLamina';$('javaInfo').textContent=platform==='java'?(loader==='fabric'&&gv==='1.21.1'?'Java 1.21.1 + Fabric：生成构建工程，附带 CI 编译 JAR 工作流。':'当前选择：Minecraft '+gv+' + '+loader+'，该组合尚未适配。'):'';$('cppInfo').classList.toggle('hidden',platform!=='cpp')}
-function render(){var l=$('list');l.innerHTML='';if(!entries.length)l.innerHTML='<div class="empty">还没有添加内容</div>';entries.forEach(function(e,i){var d=document.createElement('div');d.className='entry';var t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=e.name;s.textContent=(e.type==='item'?'物品':'方块')+' · '+e.id;t.append(b,s);var x=document.createElement('button');x.textContent='删除';x.onclick=function(){entries.splice(i,1);render()};d.append(t,x);l.append(d)});$('pitems').textContent=entries.filter(function(e){return e.type==='item'}).length;$('pblocks').textContent=entries.filter(function(e){return e.type==='block'}).length;$('pid').textContent=$('id').value}
+function render(){var l=$('list');l.innerHTML='';if(!entries.length)l.innerHTML='<div class="empty">还没有添加内容</div>';entries.forEach(function(e,i){var d=document.createElement('div');d.className='entry';var t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=e.name;s.textContent=(e.type==='feature'?'特殊功能':e.type==='item'?'物品':'方块')+' · '+e.id;t.append(b,s);var x=document.createElement('button');x.textContent='删除';x.onclick=function(){entries.splice(i,1);render()};d.append(t,x);l.append(d)});$('pitems').textContent=entries.filter(function(e){return e.type==='item'}).length;$('pblocks').textContent=entries.filter(function(e){return e.type==='block'}).length;$('pid').textContent=$('id').value}
 $('id').oninput=render;
 try{$('workerUrl').value=localStorage.getItem('bw_worker_url')||'';$('workerKey').value=localStorage.getItem('bw_worker_key')||''}catch(e){} $('workerUrl').addEventListener('change',function(){try{localStorage.setItem('bw_worker_url',this.value.trim())}catch(e){}});$('workerKey').addEventListener('change',function(){try{localStorage.setItem('bw_worker_key',this.value)}catch(e){}});function apiHeaders(){return {'X-Workbench-Key':$('workerKey').value.trim()}}
 $('name').addEventListener('input',function(){$('sideProject').textContent=this.value||'未命名项目'});
@@ -168,13 +168,15 @@ function extractBasicEntries(){
   if(/剑|法杖|食物|药水|物品|工具|弓|盾|镐|斧|铲/.test(userText))matches=['自定义物品'];
   else if(/方块|矿石|机器|箱子|工作台|矿/.test(userText))matches=['自定义方块'];
  }
- if(!matches.length)throw new Error('目前基础生成器先支持自定义物品和方块。请描述例如“做一个铜剑”或“添加一个发光矿石方块”。');
+ var featureSpecs=bwDetectFeatureSpecs(userText);
+ if(!matches.length&&!featureSpecs.length)throw new Error('目前还没有识别出可生成的物品、方块或已支持的特殊功能。请继续描述具体效果。');
  entries=[];
  matches.forEach(function(name,i){
   var isBlock=/方块|矿石|机器|箱子|工作台|石头|矿/.test(name)||(/方块|矿石|机器|箱子|工作台/.test(userText)&&matches.length===1);
   var type=isBlock?'block':'item';
   entries.push({name:name,id:(type==='block'?'custom_block_':'custom_item_')+(i+1),type:type,stack:64});
  });
+ entries=entries.concat(featureSpecs);
  render();saveHistory();
  return entries;
 }
@@ -189,8 +191,8 @@ $('generateMod').onclick=async function(){
   try{
    var targetVersion=platform==='bedrock'?$('bedrockVersion').value:$('javaVersion').value;
    var target=platform==='bedrock'?'基岩版 '+targetVersion+' Add-On':'Java '+$('loader').value+' '+targetVersion;
-   var detected=entries.slice(0,5).map(function(x){return x.name+'（'+x.type+'）'}).join('、')||'待识别';
-   var builderPrompt='制作一个 '+target+' 模组。玩家需求：'+description.slice(-100)+'。已识别内容：'+detected+'。请输出工程任务 JSON。';
+   var detected=entries.slice(0,5).map(function(x){return x.name+'（'+(x.type==='feature'?'特殊功能':x.type==='block'?'方块':'物品')+'）'}).join('、')||'待识别';
+   var featureSpecs=bwDetectFeatureSpecs(description);var builderTask={schema:'fangkuai.mod-task.v1',target:{edition:platform,game_version:targetVersion,loader:platform==='java'?$('loader').value:null},request:description,content:entries.filter(function(x){return x.type!=='feature'}),features:featureSpecs,output:{format:'project-source',require_compile:true}};var builderPrompt='请分析以下结构化模组任务，只输出符合 schema 的 JSON，不要编造未支持功能。任务：'+JSON.stringify(builderTask);
    addChat('需求整理好了：目标是 '+target+'，目前识别到 '+detected+'。我现在把这份任务交给独立的模组制作 AI 处理。','system');
    $('builderHint').textContent='模组制作 AI 正在分析需求…';
    var maker=await callFangkuaiModel(builderPrompt,[],'builder');
@@ -462,14 +464,20 @@ $('ideaSend').onclick=async function(){
 
 /* 方块工坊本地制作助手：无需外部 AI API */
 var bwPendingIdea='';
+function bwDetectFeatureSpecs(text){
+ var p=String(text||'');var specs=[];
+ if(/二段跳|双重跳跃|空中再跳|空中二次跳|double[ -]?jump/i.test(p))specs.push({id:'double_jump',type:'feature',name:'二段跳',description:'玩家离地后可按自定义按键额外跳跃一次，落地后重置次数。',status:'implemented'});
+ return specs;
+}
 function bwMakePlan(text){
+ var featureSpecs=bwDetectFeatureSpecs(text);
  var isBlock=/方块|矿石|机器|箱子|工作台|矿/.test(text);
  var names=[],re=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\s*(?:一把|一件|一块|一个)?\s*([\u4e00-\u9fa5A-Za-z0-9_]{1,16})/g,m;
  while((m=re.exec(text))&&names.length<6){var n=m[1].replace(/[，。！？、；,.!?;].*$/,'');if(n&&!names.includes(n))names.push(n)}
  if(!names.length&&/剑|法杖|食物|药水|工具|弓|盾|镐|斧|铲/.test(text))names=['自定义物品'];
  if(!names.length&&isBlock)names=['自定义方块'];
- if(!names.length)return null;
- return names.map(function(name,i){var block=/方块|矿石|机器|箱子|工作台|石头|矿/.test(name)||(/方块|矿石|机器|箱子|工作台/.test(text)&&names.length===1);return {name:name,id:(block?'custom_block_':'custom_item_')+(i+1),type:block?'block':'item',stack:64}});
+ var planned=names.map(function(name,i){var block=/方块|矿石|机器|箱子|工作台|石头|矿/.test(name)||(/方块|矿石|机器|箱子|工作台/.test(text)&&names.length===1);return {name:name,id:(block?'custom_block_':'custom_item_')+(i+1),type:block?'block':'item',stack:64}});
+ return planned.concat(featureSpecs);
 }
 function bwOfflineReply(raw){
  var text=raw.trim(),combined=(bwPendingIdea+' '+text).trim();
@@ -553,13 +561,15 @@ function bwAddTexture(root,path,seed,isBlock){
  root.file(path,canvas.toDataURL('image/png').split(',')[1],{base64:true});
 }
 function javaPack(z,id,name,author,ver){var root=z.folder(id),pkg='com.example.'+id.replace(/^[0-9]/,'m_'),cls=id.split('_').map(function(s){return s.charAt(0).toUpperCase()+s.slice(1)}).join(''),assets='src/main/resources/assets/'+id+'/',code='package '+pkg+';\nimport net.fabricmc.api.ModInitializer;\nimport net.minecraft.registry.Registries;\nimport net.minecraft.registry.Registry;\nimport net.minecraft.util.Identifier;\nimport net.minecraft.item.Item;\n';if(entries.some(function(e){return e.type==='block'}))code+='import net.minecraft.block.Block;\nimport net.minecraft.block.AbstractBlock;\nimport net.minecraft.block.MapColor;\nimport net.minecraft.item.BlockItem;\n';code+='public class '+cls+' implements ModInitializer {\n public static final String MOD_ID="'+id+'";\n';
-entries.forEach(function(e){if(e.type==='item'){code+=' public static final Item '+e.id.toUpperCase()+'=Registry.register(Registries.ITEM,Identifier.of(MOD_ID,"'+e.id+'"),new Item(new Item.Settings().maxCount('+e.stack+')));\n';root.file(assets+'models/item/'+e.id+'.json',JSON.stringify({parent:'minecraft:item/generated',textures:{layer0:id+':item/'+e.id}},null,2));bwAddTexture(root,assets+'textures/item/'+e.id+'.png',e.id,false);root.file(assets+'textures/item/README.txt','已自动生成基础像素贴图，可自行替换。')}else{code+=' public static final Block '+e.id.toUpperCase()+'=Registry.register(Registries.BLOCK,Identifier.of(MOD_ID,"'+e.id+'"),new Block(AbstractBlock.Settings.create().strength(2.0f).mapColor(MapColor.STONE_GRAY)));\n public static final Item '+e.id.toUpperCase()+'_ITEM=Registry.register(Registries.ITEM,Identifier.of(MOD_ID,"'+e.id+'"),new BlockItem('+e.id.toUpperCase()+',new Item.Settings()));\n';root.file(assets+'blockstates/'+e.id+'.json',JSON.stringify({variants:{'':{model:id+':block/'+e.id}}},null,2));root.file(assets+'models/block/'+e.id+'.json',JSON.stringify({parent:'minecraft:block/cube_all',textures:{all:id+':block/'+e.id}},null,2));root.file(assets+'models/item/'+e.id+'.json',JSON.stringify({parent:id+':block/'+e.id},null,2));bwAddTexture(root,assets+'textures/block/'+e.id+'.png',e.id,true);root.file(assets+'textures/block/README.txt','已自动生成基础像素贴图，可自行替换。')}});
-entries.forEach(function(e){root.file('src/main/resources/data/'+id+'/recipe/'+e.id+'.json',JSON.stringify({type:'minecraft:crafting_shapeless',ingredients:[{item:'minecraft:iron_ingot'}],result:{id:id+':'+e.id,count:1}},null,2))});
+entries.forEach(function(e){if(e.type==='feature')return;if(e.type==='item'){code+=' public static final Item '+e.id.toUpperCase()+'=Registry.register(Registries.ITEM,Identifier.of(MOD_ID,"'+e.id+'"),new Item(new Item.Settings().maxCount('+e.stack+')));\n';root.file(assets+'models/item/'+e.id+'.json',JSON.stringify({parent:'minecraft:item/generated',textures:{layer0:id+':item/'+e.id}},null,2));bwAddTexture(root,assets+'textures/item/'+e.id+'.png',e.id,false);root.file(assets+'textures/item/README.txt','已自动生成基础像素贴图，可自行替换。')}else if(e.type==='block'){code+=' public static final Block '+e.id.toUpperCase()+'=Registry.register(Registries.BLOCK,Identifier.of(MOD_ID,"'+e.id+'"),new Block(AbstractBlock.Settings.create().strength(2.0f).mapColor(MapColor.STONE_GRAY)));\n public static final Item '+e.id.toUpperCase()+'_ITEM=Registry.register(Registries.ITEM,Identifier.of(MOD_ID,"'+e.id+'"),new BlockItem('+e.id.toUpperCase()+',new Item.Settings()));\n';root.file(assets+'blockstates/'+e.id+'.json',JSON.stringify({variants:{'':{model:id+':block/'+e.id}}},null,2));root.file(assets+'models/block/'+e.id+'.json',JSON.stringify({parent:'minecraft:block/cube_all',textures:{all:id+':block/'+e.id}},null,2));root.file(assets+'models/item/'+e.id+'.json',JSON.stringify({parent:id+':block/'+e.id},null,2));bwAddTexture(root,assets+'textures/block/'+e.id+'.png',e.id,true);root.file(assets+'textures/block/README.txt','已自动生成基础像素贴图，可自行替换。')}});
+entries.forEach(function(e){if(e.type!=='feature')root.file('src/main/resources/data/'+id+'/recipe/'+e.id+'.json',JSON.stringify({type:'minecraft:crafting_shapeless',ingredients:[{item:'minecraft:iron_ingot'}],result:{id:id+':'+e.id,count:1}},null,2))});
+var hasDoubleJump=entries.some(function(e){return e.id==='double_jump'});
+if(hasDoubleJump){var clientCode='package '+pkg+';\\n\\nimport net.fabricmc.api.ClientModInitializer;\\nimport net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;\\nimport net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;\\nimport net.minecraft.client.option.KeyBinding;\\nimport net.minecraft.client.util.InputUtil;\\nimport org.lwjgl.glfw.GLFW;\\n\\npublic class DoubleJumpClient implements ClientModInitializer {\\n    private static KeyBinding doubleJumpKey;\\n    private static int extraJumpsUsed = 0;\\n    @Override public void onInitializeClient() {\\n        doubleJumpKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.'+id+'.double_jump", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.'+id+'.controls"));\\n        ClientTickEvents.END_CLIENT_TICK.register(client -> {\\n            if (client.player == null || client.world == null) { extraJumpsUsed = 0; return; }\\n            if (client.player.isOnGround()) extraJumpsUsed = 0;\\n            if (!client.player.isOnGround() && extraJumpsUsed < 1 && doubleJumpKey.wasPressed()) {\\n                client.player.jump();\\n                extraJumpsUsed++;\\n            }\\n        });\\n    }\\n}\\n';root.file('src/client/java/'+pkg.replace(/\\./g,'/')+'/DoubleJumpClient.java',clientCode);}
 code+=' @Override public void onInitialize(){System.out.println("Loaded '+name.replace(/"/g,'')+'!");}\n}\n';root.file('src/main/java/'+pkg.replace(/\./g,'/')+'/'+cls+'.java',code);
 root.file('settings.gradle',"pluginManagement { repositories { maven { url = 'https://maven.fabricmc.net/' }; gradlePluginPortal() } }\nrootProject.name='"+id+"'\n");
 root.file('gradle.properties','org.gradle.jvmargs=-Xmx2G\nminecraft_version=1.21.1\nyarn_mappings=1.21.1+build.3\nloader_version=0.16.10\nfabric_version=0.110.0+1.21.1\nmod_version='+ver+'\nmaven_group='+pkg+'\narchives_base_name='+id+'\n');
 root.file('build.gradle','plugins { id \'fabric-loom\' version \'1.9.2\' }\nversion=project.mod_version\ngroup=project.maven_group\nbase { archivesName=project.archives_base_name }\nrepositories { mavenCentral() }\ndependencies { minecraft "com.mojang:minecraft:$'+'{project.minecraft_version}"; mappings "net.fabricmc:yarn:$'+'{project.yarn_mappings}:v2"; modImplementation "net.fabricmc:fabric-loader:$'+'{project.loader_version}"; modImplementation "net.fabricmc.fabric-api:fabric-api:$'+'{project.fabric_version}" }\nprocessResources { inputs.property \'version\',project.version; filesMatching(\'fabric.mod.json\'){expand \'version\':project.version} }\njava { toolchain { languageVersion=JavaLanguageVersion.of(21) }; withSourcesJar() }\n');
-var lang={};entries.forEach(function(e){lang[(e.type==='item'?'item':'block')+'.'+id+'.'+e.id]=e.name});root.file('src/main/resources/fabric.mod.json',JSON.stringify({schemaVersion:1,id:id,version:ver,name:name,description:'Created with 方块工坊',authors:[author],environment:'*',entrypoints:{main:[pkg+'.'+cls]},depends:{fabricloader:'>=0.16.0',minecraft:'~1.21.1',java:'>=21','fabric-api':'*'}},null,2));root.file(assets+'lang/zh_cn.json',JSON.stringify(lang,null,2));root.file('README.txt','Minecraft 1.21.1 Fabric 源码工程，需要 JDK 21。使用 IntelliJ IDEA 打开 Gradle 工程并运行 build。贴图按 assets 目录中的 README 放置。');root.file('.github/workflows/build.yml','name: Build Fabric JAR\non:\n  workflow_dispatch:\n  push:\n    branches: [ main, master ]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: "21"\n      - uses: gradle/actions/setup-gradle@v4\n        with:\n          gradle-version: "8.10.2"\n      - run: gradle build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: '+id+'-fabric-jar\n          path: build/libs/*.jar\n          if-no-files-found: error\n')}
+var lang={};entries.forEach(function(e){if(e.type!=='feature')lang[(e.type==='item'?'item':'block')+'.'+id+'.'+e.id]=e.name});if(hasDoubleJump){lang['key.'+id+'.double_jump']='二段跳';lang['category.'+id+'.controls']='方块工坊';}var entrypoints={main:[pkg+'.'+cls]};if(hasDoubleJump)entrypoints.client=[pkg+'.DoubleJumpClient'];root.file('src/main/resources/fabric.mod.json',JSON.stringify({schemaVersion:1,id:id,version:ver,name:name,description:'Created with 方块工坊',authors:[author],environment:'*',entrypoints:entrypoints,depends:{fabricloader:'>=0.16.0',minecraft:'~1.21.1',java:'>=21','fabric-api':'*'}},null,2));root.file(assets+'lang/zh_cn.json',JSON.stringify(lang,null,2));root.file('README.txt','Minecraft 1.21.1 Fabric 源码工程，需要 JDK 21。使用 IntelliJ IDEA 打开 Gradle 工程并运行 build。贴图按 assets 目录中的 README 放置。');root.file('.github/workflows/build.yml','name: Build Fabric JAR\non:\n  workflow_dispatch:\n  push:\n    branches: [ main, master ]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: "21"\n      - uses: gradle/actions/setup-gradle@v4\n        with:\n          gradle-version: "8.10.2"\n      - run: gradle build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: '+id+'-fabric-jar\n          path: build/libs/*.jar\n          if-no-files-found: error\n')}
 function cppPack(z,id,name,author,ver,leviVersion,targetType){
 var root=z.folder(id),target=id.replace(/[^a-zA-Z0-9_-]/g,'-'),cls=target.split(/[-_]/).map(function(s){return s.charAt(0).toUpperCase()+s.slice(1)}).join('');
 var xmake='add_rules("mode.debug", "mode.release")\n'+
@@ -951,14 +961,20 @@ $('ideaSend').onclick=async function(){
 
 /* 方块工坊本地制作助手：无需外部 AI API */
 var bwPendingIdea='';
+function bwDetectFeatureSpecs(text){
+ var p=String(text||'');var specs=[];
+ if(/二段跳|双重跳跃|空中再跳|空中二次跳|double[ -]?jump/i.test(p))specs.push({id:'double_jump',type:'feature',name:'二段跳',description:'玩家离地后可按自定义按键额外跳跃一次，落地后重置次数。',status:'implemented'});
+ return specs;
+}
 function bwMakePlan(text){
+ var featureSpecs=bwDetectFeatureSpecs(text);
  var isBlock=/方块|矿石|机器|箱子|工作台|矿/.test(text);
  var names=[],re=/(?:做一个|制作一个|添加一个|创建一个|生成一个|做个|来个|我想要|我要|添加|制作|做)\s*(?:一把|一件|一块|一个)?\s*([\u4e00-\u9fa5A-Za-z0-9_]{1,16})/g,m;
  while((m=re.exec(text))&&names.length<6){var n=m[1].replace(/[，。！？、；,.!?;].*$/,'');if(n&&!names.includes(n))names.push(n)}
  if(!names.length&&/剑|法杖|食物|药水|工具|弓|盾|镐|斧|铲/.test(text))names=['自定义物品'];
  if(!names.length&&isBlock)names=['自定义方块'];
- if(!names.length)return null;
- return names.map(function(name,i){var block=/方块|矿石|机器|箱子|工作台|石头|矿/.test(name)||(/方块|矿石|机器|箱子|工作台/.test(text)&&names.length===1);return {name:name,id:(block?'custom_block_':'custom_item_')+(i+1),type:block?'block':'item',stack:64}});
+ var planned=names.map(function(name,i){var block=/方块|矿石|机器|箱子|工作台|石头|矿/.test(name)||(/方块|矿石|机器|箱子|工作台/.test(text)&&names.length===1);return {name:name,id:(block?'custom_block_':'custom_item_')+(i+1),type:block?'block':'item',stack:64}});
+ return planned.concat(featureSpecs);
 }
 function bwOfflineReply(raw){
  var text=raw.trim(),combined=(bwPendingIdea+' '+text).trim();
