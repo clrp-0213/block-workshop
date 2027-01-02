@@ -78,7 +78,10 @@ jobs:
           const browser = await chromium.launch({ headless: true });
           const page = await browser.newPage();
           const errors = [];
-          page.on('pageerror', error => errors.push(error.message));
+          const browserLogs = [];
+          page.on('pageerror', error => errors.push(error.stack || error.message));
+          page.on('console', message => { if (message.type() === 'error') browserLogs.push(message.text()); });
+          page.on('requestfailed', request => browserLogs.push('REQUEST FAILED ' + request.url() + ' ' + request.failure()?.errorText));
 
           try {
             const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -92,7 +95,7 @@ jobs:
               await page.reload({ waitUntil: 'domcontentloaded' });
               await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
             }
-            if (!knowledgeApiReady) throw new Error('Latest Pages deployment with Minecraft knowledge retrieval is not live yet.');
+            if (!knowledgeApiReady) throw new Error('Knowledge API missing. pageErrors=' + JSON.stringify(errors) + ' consoleErrors=' + JSON.stringify(browserLogs) + ' globals=' + await page.evaluate(() => Object.keys(window).filter(k => /bw|fangkuai/i.test(k)).join(',')));
             await page.waitForFunction(async () => {
               try {
                 const response = await fetch('./public-models/modding-reference.json', { cache: 'no-store' });
