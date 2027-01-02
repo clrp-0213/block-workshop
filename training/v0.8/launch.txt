@@ -1,1 +1,1 @@
-Launch the v0.8 dual-model training run. Include training/v0.8/chat.jsonl only in the chat model curriculum and training/v0.8/builder.jsonl only in the builder model curriculum. Preserve separate model outputs and validate ONNX exports.
+Launch the v0.8 dual-model training run with corrected v0.8 artifact names. Include training/v0.8/chat.jsonl only in the chat model curriculum and training/v0.8/builder.jsonl only in the builder model curriculum. Preserve separate model outputs and validate ONNX exports.
