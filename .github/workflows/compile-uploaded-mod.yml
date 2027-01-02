@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -92,3 +92,27 @@ jobs:
             !${{ steps.project.outputs.dir }}/build/libs/*-sources.jar
           if-no-files-found: error
           retention-days: 30
+      - name: Publish downloadable JAR release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          jars=(${{ steps.project.outputs.dir }}/build/libs/*.jar)
+          release_jars=()
+          for jar in "${jars[@]}"; do
+            [[ "$jar" == *-sources.jar ]] || release_jars+=("$jar")
+          done
+          if [ "${#release_jars[@]}" -eq 0 ]; then
+            echo "没有找到可发布的 JAR。" >&2
+            exit 1
+          fi
+          tag="fangkuai-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" "${release_jars[@]}" \\
+            --title "方块工坊模组构建 #${GITHUB_RUN_NUMBER}" \\
+            --notes "由方块工坊 GitHub Actions 自动编译。构建成功的 JAR 文件已附在此 Release。" \\
+            --latest
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/$tag"
+          echo "## 模组已编译完成" >> "$GITHUB_STEP_SUMMARY"
+          echo "下载地址：$url" >> "$GITHUB_STEP_SUMMARY"
+          echo "JAR 文件已发布为公开下载附件。" >> "$GITHUB_STEP_SUMMARY"
