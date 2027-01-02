@@ -4,3 +4,5 @@ builder.jsonl: 40 original structured mod-engineering examples
 Train independently; do not merge role datasets.
 
 Dataset expansion completed; retrain from the complete v0.4 corpora.
+
+Expanded v0.5 curricula: 105 chat examples and 125 builder examples. Retrain both independent specialists.
