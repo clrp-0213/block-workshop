@@ -94,10 +94,14 @@ jobs:
             }
             if (!knowledgeApiReady) throw new Error('Latest Pages deployment with Minecraft knowledge retrieval is not live yet.');
             const knowledgeChecks = await page.evaluate(async () => {
-              const [java, bedrock, redstone, modpack, plugin, shader, resourcepack, encyclopedia, download] = await Promise.all([
+              const [java, bedrock, redstone, fabric, bedrockDev, multiplayer, build, modpack, plugin, shader, resourcepack, encyclopedia, download] = await Promise.all([
                 window.bwGetMinecraftKnowledgeHints('Java版钻石剑耐久'),
                 window.bwGetMinecraftKnowledgeHints('基岩版苦力怕实体'),
                 window.bwGetMinecraftKnowledgeHints('红石中继器电路'),
+                window.bwGetMinecraftKnowledgeHints('Java Fabric 1.21.1 注册物品和方块'),
+                window.bwGetMinecraftKnowledgeHints('基岩版 1.21.80 manifest Script API'),
+                window.bwGetMinecraftKnowledgeHints('多人游戏网络同步服务器校验'),
+                window.bwGetMinecraftKnowledgeHints('Fabric Gradle build 编译测试'),
                 window.bwGetMinecraftKnowledgeHints('Fabric整合包怎么安装'),
                 window.bwGetMinecraftKnowledgeHints('Paper服务器插件怎么装'),
                 window.bwGetMinecraftKnowledgeHints('Iris光影Shader'),
@@ -105,7 +109,7 @@ jobs:
                 window.bwGetMinecraftKnowledgeHints('MC百科模组资料'),
                 window.bwGetMinecraftKnowledgeHints('MC百科模组下载地址')
               ]);
-              return { java, bedrock, redstone, modpack, plugin, shader, resourcepack, encyclopedia, download };
+              return { java, bedrock, redstone, fabric, bedrockDev, multiplayer, build, modpack, plugin, shader, resourcepack, encyclopedia, download };
             });
             if (!knowledgeChecks.java.includes('钻石剑') || !knowledgeChecks.java.includes('耐久')) {
               throw new Error('Java item lookup failed: ' + knowledgeChecks.java);
@@ -117,6 +121,11 @@ jobs:
               throw new Error('Shared mechanics lookup failed: ' + knowledgeChecks.redstone);
             }
             console.log('Minecraft knowledge retrieval: PASS | Java item + Bedrock entity + shared mechanics');
+            for (const [key, word] of [['fabric','注册'],['bedrockDev','manifest'],['multiplayer','服务端校验'],['build','JDK 21']]) {
+              if (!knowledgeChecks[key].includes(word)) throw new Error(key + ' technical reference lookup failed: ' + knowledgeChecks[key]);
+            }
+            console.log('Versioned modding reference retrieval: PASS | Fabric 1.21.1 + Bedrock 1.21.80 + multiplayer + build');
+
             for (const [key, word] of [['modpack','整合包'],['plugin','服务器插件'],['shader','光影'],['resourcepack','资源包'],['encyclopedia','MC百科'],['download','mcmod.cn']]) {
               if (!knowledgeChecks[key].includes(word)) throw new Error(key + ' knowledge lookup failed: ' + knowledgeChecks[key]);
             }
