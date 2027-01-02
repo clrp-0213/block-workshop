@@ -259,7 +259,7 @@ async function loadBrowserModel(role){
   if(state)state.textContent='方块工坊双模型已就绪：聊天 AI 与制作 AI 分别在本设备运行。';
   return bwBrowserModels[role];
 }
-var bwBilingualDictionary=null,bwMinecraftKnowledge=null;
+var bwBilingualDictionary=null,bwMinecraftKnowledge=null,bwModdingReference=null;
 async function bwGetGlossaryHints(text){
   try{
     var source=String(text||'').toLowerCase(),parts=[];
@@ -336,6 +336,21 @@ async function bwGetGlossaryHints(text){
         parts.push('Minecraft扩展知识['+x.title+']：'+x.text);
         if(x.checks&&x.checks.length)parts.push('检查清单：'+x.checks.slice(0,4).join('；'));
       });
+      if(!bwModdingReference){
+        var referenceResponse=await fetch('./public-models/modding-reference.json');
+        if(referenceResponse.ok)bwModdingReference=await referenceResponse.json();
+      }
+      if(bwModdingReference&&Array.isArray(bwModdingReference.topics)){
+        var wantsBedrock=/基岩|bedrock|mcaddon|mcpack|行为包|资源包|script api|\\bbp\\b|\\brp\\b/i.test(source);
+        var wantsJava=/java版|java edition|fabric|forge|neoforge|\\bjar\\b|mixin/i.test(source);
+        var referenceMatches=bwModdingReference.topics.filter(function(topic){
+          var platform=topic.platform||'shared';
+          if(platform==='java'&&wantsBedrock&&!wantsJava)return false;
+          if(platform==='bedrock'&&wantsJava&&!wantsBedrock)return false;
+          return (topic.keys||[]).some(function(key){return key.length>1&&source.indexOf(key.toLowerCase())!==-1;});
+        }).slice(0,3);
+        referenceMatches.forEach(function(topic){parts.push('开发参考['+topic.id+']：'+topic.text);});
+      }
       var downloadIntent=/下载|下载地址|下载链接|去哪找|哪里找|官网|网站|mc百科|mcmod|modrinth|curseforge|mcpedl|planet minecraft/.test(source);
       if(downloadIntent){
         var matchedSources=(db.downloadSources||[]).filter(function(x){
@@ -357,7 +372,7 @@ async function bwGetGlossaryHints(text){
 window.bwGetMinecraftKnowledgeHints=bwGetGlossaryHints;
 function bwChatReplyLooksUsable(reply,prompt){
  var value=String(reply||'').trim();
- if(value.length<2||value.length>900)return false;
+ if(value.length<8||value.length>900)return false;
  if(/[\uFFFD\u0000-\u0008]/.test(value))return false;
  if(/(?:\b[A-Za-z]{2,}\b[ \t]*){4,}/.test(value)&&!/^[A-Za-z0-9 ,.!?'’-]+$/.test(value))return false;
  if(/(\S)\1{4,}/.test(value))return false;
@@ -381,7 +396,7 @@ function bwChatReplyLooksUsable(reply,prompt){
 function bwLocalChatFallback(prompt){
  var p=String(prompt||'').trim();
  if(/^(谢谢|感谢|谢了|thx|thanks)[！!。.]?$/i.test(p))return '不客气！有需要就继续跟我说。';
- if(/(你是谁|你叫什么|介绍一下自己)/.test(p))return '我是方块工坊的聊天 AI，负责和你沟通需求、整理想法。目前还是实验版本；遇到我不确定的内容，我会直接告诉你。';
+ if(/(你是谁|你叫什么|介绍.{0,6}自己)/.test(p))return '我是方块工坊的聊天 AI，负责和你沟通需求、整理想法。目前还是实验版本；遇到我不确定的内容，我会直接告诉你。';
  if(/(能做什么|有什么功能|怎么使用)/.test(p))return '我可以帮你梳理模组想法、确认 Java 或基岩版目标，并把需求整理给制作流程。你可以直接说想做什么；复杂功能目前还需要进一步开发和测试。';
  if(/(二段跳|双重跳跃|空中再跳|空中二次跳|double[ -]?jump)/i.test(p))return '明白，你想做一个“二段跳”模组：玩家离开地面后，还能在空中额外跳跃一次。默认可以按“落地后重置次数、每次腾空最多追加跳一次”来设计。还差一个关键信息：你要做 Java 版还是基岩版？请顺便告诉我游戏版本。';
  if(/(模组|插件|整合包|方块|物品|生物|武器|Minecraft|我的世界|fabric|forge|基岩版)/i.test(p))return '我知道你想制作什么方向了。为了避免生成不兼容的工程，我只需要先确认目标平台和游戏版本：Java 版还是基岩版？版本号是多少？';
