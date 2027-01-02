@@ -423,7 +423,7 @@ async function callFangkuaiModel(prompt,history,role){
   // when the current message explicitly concerns Minecraft or its modding ecosystem.
   var chatKnowledgeIntent=/minecraft|我的世界|mc百科|mcmod|modrinth|curseforge|mcpedl|fabric|forge|neoforge|quilt|模组|插件|整合包|光影|shader|材质包|资源包|基岩版|java版|红石|附魔|生物群系|方块|物品|服务器|mcaddon|mcpack|\.jar\b/i.test(String(prompt||''));
   var glossaryHints=(role==='builder'||chatKnowledgeIntent)?await bwGetGlossaryHints(prompt):'';
-  var conversationStyle=role==='chat'?'请自然地像朋友一样交流。先回应用户真正说的内容，简洁直接，不要把普通聊天写成科普文章，不要主动罗列百科知识或长篇背景；只有用户明确要求解释、教程或详细资料时才展开。\n':'';
+  var conversationStyle=role==='chat'?'请自然交流并结合最近上下文；先回应用户最新表达，不重复询问已知信息。缺少会影响实现的关键条件时，一次只问一个问题。用户纠正时先承认并更新理解。普通闲聊不要强行转成 Minecraft 话题；用户要求教程再分步骤展开。不确定就说明，不编造。表达简洁自然。\\n':'';
   var prefix=(transcript+glossaryHints+conversationStyle+'用户：'+prompt+'\n方块工坊：').slice(-(block-1));
   var unk=Number.isInteger(meta.unk_id)?meta.unk_id:null;var ids=Array.from(prefix).map(function(ch){return state.stoi.has(ch)?state.stoi.get(ch):unk}).filter(function(id){return id!==null}).slice(-(block-1));
   if(!ids.length)ids=[0];
