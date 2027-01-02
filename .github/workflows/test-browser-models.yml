@@ -28,8 +28,9 @@ jobs:
           const end = html.lastIndexOf('</script>');
           if (start < 0 || end <= start) throw new Error('Inline browser script boundaries not found');
           const source = html.slice(start + 8, end);
-          try { new Function(source); console.log('Inline browser script: syntax OK'); }
-          catch (error) { console.error('Inline browser script syntax error:', error.stack); process.exitCode = 1; }
+          fs.writeFileSync('/tmp/fangkuai-inline.js', source);
+          console.log('Extracted inline browser script (' + source.split('\\n').length + ' lines)');
+          JS_CHECK=1 node --check /tmp/fangkuai-inline.js
           JS
       - name: Set up Python
         uses: actions/setup-python@v5
