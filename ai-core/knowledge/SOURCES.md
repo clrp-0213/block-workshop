@@ -32,3 +32,13 @@
 - 任何示例都要标记具体 Minecraft 版本；官方 stable 文档也可能随时间更新。
 - 以目标版本的官方 API reference 和实际构建结果为准。
 - 如果文档版本与项目目标版本不一致，先查版本迁移说明，再决定是否采用。
+
+
+## 本项目新增的角色学习资料（原创整理）
+
+- `chat-playbook.md`：聊天 AI 的对话行为、澄清策略、纠错与真实进度沟通。
+- `builder-playbook.md`：制作 AI 的任务结构、功能拆分、客户端/服务端与工程工作流。
+- `fabric-java-1.21.1.md`：Java Fabric 1.21.1 工程、注册、事件、网络、资源和构建。
+- `bedrock-1.21.80.md`：基岩版行为包、资源包、manifest、Script API 和版本边界。
+- `testing-and-review.md`：静态检查、构建、游戏内测试和兼容性验收。
+- `../../public-models/modding-reference.json`：浏览器端按关键词检索的紧凑参考条目，供两个模型按需读取。
