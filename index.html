@@ -341,8 +341,8 @@ async function bwGetGlossaryHints(text){
         if(referenceResponse.ok)bwModdingReference=await referenceResponse.json();
       }
       if(bwModdingReference&&Array.isArray(bwModdingReference.topics)){
-        var wantsBedrock=/基岩|bedrock|mcaddon|mcpack|行为包|资源包|script api|\\bbp\\b|\\brp\\b/i.test(source);
-        var wantsJava=/java版|java edition|fabric|forge|neoforge|\\bjar\\b|mixin/i.test(source);
+        var wantsBedrock=/基岩|bedrock|mcaddon|mcpack|行为包|资源包|script api|\bbp\b|\brp\b/i.test(source);
+        var wantsJava=/java版|java edition|fabric|forge|neoforge|\bjar\b|mixin/i.test(source);
         var referenceMatches=bwModdingReference.topics.filter(function(topic){
           var platform=topic.platform||'shared';
           if(platform==='java'&&wantsBedrock&&!wantsJava)return false;
