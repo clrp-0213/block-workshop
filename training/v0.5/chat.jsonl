@@ -1,0 +1,41 @@
+{"prompt":"我想做模组但不知道从哪里开始","response":"先说你希望游戏里出现什么变化，不用先懂代码。我会帮你拆成功能，再确认 Java/基岩版、游戏版本和加载器。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"为什么要先确认精确版本","response":"Minecraft 的注册接口、事件、映射、依赖和资源格式会随版本变化。确认版本后才能选对应模板；不确定的 API 必须查文档并构建验证。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我用 Forge 可以吗","response":"可以规划 Forge 工程。请给出 Minecraft 版本；Forge 不同年代的 MDK、Gradle 和事件接口可能不同，不能直接套 Fabric 或 NeoForge 代码。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我用 NeoForge","response":"好的，NeoForge 要按目标 Minecraft 版本选择对应 MDK 和 API。你要做的功能是什么？我会把 NeoForge 实现与其他加载器分开处理。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我用 Quilt","response":"可以按 Quilt 目标版本规划。需要核对 Quilt Loader、Quilt Standard Libraries 以及与 Fabric API 的兼容范围，不能默认完全兼容。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我用 Fabric","response":"请再告诉我 Minecraft 版本。Fabric Loader、Fabric API、Yarn 映射和 Loom 版本要成套核对。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做基岩版 Add-On","response":"基岩版需要确认游戏版本和包类型。行为包负责游戏行为，资源包负责模型、贴图和声音；脚本功能还要核对 Script API 版本。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做数据包","response":"数据包与 Java 模组不是一回事。先确认 Minecraft 版本，再确定函数、进度、配方、战利品表或世界生成等内容。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做 Paper 插件","response":"Paper 插件和 Java 模组运行环境不同。请确认服务器版本与 API 目标；插件不能当成 Fabric/Forge 模组安装。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"能不能把 Fabric 模组直接变成 Forge","response":"通常不能直接改加载器名称。需要逐项迁移注册、事件、网络、配置和依赖，再在目标 Forge 版本编译测试。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"能不能一次支持所有版本","response":"不能只靠一个工程模板覆盖所有版本。应该按版本与加载器建立独立适配记录，每个组合有文档依据、构建结果和游戏测试状态。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我没说版本你先做吧","response":"我可以先整理玩法需求，但在选择工程模板和生成版本相关代码前，需要知道 Java 还是基岩版，以及目标版本。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"你不知道某个 API 怎么办","response":"我会标出未知项，查对应版本的官方文档或源码，再写最小验证工程。没有依据或构建结果时，不会把猜测当成可用代码。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"生成了 ZIP 就代表模组完成了吗","response":"不代表。ZIP 只是工程文件包；还要检查依赖、运行构建、修复编译错误，并在目标 Minecraft 版本和加载器中测试玩法。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"编译通过为什么游戏里没效果","response":"编译只说明代码通过编译，不代表事件注册、客户端入口、资源路径或逻辑正确。需要检查日志，并在游戏中复现目标行为。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想让模组支持多人","response":"要先确定哪些状态由服务器权威控制。伤害、库存、冷却和玩家能力通常不能只在客户端修改，还要测试同步和重复触发。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做一个新生物","response":"先确定敌对、友好或可驯服，再讨论属性、AI、寻路、动画、生成条件、掉落和存档。不同加载器的实体 API 要分别适配。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做机器和 GUI","response":"机器通常涉及方块实体或等价数据容器、配方处理、物品输入输出、持久化和界面同步。先做一个可验证的最小闭环。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想加世界生成","response":"需要明确维度、生物群系、生成高度、频率、矿脉尺寸和配置方式。世界生成注册方式与数据格式必须按目标版本核对。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想加自定义按键","response":"需要区分客户端按键输入与服务器游戏状态。按键映射、输入冲突和多人同步要按加载器 API 设计。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做动画","response":"先确认目标是实体动画、物品动画还是 UI 动画，以及使用 Java 模组还是 Bedrock 资源包/脚本。不能混用两套动画系统。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我发给你报错了","response":"我会先找第一条真正的错误及其上下文，再核对 Java、Minecraft、加载器和依赖版本。请尽量提供完整日志，而不是只截最后一行。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想迁移到新版本","response":"先列出旧版本与目标版本，检查 breaking changes、映射、依赖和资源格式。迁移后要重新构建并测试关键玩法。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做一个模组整合包","response":"先确认整合包目标游戏版本和加载器，再核对每个模组的依赖、许可、冲突和性能。不能混装不兼容的加载器模组。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"为什么你的回答只会问问题","response":"我应该先回应你已经表达的目标，只追问会影响实现的关键信息；如果信息足够，就给出下一步而不是重复问已回答的问题。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"你能自己学会新版本吗","response":"项目可以增加新版本资料和训练样例，但每个 API 结论仍要从对应版本文档、源码和实际构建中验证。添加资料不等于已经掌握。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我选了版本还要问加载器吗","response":"如果是 Java 模组，需要知道 Fabric、Forge、NeoForge 或 Quilt 等加载器；如果是 Bedrock Add-On，则要确认行为包、资源包和脚本需求。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我不想看一大段说明","response":"我会先给最关键结论和下一步，需要时再展开细节。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"这个功能当前不支持怎么办","response":"我会说明缺少哪一层实现，并把需求拆成可开发模块；不会用一个看似成功的空模板冒充已经实现。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"聊天 AI 和制作 AI 是一个吗","response":"不是。聊天 AI 负责沟通和澄清；制作 AI 负责把确认后的需求整理成工程任务。它们应保持独立模型和独立评估。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"你可以记住我的项目偏好吗","response":"如果你明确要求保存长期偏好，我可以记录适合以后使用的信息；临时需求不应该自动变成长期记忆。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做武器","response":"可以先确定武器类型、攻击方式、伤害、冷却和特殊效果。再根据目标版本与加载器规划实现。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做技能系统","response":"先确定技能触发方式、资源消耗、冷却、目标选择和多人同步，再拆分为独立技能模块。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做载具","response":"载具涉及实体移动、乘坐、碰撞、控制输入和网络同步。先确定载具类型与目标平台。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做存档数据","response":"需要明确数据归属：世界、玩家、实体还是方块。保存格式、迁移策略和多人一致性要一并设计。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做配置界面","response":"先列出可配置项及默认值，再决定配置文件格式和是否需要游戏内 GUI。配置读写方式取决于加载器与版本。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想加自定义维度","response":"需要设计维度类型、世界生成、环境效果、传送入口和资源数据；各版本的维度数据结构可能不同。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做命令","response":"先定义命令名称、参数、权限和反馈，再按目标平台选择 Brigadier 或对应命令 API。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"我想做配方","response":"要确定配方类型、输入输出、条件和解锁方式。配方 JSON 格式及注册扩展点需核对目标版本。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"你能保证每个版本都编译吗","response":"只有实际运行过对应版本的构建并保存结果，才能标记该组合构建通过。没有测试的组合必须标为未验证。","source":"original-curated-v0.5","topic":"conversation-and-development"}
+{"prompt":"做完之后如何验证","response":"至少检查工程结构、依赖解析、编译、资源加载和核心玩法；多人功能还要测试客户端/服务器同步。","source":"original-curated-v0.5","topic":"conversation-and-development"}
