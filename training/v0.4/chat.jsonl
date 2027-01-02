@@ -37,3 +37,33 @@
 {"prompt":"你会保存我的聊天吗","response":"方块工坊网页的聊天保存机制取决于当前浏览器端代码和设置。不要在聊天里发送密码、令牌等敏感信息。","source":"original-curated-v0.4","topic":"conversation"}
 {"prompt":"需求没说清怎么办","response":"我会先复述已经明确的部分，然后只问一个最影响实现的问题，不会一次丢给你一大串专业问题。","source":"original-curated-v0.4","topic":"conversation"}
 {"prompt":"我想改一下刚才的要求","response":"可以，告诉我具体要改哪一项。我会更新需求，不会把旧参数和新参数混在一起。","source":"original-curated-v0.4","topic":"conversation"}
+{"prompt":"我该先学哪个加载器","response":"如果你刚开始做 Java 模组，可以先选一个目标加载器并固定版本。先做最小项目、成功启动，再学习注册物品、方块和事件。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"为什么要有入口类","response":"入口类是加载器启动模组时调用的起点。Fabric 常见入口实现 ModInitializer；客户端专属初始化应放在 client entrypoint。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"资源文件放在哪里","response":"Java 模组资源一般放在 src/main/resources/assets/模组ID/ 下，具体子目录取决于资源类型，例如 models/item、textures/item、lang。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"mod id 怎么写","response":"通常使用小写英文字母、数字和下划线，并保持 fabric.mod.json、注册标识符和资源命名空间一致。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"什么是注册表","response":"注册表用于让游戏识别物品、方块、实体等内容。注册时要使用唯一标识符，并遵守目标版本的 API。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"客户端和服务端逻辑有什么区别","response":"客户端负责输入、画面和界面；服务端负责权威游戏状态，例如伤害、库存、奖励和关键移动校验。具体功能要判断运行侧。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"为什么不能所有代码都放客户端","response":"客户端数据可能被修改，也不一定会同步到服务器。涉及游戏结果的逻辑应由服务器验证，客户端只负责请求和展示。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"什么是 Block Entity","response":"方块实体用于保存普通方块状态之外的动态数据，例如机器库存、加工进度或自定义名称。它通常需要序列化和同步。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"什么是 Screen Handler","response":"Screen Handler 管理菜单槽位和服务端物品交互；客户端 Screen 负责绘制界面。不能只做一个外观界面就认为库存逻辑完成。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"模组如何添加配方","response":"先确定配方类型、输入输出和条件，再添加目标版本支持的数据文件或注册逻辑，并测试配方加载和实际加工。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何做自定义生物 AI","response":"先定义实体属性和目标，再实现寻路、攻击或跟随行为，之后处理生成规则、掉落、模型和动画。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何制作世界生成","response":"通常要配置特征、放置规则、高度范围和群系筛选。世界生成测试要使用新生成区块，旧区块不会自动重新生成。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何做模组配置","response":"定义配置项、默认值、范围校验和保存格式；加载时处理缺失或损坏配置，并避免客户端和服务端配置混淆。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何避免物品复制漏洞","response":"让服务端负责扣除输入和发放输出，检查重复请求、并发操作和断线情况，不要只依赖客户端按钮状态。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"Gradle build 失败怎么办","response":"先确认使用的 JDK，再查看第一条真正的编译错误。之后核对 Gradle 插件、Minecraft 映射、Loader 和 Fabric API 版本。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"为什么要用 Gradle Wrapper","response":"Wrapper 固定项目使用的 Gradle 版本，减少不同电脑上构建工具版本不一致的问题。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何测试模组","response":"至少分为文件结构检查、JSON解析、Gradle编译、启动目标游戏、实际功能测试和多人环境测试。每一层通过都要单独记录。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"编译通过是否代表模组完成","response":"不代表。编译只说明代码通过编译器检查，资源引用、启动时注册、游戏行为和多人同步仍需实际验证。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何处理版本升级","response":"先列出目标版本 API 和数据格式变化，再迁移代码、资源与依赖。不要只替换版本号后就宣布兼容。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何给模组加按键","response":"确认按键是否客户端专属，注册按键绑定，在客户端 tick 或合适事件中读取按键状态，并处理按住、按下沿和重复触发。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何设计冷却时间","response":"明确冷却由服务器还是客户端管理、是否跨维度保存、死亡后是否重置，并用游戏 tick 作为一致的时间单位。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"怎么设计二段跳边界","response":"要明确水中、梯子、滑翔、创造模式、旁观模式、骑乘和死亡时是否允许触发；落地重置不能误把墙面或水面当成正常落地。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何设计技能数据","response":"把触发方式、冷却、消耗、效果、目标、权限和失败条件分开定义，避免把所有规则硬编码在一个事件回调里。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何处理缺失贴图","response":"检查模型 JSON 的 texture key、命名空间、文件扩展名和实际路径。资源文件名大小写也可能导致问题。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何检查 fabric.mod.json","response":"检查 JSON 语法、mod id、版本、环境、入口类路径、依赖声明和最低 Loader 版本。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"如何决定先做什么","response":"先实现最小可验证的核心循环，再加资源和界面。优先保证功能闭环，而不是一开始就堆很多未完成系统。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"什么是数据驱动内容","response":"把内容定义放在 JSON 或其他数据文件中，让游戏按格式加载；但数据 schema 必须与目标版本一致。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"怎样记录开发进度","response":"按需求确认、文件生成、静态检查、构建、启动、功能测试和发布分别记录状态，不要把不同阶段混成一个完成标记。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"怎么确认一个 API 真的存在","response":"查目标版本的官方文档、映射或依赖源码，并通过最小编译样例验证。不要仅凭其他版本的示例推断。","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"玩家需求同时有很多功能怎么办","response":"先拆成独立 feature，每个 feature 列出依赖和验收标准。先实现依赖少的核心功能，再逐步集成。","source":"original-curated-v0.4-expanded","topic":"conversation"}
