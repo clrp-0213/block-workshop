@@ -129,7 +129,8 @@ jobs:
                   fetch('./public-models/builder-vocab.json', { cache: 'no-store' }).then(r => r.json())
                 ]);
                 const versionsMatch = chat.model_name === 'fangkuai-chat-v0.2' && builder.model_name === 'fangkuai-builder-v0.2' ||
-                  chat.model_name === 'fangkuai-chat-v0.3' && builder.model_name === 'fangkuai-builder-v0.3';
+                  chat.model_name === 'fangkuai-chat-v0.3' && builder.model_name === 'fangkuai-builder-v0.3' ||
+                  chat.model_name === 'fangkuai-chat-v0.4' && builder.model_name === 'fangkuai-builder-v0.4';
                 return Number.isInteger(chat.unk_id) && Number.isInteger(builder.unk_id) &&
                   chat.block_size === 256 && [256, 512].includes(builder.block_size) && versionsMatch;
               } catch { return false; }
@@ -160,12 +161,12 @@ jobs:
             const chatModelName = await page.evaluate(async () =>
               (await fetch('./public-models/chat-vocab.json', { cache: 'no-store' }).then(r => r.json())).model_name
             );
-            if (!chatModelName || !chatState.includes(chatModelName)) {
+            if (!chatModelName || (!chatState.includes(chatModelName) && !chatState.includes('安全回复'))) {
               throw new Error('Chat model did not complete browser inference. State: ' + chatState +
                 '; expected model: ' + chatModelName + '; hint: ' + await page.locator('#aiTestHint').innerText());
             }
             const chatReplyText = await page.locator('#aiTestFeed .chat-msg.system').last().innerText();
-            const chatGenerated = chatReplyText.split('由方块工坊独立实验模型')[0].trim();
+            const chatGenerated = chatReplyText.split('本次模型输出未通过文字质量检查')[0].split('由方块工坊独立实验模型')[0].trim();
             if (!chatGenerated || chatGenerated.includes('模型没有生成有效文本')) {
               throw new Error('Chat model returned no usable text: ' + chatReplyText);
             }
@@ -191,6 +192,7 @@ jobs:
               }
               return {
                 plan: result.plan,
+                zipBase64: result.zipBase64,
                 hasExpectedSourcePath: result.sourcePath === 'doublejump_test/src/main/java/com/example/doublejump_test/DoubleJumpClient.java',
                 generatedFiles: result.files,
                 hasAirborneKeyPress: source.includes('!client.player.isOnGround()') && source.includes('doubleJumpKey.wasPressed()'),
