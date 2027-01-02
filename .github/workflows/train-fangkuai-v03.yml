@@ -5,6 +5,7 @@ on:
     paths:
       - "training/v0.4/launch.txt"
       - "training/v0.5/launch.txt"
+      - "training/v0.6/launch.txt"
   workflow_dispatch:
     inputs:
       chat_steps:
@@ -38,6 +39,7 @@ jobs:
             extra_data:
               - training/v0.4/chat.jsonl
               - training/v0.5/chat.jsonl
+              - training/v0.6/chat.jsonl
             model: fangkuai-chat-v0.5
             block_size: 256
             batch_size: 16
@@ -47,6 +49,7 @@ jobs:
             extra_data:
               - training/v0.4/builder.jsonl
               - training/v0.5/builder.jsonl
+              - training/v0.6/builder.jsonl
             model: fangkuai-builder-v0.5
             block_size: 512
             batch_size: 8
@@ -73,7 +76,7 @@ jobs:
         run: |
           python - <<'PY'
           import json, os
-          output = f"/tmp/{os.environ['ROLE']}-v03.jsonl"
+          output = f"/tmp/{os.environ['ROLE']}-v05.jsonl"
           rows, seen = [], set()
           for path in [os.environ["BASE_DATA"], *os.environ["EXTRA_DATA"].split(",")]:
               with open(path, encoding="utf-8") as f:
