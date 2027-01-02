@@ -1,0 +1,17 @@
+{
+  "steps": 2500,
+  "seed": 2027,
+  "device": "cpu",
+  "examples_total": 298,
+  "examples_train": 268,
+  "examples_validation": 30,
+  "vocab_size": 813,
+  "block_size": 512,
+  "width": 96,
+  "heads": 4,
+  "layers": 2,
+  "unk_id": 812,
+  "initial_validation_loss": 65.56731287638347,
+  "final_validation_loss": 2.287220706542333,
+  "best_step": 2500
+}
