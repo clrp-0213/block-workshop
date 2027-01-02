@@ -7,6 +7,7 @@ on:
       - "training/v0.5/launch.txt"
       - "training/v0.6/launch.txt"
       - "training/v0.7/launch.txt"
+      - "training/v0.8/launch.txt"
   workflow_dispatch:
     inputs:
       chat_steps:
@@ -47,6 +48,7 @@ jobs:
               - training/v0.5/chat.jsonl
               - training/v0.6/chat.jsonl
               - training/v0.7/chat.jsonl
+              - training/v0.8/chat.jsonl
             model: fangkuai-chat-v0.5
             block_size: 256
             batch_size: 16
@@ -58,6 +60,7 @@ jobs:
               - training/v0.5/builder.jsonl
               - training/v0.6/builder.jsonl
               - training/v0.7/builder.jsonl
+              - training/v0.8/builder.jsonl
             model: fangkuai-builder-v0.5
             block_size: 512
             batch_size: 8
@@ -76,7 +79,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu -r ai-core/requirements.txt
           pip install onnx==1.17.0
-      - name: Merge base, v0.4 and v0.5 role-specific curated data
+      - name: Merge base and all role-specific curated curricula through v0.8
         env:
           ROLE: ${{ matrix.role }}
           BASE_DATA: ${{ matrix.base_data }}
