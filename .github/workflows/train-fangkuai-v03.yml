@@ -1,9 +1,10 @@
-name: Train Fangkuai AI v0.4 (separate specialist curricula)
+name: Train Fangkuai AI v0.5 (separate specialist curricula)
 on:
   push:
     branches: [main]
     paths:
       - "training/v0.4/launch.txt"
+      - "training/v0.5/launch.txt"
   workflow_dispatch:
     inputs:
       chat_steps:
@@ -34,15 +35,19 @@ jobs:
         include:
           - role: chat
             base_data: ai-core/data/train.jsonl
-            extra_data: training/v0.4/chat.jsonl
-            model: fangkuai-chat-v0.4
+            extra_data:
+              - training/v0.4/chat.jsonl
+              - training/v0.5/chat.jsonl
+            model: fangkuai-chat-v0.5
             block_size: 256
             batch_size: 16
             steps: ${{ inputs.chat_steps || '3000' }}
           - role: builder
             base_data: ai-core/data/builder.jsonl
-            extra_data: training/v0.4/builder.jsonl
-            model: fangkuai-builder-v0.4
+            extra_data:
+              - training/v0.4/builder.jsonl
+              - training/v0.5/builder.jsonl
+            model: fangkuai-builder-v0.5
             block_size: 512
             batch_size: 8
             steps: ${{ inputs.builder_steps || '2500' }}
@@ -64,13 +69,13 @@ jobs:
         env:
           ROLE: ${{ matrix.role }}
           BASE_DATA: ${{ matrix.base_data }}
-          EXTRA_DATA: ${{ matrix.extra_data }}
+          EXTRA_DATA: ${{ join(matrix.extra_data, ',') }}
         run: |
           python - <<'PY'
           import json, os
           output = f"/tmp/{os.environ['ROLE']}-v03.jsonl"
           rows, seen = [], set()
-          for path in (os.environ["BASE_DATA"], os.environ["EXTRA_DATA"]):
+          for path in [os.environ["BASE_DATA"], *os.environ["EXTRA_DATA"].split(",")]:
               with open(path, encoding="utf-8") as f:
                   for line in f:
                       if not line.strip():
@@ -94,7 +99,7 @@ jobs:
       - name: Upload model, report and browser files
         uses: actions/upload-artifact@v4
         with:
-          name: fangkuai-${{ matrix.role }}-v0.4
+          name: fangkuai-${{ matrix.role }}-v0.5
           path: |
             ai-core/output/${{ matrix.role }}/${{ matrix.model }}.pt
             ai-core/output/${{ matrix.role }}/training-report.json
@@ -111,17 +116,17 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Download chat v0.4 artifact
+      - name: Download chat v0.5 artifact
         uses: actions/download-artifact@v4
         with:
-          name: fangkuai-chat-v0.4
+          name: fangkuai-chat-v0.5
           path: /tmp/chat
-      - name: Download builder v0.4 artifact
+      - name: Download builder v0.5 artifact
         uses: actions/download-artifact@v4
         with:
-          name: fangkuai-builder-v0.4
+          name: fangkuai-builder-v0.5
           path: /tmp/builder
-      - name: Publish v0.4 browser models to Pages source
+      - name: Publish v0.5 browser models to Pages source
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -130,8 +135,8 @@ jobs:
           cp /tmp/chat/browser/vocab.json public-models/chat-vocab.json
           cp /tmp/builder/browser/model.onnx public-models/builder.onnx
           cp /tmp/builder/browser/vocab.json public-models/builder-vocab.json
-          cp /tmp/chat/training-report.json public-models/chat-v0.4-training-report.json
-          cp /tmp/builder/training-report.json public-models/builder-v0.4-training-report.json
+          cp /tmp/chat/training-report.json public-models/chat-v0.5-training-report.json
+          cp /tmp/builder/training-report.json public-models/builder-v0.5-training-report.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public-models
