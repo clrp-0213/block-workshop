@@ -740,7 +740,7 @@ $('githubActionsBtn').onclick=function(){window.open('https://github.com/clrp-02
   }
  });
 })();
-})();</script></body></html>),'').trim();
+})();<\/script></body></html>),'').trim();
    var jsonStart=jsonText.indexOf('{'),jsonEnd=jsonText.lastIndexOf('}'),makerJson=null;
    if(jsonStart>=0&&jsonEnd>jsonStart){try{makerJson=JSON.parse(jsonText.slice(jsonStart,jsonEnd+1));}catch(ignore){makerJson=null;}}
    if(makerJson&&typeof makerJson==='object'&&!Array.isArray(makerJson)&&Object.keys(makerJson).length){
