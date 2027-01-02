@@ -65,7 +65,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu -r ai-core/requirements.txt
           pip install onnx==1.17.0
-      - name: Merge base and v0.4 role-specific curated data
+      - name: Merge base, v0.4 and v0.5 role-specific curated data
         env:
           ROLE: ${{ matrix.role }}
           BASE_DATA: ${{ matrix.base_data }}
@@ -92,7 +92,7 @@ jobs:
           PY
       - name: Train independent model
         run: |
-          python ai-core/train.py --steps "${{ matrix.steps }}" --batch-size "${{ matrix.batch_size }}" --block-size "${{ matrix.block_size }}" --data "/tmp/${{ matrix.role }}-v03.jsonl" --output "ai-core/output/${{ matrix.role }}" --model-name "${{ matrix.model }}"
+          python ai-core/train.py --steps "${{ matrix.steps }}" --batch-size "${{ matrix.batch_size }}" --block-size "${{ matrix.block_size }}" --data "/tmp/${{ matrix.role }}-v05.jsonl" --output "ai-core/output/${{ matrix.role }}" --model-name "${{ matrix.model }}"
       - name: Export and validate ONNX
         run: |
           python ai-core/export_onnx.py --checkpoint "ai-core/output/${{ matrix.role }}/${{ matrix.model }}.pt" --output "ai-core/output/${{ matrix.role }}/browser"
@@ -140,7 +140,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public-models
-          git commit -m "Publish Fangkuai v0.4 browser models"
+          git commit -m "Publish Fangkuai v0.5 browser models"
           git pull --rebase origin main
           git push
           gh workflow run test-browser-models.yml --ref main
