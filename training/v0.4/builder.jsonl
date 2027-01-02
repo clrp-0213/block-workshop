@@ -38,47 +38,47 @@
 {"prompt":"制作自定义声音和粒子效果","response":"{\"schema\":\"fangkuai.mod-task.v1\",\"platform\":\"java\",\"version\":\"1.21.1\",\"loader\":\"fabric\",\"features\":[{\"id\":\"client.effects\",\"requirements\":[\"sounds.json\",\"音频资源\",\"粒子定义\",\"触发事件\"]}],\"implementation\":[\"声音注册\",\"资源文件\",\"粒子资源\",\"客户端触发\"],\"tests\":[\"资源路径\",\"音频播放\",\"粒子性能\"],\"validation\":[\"核对目标版本API和依赖\",\"检查所有引用文件存在\",\"未运行构建时标记unverified\"]}","source":"original-curated-v0.4","topic":"client.effects"}
 {"prompt":"制作新的生物群系","response":"{\"schema\":\"fangkuai.mod-task.v1\",\"platform\":\"java\",\"version\":\"1.21.1\",\"loader\":\"fabric\",\"features\":[{\"id\":\"worldgen.biome\",\"requirements\":[\"气候参数\",\"地表配置\",\"生物生成\",\"植被和地形\"]}],\"implementation\":[\"biome数据\",\"worldgen配置\",\"spawn设置\"],\"tests\":[\"定位群系\",\"生物生成\",\"新世界\"],\"validation\":[\"核对目标版本API和依赖\",\"检查所有引用文件存在\",\"未运行构建时标记unverified\"]}","source":"original-curated-v0.4","topic":"worldgen.biome"}
 {"prompt":"制作基岩版自定义矿石自然生成","response":"{\"schema\":\"fangkuai.mod-task.v1\",\"platform\":\"bedrock\",\"version\":\"1.21.80\",\"loader\":\"addon\",\"features\":[{\"id\":\"bedrock.ore_worldgen\",\"requirements\":[\"核对目标版本feature schema\",\"矿石定义\",\"生成规则\",\"掉落表\"]}],\"implementation\":[\"BP block\",\"feature\",\"feature_rule\",\"loot\"],\"tests\":[\"新世界生成\",\"群系筛选\",\"高度\",\"掉落\"],\"validation\":[\"核对目标版本API和依赖\",\"检查所有引用文件存在\",\"未运行构建时标记unverified\"]}","source":"original-curated-v0.4","topic":"bedrock.ore_worldgen"}
-{"prompt":"制作 Java Fabric 1.21.1 玩家按键技能","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 范围攻击","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 治疗光环","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 隐身技能","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 飞行坐骑","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 盾牌反击","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 随机地牢","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 天气控制器","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 玩家称号系统","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 技能树","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 经验转换机器","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 自动农场","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 传送门网络","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 自定义钓鱼系统","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 玩家死亡统计","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 自定义盔甲套装效果","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 自定义药水效果","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 村民新交易","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 自定义聊天命令","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 资源包兼容检查器","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 模组配置界面","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作基岩版 1.21.80 自定义状态效果","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作基岩版 1.21.80 自定义维度入口","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作基岩版 1.21.80 自定义容器","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作基岩版 1.21.80 自定义 Boss","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作基岩版 1.21.80 世界事件脚本","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作基岩版 1.21.80 自定义交易","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作基岩版 1.21.80 自定义战利品箱","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作基岩版 1.21.80 自定义载具","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"检查模组工程的资源引用","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 冰霜法杖","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 钩爪","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 潜行隐身","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 双持武器","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 可升级装备","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 玩家等级排行榜","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 领地保护","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 自动门","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 可染色方块","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 自定义矿车","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 生物图鉴","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 自定义世界事件","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作 Java Fabric 1.21.1 服务器公告界面","response":"java","source":"original-curated-v0.4-expanded","topic":"conversation"}
-{"prompt":"制作基岩版 1.21.80 玩家冲刺和二段跳组合","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"conversation"}
+{"prompt":"制作 Java Fabric 1.21.1 玩家按键技能","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 范围攻击","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 治疗光环","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 隐身技能","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 飞行坐骑","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 盾牌反击","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 随机地牢","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 天气控制器","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 玩家称号系统","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 技能树","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 经验转换机器","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 自动农场","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 传送门网络","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 自定义钓鱼系统","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 玩家死亡统计","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 自定义盔甲套装效果","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 自定义药水效果","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 村民新交易","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 自定义聊天命令","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 资源包兼容检查器","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 模组配置界面","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作基岩版 1.21.80 自定义状态效果","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作基岩版 1.21.80 自定义维度入口","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作基岩版 1.21.80 自定义容器","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作基岩版 1.21.80 自定义 Boss","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作基岩版 1.21.80 世界事件脚本","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作基岩版 1.21.80 自定义交易","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作基岩版 1.21.80 自定义战利品箱","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作基岩版 1.21.80 自定义载具","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"检查模组工程的资源引用","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 冰霜法杖","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 钩爪","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 潜行隐身","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 双持武器","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 可升级装备","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 玩家等级排行榜","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 领地保护","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 自动门","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 可染色方块","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 自定义矿车","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 生物图鉴","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 自定义世界事件","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作 Java Fabric 1.21.1 服务器公告界面","response":"java","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
+{"prompt":"制作基岩版 1.21.80 玩家冲刺和二段跳组合","response":"bedrock","source":"original-curated-v0.4-expanded","topic":"mod-engineering"}
