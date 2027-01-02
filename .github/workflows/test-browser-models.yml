@@ -93,6 +93,14 @@ jobs:
               await page.waitForFunction(() => typeof window.ort !== 'undefined', null, { timeout: 120000 });
             }
             if (!knowledgeApiReady) throw new Error('Latest Pages deployment with Minecraft knowledge retrieval is not live yet.');
+            await page.waitForFunction(async () => {
+              try {
+                const response = await fetch('./public-models/modding-reference.json', { cache: 'no-store' });
+                if (!response.ok) return false;
+                const reference = await response.json();
+                return reference.schema === 'fangkuai.reference.v1' && Array.isArray(reference.topics) && reference.topics.length >= 10;
+              } catch { return false; }
+            }, null, { timeout: 120000 });
             const knowledgeChecks = await page.evaluate(async () => {
               const [java, bedrock, redstone, fabric, bedrockDev, multiplayer, build, modpack, plugin, shader, resourcepack, encyclopedia, download] = await Promise.all([
                 window.bwGetMinecraftKnowledgeHints('Java版钻石剑耐久'),
