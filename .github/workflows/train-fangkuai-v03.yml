@@ -60,7 +60,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu -r ai-core/requirements.txt
           pip install onnx==1.17.0
-      - name: Merge base and v0.3 curated data
+      - name: Merge base and v0.4 role-specific curated data
         env:
           ROLE: ${{ matrix.role }}
           BASE_DATA: ${{ matrix.base_data }}
@@ -111,12 +111,12 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Download chat v0.3 artifact
+      - name: Download chat v0.4 artifact
         uses: actions/download-artifact@v4
         with:
           name: fangkuai-chat-v0.4
           path: /tmp/chat
-      - name: Download builder v0.3 artifact
+      - name: Download builder v0.4 artifact
         uses: actions/download-artifact@v4
         with:
           name: fangkuai-builder-v0.4
@@ -130,12 +130,12 @@ jobs:
           cp /tmp/chat/browser/vocab.json public-models/chat-vocab.json
           cp /tmp/builder/browser/model.onnx public-models/builder.onnx
           cp /tmp/builder/browser/vocab.json public-models/builder-vocab.json
-          cp /tmp/chat/training-report.json public-models/chat-v0.3-training-report.json
-          cp /tmp/builder/training-report.json public-models/builder-v0.3-training-report.json
+          cp /tmp/chat/training-report.json public-models/chat-v0.4-training-report.json
+          cp /tmp/builder/training-report.json public-models/builder-v0.4-training-report.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public-models
-          git commit -m "Publish Fangkuai v0.3 browser models"
+          git commit -m "Publish Fangkuai v0.4 browser models"
           git pull --rebase origin main
           git push
           gh workflow run test-browser-models.yml --ref main
