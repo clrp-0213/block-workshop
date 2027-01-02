@@ -1,0 +1,5 @@
+Fangkuai AI v0.5 specialist curriculum expansion
+chat.jsonl: 41 original conversational and development-dialogue examples
+builder.jsonl: 90 original cross-ecosystem structured engineering examples
+Train chat and builder independently. Merge v0.4 plus v0.5 role-specific corpora.
+Do not claim universal version support from curriculum coverage; require official-source checks and per-combination build/game verification.
