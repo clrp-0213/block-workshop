@@ -147,7 +147,8 @@ jobs:
                 ]);
                 const versionsMatch = chat.model_name === 'fangkuai-chat-v0.2' && builder.model_name === 'fangkuai-builder-v0.2' ||
                   chat.model_name === 'fangkuai-chat-v0.3' && builder.model_name === 'fangkuai-builder-v0.3' ||
-                  chat.model_name === 'fangkuai-chat-v0.4' && builder.model_name === 'fangkuai-builder-v0.4';
+                  chat.model_name === 'fangkuai-chat-v0.4' && builder.model_name === 'fangkuai-builder-v0.4' ||
+                  chat.model_name === 'fangkuai-chat-v0.5' && builder.model_name === 'fangkuai-builder-v0.5';
                 return Number.isInteger(chat.unk_id) && Number.isInteger(builder.unk_id) &&
                   chat.block_size === 256 && [256, 512].includes(builder.block_size) && versionsMatch;
               } catch { return false; }
