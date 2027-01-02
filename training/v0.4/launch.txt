@@ -1,0 +1,4 @@
+Fangkuai AI v0.4 specialist training release
+chat.jsonl: 39 original conversational examples
+builder.jsonl: 40 original structured mod-engineering examples
+Train independently; do not merge role datasets.
