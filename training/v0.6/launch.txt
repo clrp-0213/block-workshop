@@ -1,1 +1,2 @@
 v0.6 bilingual curriculum: train the independent chat and builder specialists with English and Chinese examples. Verify both model outputs before publishing.
+Training trigger refreshed after workflow path correction.
