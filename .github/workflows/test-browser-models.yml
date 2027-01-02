@@ -30,8 +30,8 @@ jobs:
           const source = html.slice(start + 8, end);
           fs.writeFileSync('/tmp/fangkuai-inline.js', source);
           console.log('Extracted inline browser script (' + source.split('\\n').length + ' lines)');
-          JS_CHECK=1 node --check /tmp/fangkuai-inline.js
           JS
+          node --check /tmp/fangkuai-inline.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
