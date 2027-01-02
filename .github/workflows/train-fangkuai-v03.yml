@@ -1,23 +1,23 @@
-name: Train Fangkuai AI v0.3 (long-context builder)
+name: Train Fangkuai AI v0.4 (separate specialist curricula)
 on:
   push:
     branches: [main]
     paths:
-      - "training/v0.3/launch.txt"
+      - "training/v0.4/launch.txt"
   workflow_dispatch:
     inputs:
       chat_steps:
         description: "聊天模型训练步数"
         required: true
-        default: "2000"
+        default: "3000"
         type: choice
-        options: ["1000", "2000", "3000"]
+        options: ["2000", "3000", "4000"]
       builder_steps:
         description: "制作模型训练步数"
         required: true
-        default: "1000"
+        default: "2500"
         type: choice
-        options: ["500", "1000", "1500"]
+        options: ["1500", "2500", "3500"]
 permissions:
   contents: write
   actions: write
@@ -34,18 +34,18 @@ jobs:
         include:
           - role: chat
             base_data: ai-core/data/train.jsonl
-            extra_data: training/v0.3/chat.jsonl
-            model: fangkuai-chat-v0.3
+            extra_data: training/v0.4/chat.jsonl
+            model: fangkuai-chat-v0.4
             block_size: 256
             batch_size: 16
-            steps: ${{ inputs.chat_steps || '2000' }}
+            steps: ${{ inputs.chat_steps || '3000' }}
           - role: builder
             base_data: ai-core/data/builder.jsonl
-            extra_data: training/v0.3/builder.jsonl
-            model: fangkuai-builder-v0.3
+            extra_data: training/v0.4/builder.jsonl
+            model: fangkuai-builder-v0.4
             block_size: 512
             batch_size: 8
-            steps: ${{ inputs.builder_steps || '1000' }}
+            steps: ${{ inputs.builder_steps || '2500' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -94,7 +94,7 @@ jobs:
       - name: Upload model, report and browser files
         uses: actions/upload-artifact@v4
         with:
-          name: fangkuai-${{ matrix.role }}-v0.3
+          name: fangkuai-${{ matrix.role }}-v0.4
           path: |
             ai-core/output/${{ matrix.role }}/${{ matrix.model }}.pt
             ai-core/output/${{ matrix.role }}/training-report.json
@@ -114,14 +114,14 @@ jobs:
       - name: Download chat v0.3 artifact
         uses: actions/download-artifact@v4
         with:
-          name: fangkuai-chat-v0.3
+          name: fangkuai-chat-v0.4
           path: /tmp/chat
       - name: Download builder v0.3 artifact
         uses: actions/download-artifact@v4
         with:
-          name: fangkuai-builder-v0.3
+          name: fangkuai-builder-v0.4
           path: /tmp/builder
-      - name: Publish v0.3 browser models to Pages source
+      - name: Publish v0.4 browser models to Pages source
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
