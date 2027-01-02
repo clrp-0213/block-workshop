@@ -1,4 +1,4 @@
-name: Test browser AI models
+name: Test browser AI models # validate repaired HTML script boundary
 on:
   push:
     branches: [main]
