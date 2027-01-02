@@ -24,12 +24,12 @@ jobs:
           node <<'JS'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
-          if (!scripts.length) throw new Error('No inline browser script found');
-          for (let i = 0; i < scripts.length; i++) {
-            try { new Function(scripts[i][1]); console.log('Inline script ' + (i + 1) + ': syntax OK'); }
-            catch (error) { console.error('Inline script ' + (i + 1) + ' syntax error:', error.stack); process.exitCode = 1; }
-          }
+          const start = html.indexOf('<script>');
+          const end = html.lastIndexOf('</script>');
+          if (start < 0 || end <= start) throw new Error('Inline browser script boundaries not found');
+          const source = html.slice(start + 8, end);
+          try { new Function(source); console.log('Inline browser script: syntax OK'); }
+          catch (error) { console.error('Inline browser script syntax error:', error.stack); process.exitCode = 1; }
           JS
       - name: Set up Python
         uses: actions/setup-python@v5
