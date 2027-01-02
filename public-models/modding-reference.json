@@ -1,0 +1,160 @@
+{
+  "schema": "fangkuai.reference.v1",
+  "sources": [
+    "https://github.com/FabricMC/fabric-docs/tree/main/versions/1.21.1",
+    "https://learn.microsoft.com/en-us/minecraft/creator/?view=minecraft-bedrock-stable",
+    "https://github.com/MicrosoftDocs/minecraft-creator/blob/main/creator/Documents/Update1.21.80.md"
+  ],
+  "topics": [
+    {
+      "id": "fabric-project",
+      "platform": "java",
+      "keys": [
+        "fabric",
+        "fabric.mod.json",
+        "工程结构",
+        "项目结构",
+        "entrypoint",
+        "入口",
+        "gradle",
+        "jdk",
+        "java 21"
+      ],
+      "text": "Java Fabric 1.21.1：工程由 Gradle 配置、fabric.mod.json、Java 源码和 resources 组成。main 入口用于通用逻辑，client 入口用于客户端专属逻辑；当前项目使用 Yarn mappings，若参考 Mojang mappings 示例需转换映射。开发环境使用 JDK 21。来源：https://github.com/FabricMC/fabric-docs/blob/main/versions/1.21.1/develop/getting-started/project-structure.md"
+    },
+    {
+      "id": "fabric-registry",
+      "platform": "java",
+      "keys": [
+        "注册",
+        "registry",
+        "物品",
+        "方块",
+        "item",
+        "block",
+        "identifier"
+      ],
+      "text": "Fabric 1.21.1：物品和方块需在正确初始化阶段注册到对应 Registry，使用唯一命名空间 ID。方块物品、模型、贴图、方块状态、语言键和配方引用必须一致。不能只创建资源 JSON 而漏掉 Java 注册。来源：https://github.com/FabricMC/fabric-docs/blob/main/versions/1.21.1/develop/items/first-item.md"
+    },
+    {
+      "id": "fabric-events",
+      "platform": "java",
+      "keys": [
+        "事件",
+        "event",
+        "tick",
+        "按键",
+        "keybind",
+        "输入",
+        "二段跳",
+        "技能",
+        "冷却"
+      ],
+      "text": "Fabric 1.21.1：优先使用 Fabric API events/callbacks 实现可公开扩展的逻辑；事件监听在初始化阶段注册一次，不要每 tick 重复注册。客户端输入与 HUD 放在 client entrypoint；服务器权威状态在服务端处理。没有合适公开事件时才考虑 mixin。来源：https://github.com/FabricMC/fabric-docs/blob/main/versions/1.21.1/develop/events.md"
+    },
+    {
+      "id": "fabric-network",
+      "platform": "java",
+      "keys": [
+        "网络",
+        "network",
+        "多人",
+        "同步",
+        "payload",
+        "packet",
+        "服务器",
+        "server",
+        "client"
+      ],
+      "text": "Fabric 1.21.1 多人逻辑：客户端只发送意图，服务端校验玩家状态、权限、距离、冷却和参数后更新权威状态，再按需同步。自定义 payload 要注册类型与 codec；处理重复包和非法输入。客户端不能单方面修改服务器权威世界状态。参考官方 1.21.1 networking 示例：https://github.com/FabricMC/fabric-docs/tree/main/versions/1.21.1/develop"
+    },
+    {
+      "id": "fabric-resources",
+      "platform": "java",
+      "keys": [
+        "资源",
+        "贴图",
+        "模型",
+        "语言",
+        "配方",
+        "战利品",
+        "标签",
+        "datagen",
+        "数据生成"
+      ],
+      "text": "Fabric 1.21.1：assets/<modid> 放语言、模型、贴图等客户端资源；data/<modid> 放配方、标签、战利品等数据。资源路径大小写敏感，translation key、注册 ID 和文件路径必须对应；数据生成配置必须与项目 Gradle 入口一致。"
+    },
+    {
+      "id": "fabric-build",
+      "platform": "java",
+      "keys": [
+        "编译",
+        "构建",
+        "gradle build",
+        "报错",
+        "日志",
+        "测试",
+        "debug",
+        "调试"
+      ],
+      "text": "Fabric 1.21.1 构建：使用 JDK 21，运行 ./gradlew build。构建成功仅代表工程编译和资源处理通过，不代表游戏内行为正确。还要在目标版本客户端/专用服务器测试并检查 latest.log。自动化测试可参考：https://github.com/FabricMC/fabric-docs/blob/main/versions/1.21.1/develop/automatic-testing.md"
+    },
+    {
+      "id": "bedrock-packs",
+      "platform": "bedrock",
+      "keys": [
+        "基岩版",
+        "bedrock",
+        "行为包",
+        "资源包",
+        "bp",
+        "rp",
+        "mcaddon",
+        "mcpack",
+        "manifest"
+      ],
+      "text": "Bedrock 1.21.80：行为包保存实体行为、配方、战利品和游戏逻辑数据；资源包保存纹理、模型、声音、动画和语言。需要双包时通过 manifest dependencies 关联 UUID 与版本。目标 1.21.80 应使用 format_version 2，不要套用 1.21.110+ Preview 的 manifest v3。官方：https://learn.microsoft.com/en-us/minecraft/creator/documents/behaviorpack?view=minecraft-bedrock-stable"
+    },
+    {
+      "id": "bedrock-manifest",
+      "platform": "bedrock",
+      "keys": [
+        "uuid",
+        "manifest.json",
+        "依赖",
+        "dependencies",
+        "版本数组"
+      ],
+      "text": "Bedrock 1.21.80 manifest：header、modules、唯一 UUID、版本数组和 min_engine_version 必须匹配目标版本。BP/RP 各自 module UUID 不可重复；dependencies 中引用的对方 UUID 和版本必须真实存在。参考：https://learn.microsoft.com/en-us/minecraft/creator/reference/content/addonsreference/packmanifest?view=minecraft-bedrock-stable"
+    },
+    {
+      "id": "bedrock-script",
+      "platform": "bedrock",
+      "keys": [
+        "script api",
+        "@minecraft/server",
+        "脚本",
+        "javascript",
+        "typescript",
+        "beta api",
+        "实验性"
+      ],
+      "text": "Bedrock 1.21.80：原生 JSON 组件、状态、permutations、配方和事件可实现时优先使用；只有动态逻辑无法由 JSON 表达时再添加 Script API。@minecraft/server 依赖必须核对 1.21.80 对应版本；Beta API 需要实验开关且可能破坏兼容。不可直接复制最新 API 示例。官方版本说明：https://learn.microsoft.com/en-us/minecraft/creator/documents/scripting/versioning?view=minecraft-bedrock-stable"
+    },
+    {
+      "id": "testing",
+      "platform": "shared",
+      "keys": [
+        "测试",
+        "多人",
+        "单人",
+        "验证",
+        "验收",
+        "兼容",
+        "版本",
+        "构建"
+      ],
+      "text": "模组验收：先明确平台/版本/加载器和功能成功条件；静态检查 JSON、ID/UUID、依赖、入口和资源路径；再运行构建或导入游戏。单人原型与多人同步实现必须区分。编译通过不等于游戏内功能通过；未测试部分明确标记。"
+    }
+  ]
+}
