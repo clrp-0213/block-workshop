@@ -33,3 +33,11 @@
 - programming-exam-rubric.md：逐项评分规则和真实编译验证要求。
 - 覆盖 Fabric、Forge、NeoForge、Quilt、Bedrock（行为包/资源包/Script API）、数据包、Paper、Mixin、网络同步、Gradle/JDK、版本迁移、调试、世界生成、GUI 和发布测试。
 - 编程考试单独评估制作 AI，不与聊天 AI 的语言成绩混合。题库已加入，但模型尚未完成作答和评分，不能把题库建立误报为考试通过。
+
+
+## v0.8 强化训练
+
+- `chat.jsonl`：20 条中英文对话、排错和版本兼容样例。
+- `builder.jsonl`：20 条按目标版本/加载器拆分的工程规划样例，覆盖 Fabric、Forge、NeoForge、Quilt、Bedrock、Script API、数据包、Paper、Mixin、跨加载器和版本迁移。
+- 训练工作流会把 v0.8 与既有角色数据合并去重，聊天 AI 和制作 AI 仍独立训练。
+- 数据覆盖不代表所有组合已获得支持；每个组合仍须完成依赖核对、构建和运行测试。
