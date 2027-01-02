@@ -7,6 +7,7 @@ or call a model API. Examples are split before training so validation is held ou
 import argparse
 import copy
 import json
+import os
 import random
 from pathlib import Path
 
@@ -18,6 +19,10 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "train.jsonl"
 OUT = ROOT / "output"
 DEVICE = "cpu"
+# Avoid CPU thread oversubscription on GitHub's small shared runners.
+# Override TORCH_NUM_THREADS when benchmarking a different runner.
+torch.set_num_threads(max(1, int(os.environ.get("TORCH_NUM_THREADS", "2"))))
+torch.set_num_interop_threads(1)
 
 
 def load_texts(path):
